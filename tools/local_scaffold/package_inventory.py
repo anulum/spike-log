@@ -31,6 +31,14 @@ PROJECT: Final = {
 POETRY: Final = {
     "packages": [{"include": "spike_log", "from": "src"}],
     "include": [
+        {
+            "path": "src/spike_log/_schemas/spike_log.container.v1.schema.json",
+            "format": ["sdist", "wheel"],
+        },
+        {
+            "path": "src/spike_log/_schemas/spike_log.container.v1.schema.json.license",
+            "format": ["sdist", "wheel"],
+        },
         {"path": "src/spike_log/py.typed", "format": ["sdist", "wheel"]},
         {"path": "src/spike_log/py.typed.license", "format": ["sdist", "wheel"]},
     ],
@@ -38,8 +46,11 @@ POETRY: Final = {
 PACKAGE_FILES: Final = frozenset(
     {
         "src/spike_log/__init__.py",
-        "src/spike_log/dvs_columns.py",
+        "src/spike_log/_schemas/spike_log.container.v1.schema.json",
+        "src/spike_log/_schemas/spike_log.container.v1.schema.json.license",
         "src/spike_log/container_digests.py",
+        "src/spike_log/container_schema.py",
+        "src/spike_log/dvs_columns.py",
         "src/spike_log/logical_records.py",
         "src/spike_log/py.typed",
         "src/spike_log/py.typed.license",

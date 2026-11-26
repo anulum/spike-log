@@ -37,6 +37,7 @@ def run_documentation(root: Path) -> subprocess.CompletedProcess[bytes]:
     [
         "DvsEvent, DvsGeometry, decode_dvs_columns, encode_dvs_columns",
         "LogicalEvent, decode_logical_records, encode_logical_records",
+        "CONTAINER_SCHEMA_ID, container_schema_bytes, validate_container_schema",
         "DvsEvent as Event",
         "(DvsEvent, DvsGeometry)",
     ],
@@ -78,7 +79,9 @@ def test_unsupported_or_incomplete_imports_are_refused(root: Path, names: str) -
     )
 
 
-@pytest.mark.parametrize("name", ["__init__.py", "dvs_columns.py", "logical_records.py"])
+@pytest.mark.parametrize(
+    "name", ["__init__.py", "container_schema.py", "dvs_columns.py", "logical_records.py"]
+)
 def test_documented_names_require_actual_source_identity(root: Path, name: str) -> None:
     """Refuse source drift instead of accepting a matching symbol spelling."""
     source = root / "src/spike_log" / name
@@ -89,7 +92,9 @@ def test_documented_names_require_actual_source_identity(root: Path, name: str) 
     assert any(isinstance(r, dict) and r["code"] == "documentation.fake-api" for r in reasons)
 
 
-@pytest.mark.parametrize("name", ["__init__.py", "dvs_columns.py", "logical_records.py"])
+@pytest.mark.parametrize(
+    "name", ["__init__.py", "container_schema.py", "dvs_columns.py", "logical_records.py"]
+)
 def test_missing_payload_source_is_unavailable(root: Path, name: str) -> None:
     """Keep absent source unavailable without fabricating an API acceptance."""
     (root / "src/spike_log" / name).unlink()

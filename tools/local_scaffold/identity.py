@@ -164,7 +164,14 @@ FUNDING: Final = {
 
 NATIVE_FILE_PURPOSES: Final = {
     "src/spike_log/container_digests.py": "SPIKE-LOG — native container digest preimages",
+    "src/spike_log/container_schema.py": "SPIKE-LOG — packaged container schema validation",
+    "src/spike_log/_schemas/spike_log.container.v1.schema.json.license": (
+        "SPIKE-LOG — packaged container schema"
+    ),
     "tests/domain/test_container_digests.py": "SPIKE-LOG — independent container digest preimages",
+    "tests/domain/test_container_schema.py": (
+        "SPIKE-LOG — packaged container schema validation contracts"
+    ),
     "tests/test_environment_inputs.py": "SPIKE-LOG — actual pre-mutation environment checks",
     "tools/local_scaffold/bootstrap_bindings.py": "SPIKE-LOG — frozen environment input identities",
     "tools/local_scaffold/bootstrap_inputs.py": "SPIKE-LOG — read-only environment input verification",

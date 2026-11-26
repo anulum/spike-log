@@ -15,13 +15,26 @@ from .container_digests import (
     metadata_chunk_digest,
     timed_chunk_digest,
 )
+from .container_schema import (
+    CONTAINER_SCHEMA_ID,
+    CONTAINER_SCHEMA_SHA256,
+    CONTAINER_SCHEMA_URI,
+    SchemaIssue,
+    container_schema_bytes,
+    validate_container_schema,
+)
 from .dvs_columns import DvsEvent, DvsGeometry, decode_dvs_columns, encode_dvs_columns
 from .logical_records import LogicalEvent, decode_logical_records, encode_logical_records
 
 __all__ = [
+    "CONTAINER_SCHEMA_ID",
+    "CONTAINER_SCHEMA_SHA256",
+    "CONTAINER_SCHEMA_URI",
     "DvsEvent",
     "DvsGeometry",
     "LogicalEvent",
+    "SchemaIssue",
+    "container_schema_bytes",
     "decode_dvs_columns",
     "decode_logical_records",
     "encode_dvs_columns",
@@ -31,4 +44,5 @@ __all__ = [
     "index_digest",
     "metadata_chunk_digest",
     "timed_chunk_digest",
+    "validate_container_schema",
 ]

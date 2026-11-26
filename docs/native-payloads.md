@@ -145,3 +145,22 @@ but a metadata-only chunk cannot be silently treated as an empty recording.
 A matching component hash supplies neither a signature nor complete verification.
 
 ::: spike_log.container_digests
+
+## Packaged container schema
+
+The package distributes the frozen Draft 2020-12 `spike_log.container.v1`
+schema and an offline structural validator. Validation enforces Common strict
+JSON admission under explicit `Limits`, rejects unsafe integer tokens, and
+resolves the statically pinned `/claims` reference against the installed Common
+manifest schema without network access.
+
+```python
+from spike_log import CONTAINER_SCHEMA_ID, container_schema_bytes, validate_container_schema
+```
+
+An empty issue tuple establishes closed Draft 2020-12 structural conformance
+only. It does not decode binary column payloads, verify container digest chains
+or raw index byte offsets, qualify source codecs, verify detached signatures or
+accept scientific claims.
+
+::: spike_log.container_schema
