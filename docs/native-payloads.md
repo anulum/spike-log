@@ -148,8 +148,10 @@ A matching component hash supplies neither a signature nor complete verification
 
 ## Packaged container schema
 
-The package distributes the frozen Draft 2020-12 `spike_log.container.v1`
-schema and an offline structural validator. Validation enforces Common strict
+The package distributes the Draft 2020-12 `spike_log.container.v1` schema,
+identified as `urn:gotm:schema:spike_log.container.v1` (its reviewed design
+differs only in carrying the draft prefix `urn:gotm:design:` on its `$id` and
+its reference to the manifest), and an offline structural validator. Validation enforces Common strict
 JSON admission under explicit `Limits`, rejects unsafe integer tokens, and
 resolves the statically pinned `/claims` reference against the installed Common
 manifest schema without network access.

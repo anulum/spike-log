@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import copy
+import importlib.resources
 import json
 from typing import Any
 
@@ -132,10 +133,10 @@ def test_packaged_schema_bytes_match_independent_sha256_and_metaschema() -> None
     schema = json.loads(raw)
     Draft202012Validator.check_schema(schema)
     assert schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"
-    assert schema["$id"] == CONTAINER_SCHEMA_URI == "urn:gotm:design:spike_log.container.v1"
+    assert schema["$id"] == CONTAINER_SCHEMA_URI == "urn:gotm:schema:spike_log.container.v1"
     assert schema["properties"]["schema_id"]["const"] == CONTAINER_SCHEMA_ID
     assert schema["properties"]["claims"]["$ref"] == (
-        "urn:gotm:design:evidence_manifest_toolkit.manifest.v1#/properties/claims"
+        "urn:gotm:schema:evidence_manifest_toolkit.manifest.v1#/properties/claims"
     )
 
 
@@ -472,3 +473,46 @@ def test_resource_and_configuration_bounds_are_enforced() -> None:
         validate_container_schema(raw, limits=Limits(65536, 16, 65536, 64, 16, 32))
     with pytest.raises(ConfigurationError):
         validate_container_schema(raw, limits=Limits(True, 65536, 65536, 64, 16, 32))
+
+
+def _iter_refs(node: object) -> list[str]:
+    """Collect every ``$ref`` string present anywhere in a JSON Schema tree."""
+    refs: list[str] = []
+    if isinstance(node, dict):
+        ref = node.get("$ref")
+        if isinstance(ref, str):
+            refs.append(ref)
+        for value in node.values():
+            refs.extend(_iter_refs(value))
+    elif isinstance(node, list):
+        for item in node:
+            refs.extend(_iter_refs(item))
+    return refs
+
+
+def test_restoring_design_prefix_reproduces_reviewed_draft_digest() -> None:
+    """Only the urn:gotm:design: -> urn:gotm:schema: prefix changed from the reviewed draft."""
+    raw = container_schema_bytes()
+    assert b"urn:gotm:design:" not in raw
+    restored = raw.replace(b"urn:gotm:schema:", b"urn:gotm:design:")
+    assert (
+        SHA256.new(restored).hexdigest()
+        == "83b0f464925551efe6d45870aa8b5875f2a0d5973ad941e26460a7852f5fa479"
+    )
+
+
+def test_every_external_ref_target_equals_pinned_dependency_id() -> None:
+    """Every external $ref target URI matches the pinned manifest dependency's own $id."""
+    container_schema = json.loads(container_schema_bytes())
+    manifest_raw = (
+        importlib.resources.files("evidence_manifest_toolkit")
+        .joinpath("_schemas/manifest.json")
+        .read_bytes()
+    )
+    manifest_schema = json.loads(manifest_raw)
+    manifest_id = manifest_schema["$id"]
+    assert manifest_id == "urn:gotm:schema:evidence_manifest_toolkit.manifest.v1"
+    external_targets = [
+        ref.split("#", 1)[0] for ref in _iter_refs(container_schema) if not ref.startswith("#")
+    ]
+    assert external_targets == [manifest_id]

@@ -26,11 +26,11 @@ from referencing.jsonschema import DRAFT202012, Schema
 from .container_digests import _canonical_object
 
 CONTAINER_SCHEMA_ID: Final = "spike_log.container.v1"
-CONTAINER_SCHEMA_URI: Final = "urn:gotm:design:spike_log.container.v1"
+CONTAINER_SCHEMA_URI: Final = "urn:gotm:schema:spike_log.container.v1"
 CONTAINER_SCHEMA_SHA256: Final = (
-    "sha256:83b0f464925551efe6d45870aa8b5875f2a0d5973ad941e26460a7852f5fa479"
+    "sha256:377eaf8ea8204f5f7875f3bf9b7ad4e69dbec1bca746281f7da713fed5b5876c"
 )
-_MANIFEST_SCHEMA_URI: Final = "urn:gotm:design:evidence_manifest_toolkit.manifest.v1"
+_MANIFEST_SCHEMA_URI: Final = "urn:gotm:schema:evidence_manifest_toolkit.manifest.v1"
 _MANIFEST_SCHEMA_SHA256: Final = (
     "sha256:06028ae6f76b8be9ef313827ed384bb9412e75b04fb33365d572c7e784282f9d"
 )

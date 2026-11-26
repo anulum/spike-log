@@ -6,7 +6,7 @@
       "const": "spike_log.container.v1"
     },
     "claims": {
-      "$ref": "urn:gotm:design:evidence_manifest_toolkit.manifest.v1#/properties/claims"
+      "$ref": "urn:gotm:schema:evidence_manifest_toolkit.manifest.v1#/properties/claims"
     },
     "source_ref": {
       "$ref": "#/$defs/audit_ref"
@@ -507,7 +507,7 @@
     "footer"
   ],
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:gotm:design:spike_log.container.v1",
+  "$id": "urn:gotm:schema:spike_log.container.v1",
   "$defs": {
     "artifact_ref": {
       "type": "object",

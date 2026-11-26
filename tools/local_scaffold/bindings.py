@@ -222,12 +222,12 @@ PAYLOAD_API_NAMES: Final = frozenset(
 PAYLOAD_API_SOURCE_SHA256: Final = {
     "src/spike_log/__init__.py": "3e66ae060b44ed94b85eb264fb202c05114909aae8d12755552c884a5f907c11",
     "src/spike_log/_schemas/spike_log.container.v1.schema.json": (
-        "83b0f464925551efe6d45870aa8b5875f2a0d5973ad941e26460a7852f5fa479"
+        "377eaf8ea8204f5f7875f3bf9b7ad4e69dbec1bca746281f7da713fed5b5876c"
     ),
     "src/spike_log/dvs_columns.py": "e702cb9cc62274f8b260e2784a5287048190c905510a3920ac391bd7887daa4c",
     "src/spike_log/logical_records.py": "4ef924e8ab67594af7025aedfbc631b1399671f6adba1637d26f84cf8a6dac0b",
     "src/spike_log/container_digests.py": "b6e5d718865235f910e6674dc3943b10fc06709f2ed007b94a5481823e7da354",
     "src/spike_log/container_schema.py": (
-        "3fc09afdda3631fe967767d609c3e3d1298683b16b9c877fa3982c30662e6062"
+        "34f96ebe143374b4388285be6c5a4d17baae7865ebef43f720eb61618e645eb2"
     ),
 }

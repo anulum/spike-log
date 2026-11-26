@@ -12,3 +12,7 @@ SPIKE-LOG — source and configuration provenance
 ## [Unreleased]
 
 Local repository and validation infrastructure are under construction. No domain runtime or release has been published.
+
+### Changed
+
+- Identify the packaged `spike_log.container.v1` wire schema and its `claims` reference to the Evidence Manifest Toolkit manifest schema in the `urn:gotm:schema:` namespace so every external `$ref` target matches its pinned dependency's `$id`; no other byte of the reviewed schema changes.
