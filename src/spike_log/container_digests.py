@@ -13,6 +13,7 @@ import json
 import re
 import struct
 from collections.abc import Iterable
+from decimal import Decimal, InvalidOperation
 from typing import Literal
 
 from evidence_manifest_toolkit import Limits, canonicalize_json
@@ -46,13 +47,30 @@ def _safe_json_integer(token: str) -> int:
     return value
 
 
+def _exact_json_number(token: str) -> float:
+    """Refuse a fraction or exponent token whose value binary64 rounding would change.
+
+    Only a token whose value equals the shortest representation of its binary64
+    rounding is admitted, so two distinct numbers never share canonical bytes. An
+    exponent beyond the decimal context's range is refused the same way.
+    """
+    value = float(token)
+    try:
+        exact = Decimal(token) == Decimal(repr(value))
+    except InvalidOperation:
+        exact = False
+    if not exact:
+        raise ValueError("JSON number is not exactly representable as a binary64 value")
+    return value
+
+
 def _canonical_object(data: bytes, limits: Limits) -> bytes:
     """Use the public Common parser and canonicalizer under both byte ceilings."""
     limits.validate()
     if type(data) is not bytes or len(data) > limits.max_blob_bytes:
         raise ValueError("JSON input violates its blob byte bound")
     canonical = canonicalize_json(data, limits=limits)
-    json.loads(data, parse_int=_safe_json_integer)
+    json.loads(data, parse_int=_safe_json_integer, parse_float=_exact_json_number)
     if not canonical.startswith(b"{"):
         raise ValueError("an original JSON object is required")
     if len(canonical) > min(limits.max_json_bytes, limits.max_blob_bytes):
@@ -96,7 +114,9 @@ def header_digest(header_json: bytes, *, limits: Limits) -> str:
     Raises
     ------
     ValueError
-        The input is not a bounded immutable JSON object.
+        The input is not a bounded immutable JSON object, or it holds an
+        integer outside the exact binary64 range or a number whose value
+        binary64 rounding would change.
     evidence_manifest_toolkit.EmtError
         Common strict JSON, number, Unicode or resource admission fails.
     """

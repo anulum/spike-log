@@ -13,6 +13,10 @@ SPIKE-LOG — source and configuration provenance
 
 Local repository and validation infrastructure are under construction. No domain runtime or release has been published.
 
+### Fixed
+
+- Refuse a JSON number whose value binary64 rounding would change in `header_digest` and `validate_container_schema`. Before, `9007199254740993.0` and `9007199254740992.0`, `1e-400` and `0`, or `0.10000000000000000001` and `0.1` produced the same canonical bytes and therefore the same header digest; only integer tokens were guarded. A number is now admitted only when its value equals the shortest representation of its binary64 rounding, so distinct headers never share a digest, while equal values written differently (`1.5` and `1.50`) still do.
+
 ### Changed
 
 - Identify the packaged `spike_log.container.v1` wire schema and its `claims` reference to the Evidence Manifest Toolkit manifest schema in the `urn:gotm:schema:` namespace so every external `$ref` target matches its pinned dependency's `$id`; no other byte of the reviewed schema changes.

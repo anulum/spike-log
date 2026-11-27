@@ -116,7 +116,7 @@ capture plan, reference closure, physical clock or scientific claim.
 
 | Public operation | Exact input and output |
 | --- | --- |
-| `header_digest` | Bounded strict header object, canonicalized under explicit Common Limits; returns the initial chain digest. |
+| `header_digest` | Bounded strict header object, canonicalized under explicit Common Limits; refuses unsafe integers and numbers whose value binary64 rounding would change, so distinct headers never share a digest; returns the initial chain digest. |
 | `timed_chunk_digest` | Exact native sequence, stream, positive count, signed bounds, selected encoding and all decoded bytes; returns the unchanged timed-domain digest. |
 | `metadata_chunk_digest` | Exact sequence, stream and nonempty source-side bytes; hashes count zero with no tick slots under the separate metadata prefix. |
 | `fold_chain` | Complete lower-case previous-chain and chunk digests, decoded to their original32byte values in that order. |
@@ -152,7 +152,8 @@ The package distributes the Draft 2020-12 `spike_log.container.v1` schema,
 identified as `urn:gotm:schema:spike_log.container.v1` (its reviewed design
 differs only in carrying the draft prefix `urn:gotm:design:` on its `$id` and
 its reference to the manifest), and an offline structural validator. Validation enforces Common strict
-JSON admission under explicit `Limits`, rejects unsafe integer tokens, and
+JSON admission under explicit `Limits`, rejects unsafe integer tokens and any
+number whose value binary64 rounding would change, and
 resolves the statically pinned `/claims` reference against the installed Common
 manifest schema without network access.
 

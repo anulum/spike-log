@@ -142,8 +142,9 @@ def validate_container_schema(container_json: bytes, *, limits: Limits) -> tuple
     Raises
     ------
     ValueError
-        The input is not a bounded immutable JSON object or contains an
-        unsafe integer token.
+        The input is not a bounded immutable JSON object, or contains an
+        unsafe integer token or a number whose value binary64 rounding would
+        change.
     evidence_manifest_toolkit.EmtError
         Common strict JSON parsing, Unicode or resource admission fails.
     """

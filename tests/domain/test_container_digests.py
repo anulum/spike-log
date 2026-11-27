@@ -234,12 +234,43 @@ def test_common_header_canonicalization_and_ordered_chain_fold() -> None:
         (b'{"x":"\xff"}', InputRefused),
         (b'{"x":9007199254740993}', ValueError),
         (b'{"x":100000000000000000000}', ValueError),
+        (b'{"x":1e-9999999999999999999}', ValueError),
+        (b'{"x":1e9999999999999999999}', InputRefused),
     ],
 )
 def test_original_common_json_refusals_remain_visible(raw: bytes, error: type[Exception]) -> None:
-    """Duplicate, nonfinite, invalid UTF-8 and unsafe integer inputs remain refused."""
+    """Duplicate, nonfinite, invalid UTF-8, unsafe integer and out-of-range exponent inputs remain refused."""
     with pytest.raises(error):
         header_digest(raw, limits=LIMITS)
+
+
+@pytest.mark.parametrize(
+    ("exact", "lossy"),
+    [
+        (b"9007199254740992.0", b"9007199254740993.0"),
+        (b"0", b"1e-400"),
+        (b"100000000000000000000e0", b"100000000000000000001e0"),
+        (b"0.1", b"0.10000000000000000001"),
+    ],
+)
+def test_a_number_that_binary64_rounding_changes_is_refused(exact: bytes, lossy: bytes) -> None:
+    """Of two distinct numbers that round to one binary64 value, only the exact one is hashed."""
+    assert header_digest(b'{"x":' + exact + b"}", limits=LIMITS).startswith("sha256:")
+    with pytest.raises(ValueError, match="binary64"):
+        header_digest(b'{"x":' + lossy + b"}", limits=LIMITS)
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [(b"1.5", b"1.50"), (b"1e-6", b"0.000001"), (b"1e20", b"100000000000000000000e0")],
+)
+def test_equal_numbers_written_differently_share_one_header_digest(
+    first: bytes, second: bytes
+) -> None:
+    """Two spellings of one exact value keep one digest; only a changed value is refused."""
+    assert header_digest(b'{"x":' + first + b"}", limits=LIMITS) == header_digest(
+        b'{"x":' + second + b"}", limits=LIMITS
+    )
 
 
 @pytest.mark.parametrize("raw", [b"[]", b"null", bytearray(b"{}")])

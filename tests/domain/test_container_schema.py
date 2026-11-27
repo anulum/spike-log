@@ -455,13 +455,18 @@ def test_pointer_escaping_and_deterministic_issue_ordering() -> None:
         (b'{"x":NaN}', InputRefused),
         (b'{"x":"\xff"}', InputRefused),
         (b'{"x":9007199254740993}', ValueError),
+        (b'{"x":9007199254740993.0}', ValueError),
+        (b'{"x":1e-400}', ValueError),
+        (b'{"x":0.10000000000000000001}', ValueError),
+        (b'{"x":1e-9999999999999999999}', ValueError),
+        (b'{"x":1e9999999999999999999}', InputRefused),
         (b"[]", ValueError),
         (b"null", ValueError),
         (bytearray(b"{}"), ValueError),
     ],
 )
 def test_strict_json_and_input_type_refusals(raw: bytes, error: type[Exception]) -> None:
-    """Duplicate keys, nonfinite values, unsafe integers and non-objects refuse."""
+    """Duplicate keys, nonfinite values, unsafe integers, numbers that rounding changes and non-objects refuse."""
     with pytest.raises(error):
         validate_container_schema(raw, limits=LIMITS)
 

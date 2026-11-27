@@ -226,8 +226,8 @@ PAYLOAD_API_SOURCE_SHA256: Final = {
     ),
     "src/spike_log/dvs_columns.py": "e702cb9cc62274f8b260e2784a5287048190c905510a3920ac391bd7887daa4c",
     "src/spike_log/logical_records.py": "4ef924e8ab67594af7025aedfbc631b1399671f6adba1637d26f84cf8a6dac0b",
-    "src/spike_log/container_digests.py": "b6e5d718865235f910e6674dc3943b10fc06709f2ed007b94a5481823e7da354",
+    "src/spike_log/container_digests.py": "4f2229aaa0e907631a3430165b7e9b1807da3dfdf0faf56c28d141ea354cb303",
     "src/spike_log/container_schema.py": (
-        "34f96ebe143374b4388285be6c5a4d17baae7865ebef43f720eb61618e645eb2"
+        "24e22b3679a2eb570d000ec231f8ca97ee4d30b47687e8ac64a7595300722129"
     ),
 }
