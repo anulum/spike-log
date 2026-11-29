@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: anulum/evidence-manifest-toolkit
-          ref: 2db2055b6f01d0aac352baae25ccdcce513e54dc
+          ref: da9e904b0075bbc72f4b595bff6b60cf9b427455
           path: .tool-cache/owner-source
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -59,7 +59,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: anulum/evidence-manifest-toolkit
-          ref: 2db2055b6f01d0aac352baae25ccdcce513e54dc
+          ref: da9e904b0075bbc72f4b595bff6b60cf9b427455
           path: .tool-cache/owner-source
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0

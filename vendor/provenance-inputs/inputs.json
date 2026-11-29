@@ -1,6 +1,6 @@
 {
   "input_schema": "spike_log.dependency-source-inputs.v2",
-  "lock_sha256": "780ad088aedf6aec5edf31193e4438ecb4c47932d5ecbaff7e12a01e44d01c5d",
+  "lock_sha256": "2b8d6fef98f02d47df5e5379a364e07a02703deaeaf8d98b1cf767988a9f1ae2",
   "packages": [
     {
       "name": "arrow",
@@ -113,7 +113,7 @@
     {
       "name": "evidence-manifest-toolkit",
       "path": "local/evidence-manifest-toolkit.json",
-      "sha256": "4f7f1a18cb6a7a7ad8487d6e882d6e145f6c34c573ae1263fd997646e844ca2c",
+      "sha256": "3819f4ef681b1bf5b7da0dd2c21cc325d0b3a9fb9a8b169127f2f1dbe11cbbd4",
       "version": "0.0.0.dev0"
     },
     {
@@ -509,7 +509,7 @@
     {
       "name": "rfc8785",
       "path": "local/rfc8785.json",
-      "sha256": "88cab20f68183f2eee1e09b8c77f4f7b5e3d857e48638f80c582137c5b71305b",
+      "sha256": "64d0edc90ed0bc0802094ff79c3e61812157dbb845471a3b36d11c66332968e9",
       "version": "0.1.4+emt.1"
     },
     {

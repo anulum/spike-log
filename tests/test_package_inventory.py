@@ -53,6 +53,8 @@ def test_actual_native_package_is_enrolled_and_readonly(root: Path) -> None:
         ('include = "spike_log"', 'include = "local_scaffold"'),
         ('from = "src"', 'from = "."'),
         ('path = "src/spike_log/py.typed"', 'path = "docs/internal"'),
+        ('spike-log = "spike_log.cli.main:main"', 'spike-log = "local_scaffold.cli:main"'),
+        ('spike-log = "spike_log.cli.main:main"', 'unreviewed = "spike_log.cli.main:main"'),
         ("[tool.poetry]", "[unreviewed.poetry]"),
     ],
 )

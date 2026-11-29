@@ -48,16 +48,19 @@ payload = encode_dvs_columns(
     max_events=2,
     max_payload_bytes=30,
 )
-assert decode_dvs_columns(
-    payload,
-    event_count=2,
-    geometry=geometry,
-    stream_id=7,
-    polarity="minus_plus",
-    declared_order="per_stream_nondecreasing",
-    max_events=2,
-    max_payload_bytes=30,
-) == events
+assert (
+    decode_dvs_columns(
+        payload,
+        event_count=2,
+        geometry=geometry,
+        stream_id=7,
+        polarity="minus_plus",
+        declared_order="per_stream_nondecreasing",
+        max_events=2,
+        max_payload_bytes=30,
+    )
+    == events
+)
 ```
 
 The count and byte values above describe those two events. Production callers
@@ -94,14 +97,17 @@ payload = encode_logical_records(
     max_payload_bytes=48,
     max_units=4,
 )
-assert decode_logical_records(
-    payload,
-    event_count=3,
-    unit_ids=inventory,
-    max_events=3,
-    max_payload_bytes=48,
-    max_units=4,
-) == events
+assert (
+    decode_logical_records(
+        payload,
+        event_count=3,
+        unit_ids=inventory,
+        max_events=3,
+        max_payload_bytes=48,
+        max_units=4,
+    )
+    == events
+)
 ```
 
 ::: spike_log.logical_records
@@ -167,3 +173,170 @@ or raw index byte offsets, qualify source codecs, verify detached signatures or
 accept scientific claims.
 
 ::: spike_log.container_schema
+
+## Select an exact window from a recording
+
+Open the complete source with `spike_log.container.replay.open_timed_replay`
+and its earlier native selection, detached manifest and eligible Common
+report for the selected registry and policy. Create a `SlicePlan`
+with the exact source container, manifest and derivation environment, and
+save its canonical bytes before creating the slice. Pass the open replay,
+the unchanged plan file and the new output directory to `write_slice`.
+The replay starts at its first occurrence.
+
+Windows use signed original ticks with an inclusive start and exclusive stop.
+An exclusive stop one past the largest signed 64-bit tick includes that tick.
+Select an ascending tuple of stream identifiers. For logical streams,
+`LogicalChannels` can limit the selected units within an included stream.
+The earlier unit inventory stays intact, including silent units. For DVS,
+stream selection keeps the original sensor geometry and polarities.
+
+The derived container keeps original ticks, duplicate occurrences, explicit
+ordering and any required logical capture-window carrier. A time window can
+have zero timed events while retaining that original metadata. The
+`ordinals.u64le` file contains one unsigned little-endian 64-bit position in
+the parent for each selected event. The new plan and provenance bind those
+positions, the parent and the earlier scope. The slice records its own
+header, chunk chain, index, footer and detached Common manifest identities.
+
+The output directory contains `plan.json`, `provenance.json`,
+`ordinals.u64le`, `recording.slog`, `selection.json` and the completed
+`manifest.json`. Supply the new selection as `--selection` when verifying
+or replaying the derived recording. Python consumers can pass the same file
+bytes to `spike_log.container.selection_wire.decode_selection` with the
+selected Toolkit limits, then pass the returned selection to the native
+reader. The reader verifies the recording and its evidence with that context.
+Retain the source and derivation objects required by the selected registry
+for detached verification.
+The slice has unsigned authenticity. Its native and detached claim arrays
+carry one identical structural claim naming the parent manifest and recording.
+For a planned slice the claim also refers to the original input-only plan.
+The detached manifest binds the completed native file as its payload
+and the exact emitted selection as its source. Verified replay checks the
+structural claim and selection before releasing any records. The provenance
+preserves the source's
+actual authenticity, Common eligibility, current eligibility, domain status
+and exact registry and policy references. The command reports the unsigned
+slice status alongside the original Common result. An unsigned source is
+admitted only with Common eligibility, refused current eligibility and an
+unevaluated domain status.
+
+The manifest appears after native and Common closure validation succeeds.
+If a write or validation fails, use a fresh directory for any new attempt.
+Operational admission and interpretation follow the consuming application's
+own policy.
+
+::: spike_log.container.slice_plan.LogicalChannels
+
+::: spike_log.container.slice_plan.SlicePlan
+
+::: spike_log.container.selection_wire.decode_selection
+
+::: spike_log.container.slice.write_slice
+
+::: spike_log.container.slice.SliceResult
+
+## Installed recording commands
+
+`spike-log inspect` consumes the ordered file and verifies framing, chunk
+digests, index positions and the footer. Its JSON result includes the
+actual original header, counts, raw reference and `wire` scope. A wire
+failure includes the observed byte position when available.
+
+```sh
+spike-log inspect recording.slog --limits limits.json \
+  --wire-limits wire-limits.json --scratch ./scratch
+```
+
+`verify` also accepts the earlier `--selection`, the detached
+`--manifest`, the selected Toolkit `--registry` and its flat local
+`--objects` directory. The selection contains the exact earlier
+`preamble`, `streams`, `capture_window` and `capture_projection`.
+The preamble contains `claims`, `source_ref`, `environment_ref` and
+`header`. Each DVS stream specifies `kind`, `stream_id`, `width`,
+`height` and `polarity`. Each logical stream specifies `kind`,
+`stream_id`, `unit_ids` and `max_units`. Logical unit identifiers
+and capture-window counts use exact decimal strings. Use null for an
+absent capture window or projection. This context comes from the
+existing source plan and source receipt.
+
+All commands take finite Common limits, wire limits and an existing scratch
+directory. The Common limits file supplies all six positive integer bounds.
+The wire file contains `max_output_bytes`, `max_index_bytes`,
+`max_payload_bytes`, `max_chunks` and `max_events` as JSON integers.
+The command reads each selected control file from one inspected regular-file
+descriptor within its byte limit. On platforms that support refusing symlinks
+at open time, the selected control file must be a regular file itself.
+The source values, registry, selected limits and manifest are immutable
+inputs during an operation.
+
+For `replay` and `slice`, supply both a Common `--declaration` and a
+fresh `--verification-request` directory. The Toolkit launch verifies
+the actual source declaration and publishes its request into the
+selected local object store. The Spike Log operation checks this actual
+report against the native and detached source identities before creating
+its own `--output` directory. Use `--require-current` when the caller
+requires current eligibility. Unsigned sources can replay only with
+Common eligible, current refused and domain unevaluated. The report
+preserves the source status for each field.
+
+`replay` takes `--max-replay-bytes`, `--mode` and
+`--max-schedule-ns`. Scaled delivery accepts `--time-scale` as an exact
+positive integer or fraction. It writes event records, monotonic
+observations and the completed local receipt. Every event and timing-observation row carries
+`authenticity: "unsigned"`. The receipt records that same result status
+and the actual source report's authenticity, Common, current and domain
+status alongside the selected registry and policy references.
+`slice` takes the
+earlier `--plan`, `--max-replay-bytes`, `--max-spool-bytes` and the
+derivation `--principal`. The result reports references for the new
+container, manifest and native selection alongside the preserved
+original ordinal bindings.
+
+Completed commands write one JSON object to stdout. A refusal writes one
+JSON object with the observed reason to stderr. Exit codes distinguish
+completed operations (0), invalid selections (2), unavailable inputs
+or required verification (3), integrity failures (4), and failed local
+execution or exhausted resources (5).
+
+## Record from a retained simulator observation
+
+`spike-log record` accepts the exact original simulator observation,
+the earlier `--plan` and the complete earlier `--receipt`. Use the
+earlier native `--selection` for that full logical capture window,
+along with `--limits`, `--wire-limits`, `--scratch`, `--registry` and
+the selected `--objects` store. Specify the output directory and
+the conversion producer's `--principal`.
+
+```sh
+spike-log record simulator-output.json --plan capture-plan.json \
+  --receipt capture-receipt.json --selection native-selection.json \
+  --limits limits.json --wire-limits wire-limits.json --scratch ./scratch \
+  --registry registry.json --objects ./objects --output ./recorded \
+  --principal "local simulation archive"
+```
+
+The simulator adapter recognises neuron-by-step and step-by-neuron
+matrices and binary channel output. It validates the exact source identity,
+earlier time mapping, complete unit population, original consumed inputs
+and completed receipt. It compares each decoded occurrence with the
+earlier execution trace and preserves the required logical capture-window
+carrier. The bytes of the earlier source plan, receipt and observation
+are explicit inputs. Other original objects resolve from the selected
+offline store.
+
+The output directory receives `recording.slog`, `recorded.json`
+and the completed detached `manifest.json`. The completion receipt
+contains the exact source, plan, original receipt, registry, selected
+limits, original header and observed native output. The command publishes
+`manifest.json` last, after it writes and verifies the recording and receipt.
+A matching retry returns the completed result without rewriting it.
+A different request or an incomplete destination is refused.
+
+If another process is still recording to that destination, retry after it
+publishes the manifest. If the writer was interrupted before publishing the
+manifest, use a new output directory for a fresh attempt. The partial result
+remains available for inspection.
+
+The detached manifest retains the original claim inventory. Current
+eligibility requires separate consumer verification.

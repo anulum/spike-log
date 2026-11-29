@@ -1,5 +1,5 @@
 {
-  "commit": "2db2055b6f01d0aac352baae25ccdcce513e54dc",
+  "commit": "da9e904b0075bbc72f4b595bff6b60cf9b427455",
   "complete_record_verified": true,
   "product_files": {
     "src/evidence_manifest_toolkit/__init__.py": {
@@ -18,9 +18,9 @@
       "sha256": "326ace67586a7c9ce6172bd29ba7af4305551f7f84c8b5eea2fec038eb09db7b"
     },
     "src/evidence_manifest_toolkit/_bootstrap_policy.py": {
-      "bytes": 7110,
+      "bytes": 7114,
       "path": "src/evidence_manifest_toolkit/_bootstrap_policy.py",
-      "sha256": "42c20c5bc12fa18a7f993cad4cb54c2a46111a43469cfcfd19e9b6d535475fe1"
+      "sha256": "3836afc5322d7378d5e39cb3b2ed8b5f7e84b7e135940418010ce0c42ed4e208"
     },
     "src/evidence_manifest_toolkit/_budget.py": {
       "bytes": 6245,
@@ -38,14 +38,14 @@
       "sha256": "4740bb3cc8084dc7bf4343b87ff7191dfe6b4d67ffb9da9915e036bb616ef7a2"
     },
     "src/evidence_manifest_toolkit/_cli.py": {
-      "bytes": 11422,
+      "bytes": 12425,
       "path": "src/evidence_manifest_toolkit/_cli.py",
-      "sha256": "2a6eef9ebd5ca6eef18ab6e28f8ac2f07964ae1054b3b5c201599486eddc53d1"
+      "sha256": "8004931259b6a883ed4970529caffc2354332fb9c57615b2a9ec4dfc6ff2b5e5"
     },
     "src/evidence_manifest_toolkit/_cli_operations.py": {
-      "bytes": 8157,
+      "bytes": 10182,
       "path": "src/evidence_manifest_toolkit/_cli_operations.py",
-      "sha256": "3dadb08125f610918a717b3d1de5550292c6c986d4c4af2cf815f9c429ce80de"
+      "sha256": "c673ffa5bca377b1800d6b6dc2f72e2615c641556a594179c9972a12a064e7c3"
     },
     "src/evidence_manifest_toolkit/_clock_acceptance.py": {
       "bytes": 4605,
@@ -103,9 +103,9 @@
       "sha256": "03211fd83bbd7707617ac6a2b88fc0e4cfdf4ecf5082e193457bb073a80bc61b"
     },
     "src/evidence_manifest_toolkit/_clock_sample_estimate.py": {
-      "bytes": 4085,
+      "bytes": 4227,
       "path": "src/evidence_manifest_toolkit/_clock_sample_estimate.py",
-      "sha256": "e320fad224b2f42fff1c86598a78b421337c74a28f97cb403858565f931a75ae"
+      "sha256": "0ffa70dcde85dad5c564cb0e982720c7d9d48ae20be7a1b6645c66708050bc7a"
     },
     "src/evidence_manifest_toolkit/_clock_sources.py": {
       "bytes": 9823,
@@ -122,10 +122,15 @@
       "path": "src/evidence_manifest_toolkit/_clock_values.py",
       "sha256": "b55cf0c0052541eae0fef68d964e600fa34d34cb4b5b990f6ab8731779a7968a"
     },
+    "src/evidence_manifest_toolkit/_clock_verdict.py": {
+      "bytes": 13259,
+      "path": "src/evidence_manifest_toolkit/_clock_verdict.py",
+      "sha256": "1b122d7d0ffc8e461d93760763848bed57d5796d8bab7285158652ff108a8702"
+    },
     "src/evidence_manifest_toolkit/_clock_windows.py": {
-      "bytes": 11239,
+      "bytes": 11380,
       "path": "src/evidence_manifest_toolkit/_clock_windows.py",
-      "sha256": "5dd05505b98e5b19eda268a10c0d1208eb33fdfcc63e3259ec6e009e3b3317b6"
+      "sha256": "83972827990d1764eaa62ba8e5e1f6cc38b3b0467d651c64df0784088dd8c61f"
     },
     "src/evidence_manifest_toolkit/_closure.py": {
       "bytes": 19245,
@@ -250,7 +255,7 @@
     "src/evidence_manifest_toolkit/_native_entry_method.json": {
       "bytes": 1461,
       "path": "src/evidence_manifest_toolkit/_native_entry_method.json",
-      "sha256": "a20b4e82c922cf4a871487af9795879ace03d57ad38ddbf75d9cd75fa95bffd4"
+      "sha256": "5cd871e7b55ef3e7630c6e5fd96547e9b3ba694287e82c71a55c341f1ed6d48f"
     },
     "src/evidence_manifest_toolkit/_native_entry_method.json.license": {
       "bytes": 519,
@@ -268,9 +273,9 @@
       "sha256": "206468c5e0073f3debdbc071c3ad5aa8302b9b6486b60b37a39f98ea20cc9a45"
     },
     "src/evidence_manifest_toolkit/_native_launch_implementation.json": {
-      "bytes": 27414,
+      "bytes": 28578,
       "path": "src/evidence_manifest_toolkit/_native_launch_implementation.json",
-      "sha256": "da1bba13998ad2e4aa110b4957f7513907a8a6c13502c161f59ec1e6c142d27e"
+      "sha256": "5887dfeffe8b963eac3bd963a6da066e0d564d0ec94a17b2531ae75a96bd01a7"
     },
     "src/evidence_manifest_toolkit/_native_launch_implementation.json.license": {
       "bytes": 519,
@@ -727,6 +732,21 @@
       "path": "src/evidence_manifest_toolkit/_sealing.py",
       "sha256": "c0ba105cafd0bff7c3c7195fe1e367978e85cda41413d4c088a1367bc4ed40c2"
     },
+    "src/evidence_manifest_toolkit/_self_bound_declaration.py": {
+      "bytes": 16800,
+      "path": "src/evidence_manifest_toolkit/_self_bound_declaration.py",
+      "sha256": "4b39f804ce9c4166e4f0b9d6f94bd10deeb4da99b3b0ab12b7ae708454768a97"
+    },
+    "src/evidence_manifest_toolkit/_self_bound_launch.py": {
+      "bytes": 23255,
+      "path": "src/evidence_manifest_toolkit/_self_bound_launch.py",
+      "sha256": "9e470f98b1bc84c91b105f5bfe05c47a1116114d912926ac2d5778dd4644279c"
+    },
+    "src/evidence_manifest_toolkit/_self_bound_records.py": {
+      "bytes": 29660,
+      "path": "src/evidence_manifest_toolkit/_self_bound_records.py",
+      "sha256": "23bf09dcdaca61e5e9ab023765007ababbb43ef90a3f92f9182e225830e740a7"
+    },
     "src/evidence_manifest_toolkit/_semantics.py": {
       "bytes": 6455,
       "path": "src/evidence_manifest_toolkit/_semantics.py",
@@ -857,6 +877,11 @@
       "path": "src/evidence_manifest_toolkit/_temporal_semantics.py",
       "sha256": "40b526d93bff87fd3a5bbbfdcc9b10a36f2c5d42322e3559efc359fc5096eba2"
     },
+    "src/evidence_manifest_toolkit/_timesyncd_capture.py": {
+      "bytes": 4824,
+      "path": "src/evidence_manifest_toolkit/_timesyncd_capture.py",
+      "sha256": "085bb4b2b145cddfa96a94df609edff853f70f5a510cf506bf2f27dbb685178a"
+    },
     "src/evidence_manifest_toolkit/_timesyncd_estimate.py": {
       "bytes": 4737,
       "path": "src/evidence_manifest_toolkit/_timesyncd_estimate.py",
@@ -893,19 +918,24 @@
       "sha256": "c7a86e578a3f2f536e13b25c42c7a1c86ee2d4c159d839e931a7b3272fcbe242"
     },
     "src/evidence_manifest_toolkit/_verification.py": {
-      "bytes": 8340,
+      "bytes": 8884,
       "path": "src/evidence_manifest_toolkit/_verification.py",
-      "sha256": "0660d7e65dff428874b8fb45ad92337e8de24489593bda6a4ccf81c5748c3a16"
+      "sha256": "d9677e576006e72a645f95b301a17277b0d74d7f6db8f9be4bc8a97b30c2ed4f"
     },
     "src/evidence_manifest_toolkit/_verification_inputs.py": {
-      "bytes": 17961,
+      "bytes": 19137,
       "path": "src/evidence_manifest_toolkit/_verification_inputs.py",
-      "sha256": "27f99dcbdc0ff5e574044f1add4138c0a3dfd8d7adbc5f717595470e1a30d2fe"
+      "sha256": "4942b505a6f529ed9465461851219989f6a665e3ae04ba2aed25791c139e9aae"
     },
     "src/evidence_manifest_toolkit/_verification_report.py": {
-      "bytes": 11192,
+      "bytes": 13745,
       "path": "src/evidence_manifest_toolkit/_verification_report.py",
-      "sha256": "08e8450c0e8e8e3af7126ba3449befab1207af1554902d5884b576425c906bfb"
+      "sha256": "c16ff99215f648f8d97186612febd613caa9350c1138213b77eb5ac7e1dbc5ac"
+    },
+    "src/evidence_manifest_toolkit/offline.py": {
+      "bytes": 1694,
+      "path": "src/evidence_manifest_toolkit/offline.py",
+      "sha256": "d0a42c787270323504d8a0847b794ebc0218b36a0359f86e4892aebaa26e2b2a"
     },
     "src/evidence_manifest_toolkit/py.typed": {
       "bytes": 0,
@@ -916,9 +946,14 @@
       "bytes": 329,
       "path": "src/evidence_manifest_toolkit/py.typed.license",
       "sha256": "20c3efd3134740c97260c172db32371556365af9b61e2118e17d25bdda370f85"
+    },
+    "src/evidence_manifest_toolkit/self_bound.py": {
+      "bytes": 1056,
+      "path": "src/evidence_manifest_toolkit/self_bound.py",
+      "sha256": "95f1f15554168422d72a5881f2e82b304712242d67050aa2eede26d4ca120fba"
     }
   },
   "schema": "spike_log.committed-common-wheel-source.v1",
-  "tree": "e77d91cf44acc79ae848e7fa739621475212408d",
-  "wheel_sha256": "b4ade75b41bcdf0126e5ea1fb2ce96fddc5a99ab738a822ddc0e7fbf119ccb72"
+  "tree": "bee879bdacec2215a661309031e2568c91a3be0d",
+  "wheel_sha256": "4aaeeaaa866d71b0f8aa9bd5e6d4deba075eba4641906e78a5af9b1b50d0d27b"
 }

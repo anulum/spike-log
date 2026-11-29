@@ -21,6 +21,9 @@ license = "AGPL-3.0-or-later"
 license-files = ["LICENSE", "LICENSES/*.txt", "NOTICE.md"]
 authors = [{name = "Miroslav Šotek", email = "protoscience@anulum.li"}]
 
+[project.scripts]
+spike-log = "spike_log.cli.main:main"
+
 [tool.poetry]
 packages = [{include = "spike_log", from = "src"}]
 include = [

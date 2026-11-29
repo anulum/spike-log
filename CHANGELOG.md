@@ -13,6 +13,16 @@ SPIKE-LOG — source and configuration provenance
 
 Local repository and validation infrastructure are under construction. No domain runtime or release has been published.
 
+### Added
+
+- Add the installed spike-log commands for native recording, inspection,
+  verification, replay and slicing. Commands use bounded file access and
+  explicit registry and verification inputs.
+- Bind unsigned slices to the parent recording, parent manifest and original
+  input-only plan. The detached manifest covers the completed recording and
+  emitted selection. Verification refuses changes to either file and claims
+  that include output identities.
+
 ### Fixed
 
 - Refuse a JSON number whose value binary64 rounding would change in `header_digest` and `validate_container_schema`. Before, `9007199254740993.0` and `9007199254740992.0`, `1e-400` and `0`, or `0.10000000000000000001` and `0.1` produced the same canonical bytes and therefore the same header digest; only integer tokens were guarded. A number is now admitted only when its value equals the shortest representation of its binary64 rounding, so distinct headers never share a digest, while equal values written differently (`1.5` and `1.50`) still do.

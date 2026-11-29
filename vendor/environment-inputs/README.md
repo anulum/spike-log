@@ -19,7 +19,7 @@ checkout before anything is installed.
 
 The owner source is the public
 [evidence-manifest-toolkit](https://github.com/anulum/evidence-manifest-toolkit)
-repository at commit `2db2055b6f01d0aac352baae25ccdcce513e54dc`.
+repository at commit `da9e904b0075bbc72f4b595bff6b60cf9b427455`.
 
 | File | Content |
 | --- | --- |

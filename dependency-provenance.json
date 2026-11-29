@@ -1,5 +1,5 @@
 {
-  "lock_sha256": "780ad088aedf6aec5edf31193e4438ecb4c47932d5ecbaff7e12a01e44d01c5d",
+  "lock_sha256": "2b8d6fef98f02d47df5e5379a364e07a02703deaeaf8d98b1cf767988a9f1ae2",
   "native_tools": [
     {
       "artifact_sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
@@ -635,33 +635,33 @@
         }
       ],
       "license_label": null,
-      "metadata_sha256": "cd994764b109657d079716204501433e41b943e168fb226bffd8d313fe2da1da",
+      "metadata_sha256": "824af7c26fae1ce13ffb95e5d484245f1d627e74e86741cc91233764172c0193",
       "metadata_version": "2.4",
       "name": "evidence-manifest-toolkit",
       "owner_source": {
         "build_inputs": [
           {
-            "bytes": 1420,
-            "sha256": "931683f9d3eeda7fe35e732e0fe62df52d3dc56b9791f77439be159fa0bc4c07"
+            "bytes": 1409,
+            "sha256": "02711963cb0aca5be6a7a8543921b24e62724aeb1d1661503512f9116154adbe"
           },
           {
-            "bytes": 45524,
-            "sha256": "7d8095a7a9396649b55c132c7182c1f605a390d0cf139c4774e0eb7920026f46"
+            "bytes": 47182,
+            "sha256": "ebb6bc502432f0157ef7a1e2320fcc6cd3517bc2b1ac883069bf1f899081ee0a"
           },
           {
             "bytes": 710,
-            "sha256": "27c1de1bd59e7268876a2c6082807144aa5f51aaa02b5ff6b517b3538cd30b47"
+            "sha256": "ae02f066474a967000f687b61395a801c30520f2e492061884e0372b7598b370"
           }
         ],
         "manifest": {
-          "bytes": 107587,
-          "sha256": "0c4cea948ac5b9076ee8ae412518df638a950bc9ba546bc7b49ebe6df623f993"
+          "bytes": 122086,
+          "sha256": "efc91c106ec282d3b9cf52292c2bfd56a6692431c776242d7e6f36e0b296ffd6"
         },
-        "product_file_count": 183,
+        "product_file_count": 190,
         "product_namespace": "evidence_manifest_toolkit",
         "product_source_prefix": "src/evidence_manifest_toolkit",
         "repository": "anulum/evidence-manifest-toolkit",
-        "source_file_count": 563,
+        "source_file_count": 643,
         "state": "committed"
       },
       "requires_dist": [
@@ -673,12 +673,12 @@
       "requires_python": ">=3.13.18,<3.14",
       "role": "direct",
       "source_artifact": {
-        "bytes": 445221,
+        "bytes": 474310,
         "filename": "evidence_manifest_toolkit-0.0.0.dev0-py3-none-any.whl",
         "kind": "bdist_wheel",
-        "sha256": "b4ade75b41bcdf0126e5ea1fb2ce96fddc5a99ab738a822ddc0e7fbf119ccb72"
+        "sha256": "4aaeeaaa866d71b0f8aa9bd5e6d4deba075eba4641906e78a5af9b1b50d0d27b"
       },
-      "source_input_sha256": "4f7f1a18cb6a7a7ad8487d6e882d6e145f6c34c573ae1263fd997646e844ca2c",
+      "source_input_sha256": "3819f4ef681b1bf5b7da0dd2c21cc325d0b3a9fb9a8b169127f2f1dbe11cbbd4",
       "source_kind": "first_party_wheel",
       "version": "0.0.0.dev0"
     },
@@ -2988,14 +2988,14 @@
           }
         ],
         "manifest": {
-          "bytes": 107587,
-          "sha256": "0c4cea948ac5b9076ee8ae412518df638a950bc9ba546bc7b49ebe6df623f993"
+          "bytes": 122086,
+          "sha256": "efc91c106ec282d3b9cf52292c2bfd56a6692431c776242d7e6f36e0b296ffd6"
         },
         "product_file_count": 3,
         "product_namespace": "rfc8785",
         "product_source_prefix": null,
         "repository": "anulum/evidence-manifest-toolkit",
-        "source_file_count": 563,
+        "source_file_count": 643,
         "state": "committed"
       },
       "requires_dist": [
@@ -3017,7 +3017,7 @@
         "kind": "bdist_wheel",
         "sha256": "e04761706fcbbb5f0afd5fa74a7e6ea7484ce97f073adb5372ab8ee93230c48e"
       },
-      "source_input_sha256": "88cab20f68183f2eee1e09b8c77f4f7b5e3d857e48638f80c582137c5b71305b",
+      "source_input_sha256": "64d0edc90ed0bc0802094ff79c3e61812157dbb845471a3b36d11c66332968e9",
       "source_kind": "maintained_wheel",
       "version": "0.1.4+emt.1"
     },
