@@ -212,10 +212,11 @@ The slice has unsigned authenticity. Its native and detached claim arrays
 carry one identical structural claim naming the parent manifest and recording.
 For a planned slice the claim also refers to the original input-only plan.
 The detached manifest binds the completed native file as its payload
-and the exact emitted selection as its source. Verified replay checks the
-structural claim and selection before releasing any records. The provenance
-preserves the source's
-actual authenticity, Common eligibility, current eligibility, domain status
+and the exact emitted selection as its source. Before releasing any records,
+verified replay compares the entire claim with the expected structural claim,
+including the scope and limitations, and checks the selection bytes. The
+provenance preserves the source's actual authenticity, Common eligibility,
+current eligibility, domain status
 and exact registry and policy references. The command reports the unsigned
 slice status alongside the original Common result. An unsigned source is
 admitted only with Common eligibility, refused current eligibility and an

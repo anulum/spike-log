@@ -24,25 +24,18 @@ _LIMITATION = (
 )
 
 
-def _claim_fields(parent: BlobRef) -> dict[str, object]:
-    """Build the fixed structural terms shared by the writer and reader."""
-    return {
-        "claim_id": "structure",
-        "statement": f"Unsigned structural derivative of {parent.digest}.",
-        "origin": "architecture_only",
-        "evidence_maturity": "architecture_only",
-        "validation": {"status": "not_claimed"},
-        "verdict": "not_evaluated",
-    }
-
-
 def slice_claim(
     parent_manifest: BlobRef, parent_recording: BlobRef, plan: BlobRef
 ) -> dict[str, object]:
     """Bind the same non-result claim in the native and detached claim arrays."""
     raw_manifest = replace(parent_manifest, digest_basis="raw_bytes")
     return {
-        **_claim_fields(raw_manifest),
+        "claim_id": "structure",
+        "statement": f"Unsigned structural derivative of {raw_manifest.digest}.",
+        "origin": "architecture_only",
+        "evidence_maturity": "architecture_only",
+        "validation": {"status": "not_claimed"},
+        "verdict": "not_evaluated",
         "scope": {
             "subject_digest": parent_recording.digest,
             "input_class": "structural derivative",
@@ -76,18 +69,11 @@ def require_unsigned_slice_claim(
     parent_manifest = BlobRef.from_mapping(parents[0])
     raw_manifest = replace(parent_manifest, digest_basis="raw_bytes")
     parent_recording = BlobRef.from_mapping(native_parents[0])
-    expected = _claim_fields(raw_manifest)
     raw_plan_ref = native_header.get("run_plan_ref")
     if raw_plan_ref is None:
         raise ValueError("unsigned slice requires a run_plan_ref")
     plan_ref = BlobRef.from_mapping(raw_plan_ref)
-    references = [dict(ref.to_mapping()) for ref in (raw_manifest, parent_recording, plan_ref)]
-    if (
-        any(claim[name] != value for name, value in expected.items())
-        or claim["scope"]["subject_digest"] != parent_recording.digest
-        or claim["source_refs"] != references
-        or _LIMITATION not in claim["limitations"]
-    ):
+    if claim != slice_claim(parent_manifest, parent_recording, plan_ref):
         raise ValueError("unsigned slice claim does not match its structural derivation")
     raw_parent = resolver.resolve(raw_manifest, max_bytes=limits.max_json_bytes)
     parent_document = json.loads(raw_parent)
