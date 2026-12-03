@@ -13,7 +13,7 @@ from collections.abc import Iterator
 
 import pytest
 from Crypto.Hash import SHA256
-from evidence_manifest_toolkit import ConfigurationError, InputRefused, Limits
+from evidence_manifest_toolkit import ConfigurationError, InputRefused, Limits, canonicalize_json
 
 from spike_log import (
     DvsEvent,
@@ -247,9 +247,9 @@ def test_original_common_json_refusals_remain_visible(raw: bytes, error: type[Ex
 @pytest.mark.parametrize(
     ("exact", "lossy"),
     [
-        (b"9007199254740992.0", b"9007199254740993.0"),
+        (b"9007199254740991.0", b"9007199254740991.5"),
         (b"0", b"1e-400"),
-        (b"100000000000000000000e0", b"100000000000000000001e0"),
+        (b"1e15", b"100000000000000001e-2"),
         (b"0.1", b"0.10000000000000000001"),
     ],
 )
@@ -262,7 +262,7 @@ def test_a_number_that_binary64_rounding_changes_is_refused(exact: bytes, lossy:
 
 @pytest.mark.parametrize(
     ("first", "second"),
-    [(b"1.5", b"1.50"), (b"1e-6", b"0.000001"), (b"1e20", b"100000000000000000000e0")],
+    [(b"1.5", b"1.50"), (b"1e-6", b"0.000001"), (b"1e15", b"1000000000000000e0")],
 )
 def test_equal_numbers_written_differently_share_one_header_digest(
     first: bytes, second: bytes
@@ -271,6 +271,87 @@ def test_equal_numbers_written_differently_share_one_header_digest(
     assert header_digest(b'{"x":' + first + b"}", limits=LIMITS) == header_digest(
         b'{"x":' + second + b"}", limits=LIMITS
     )
+
+
+@pytest.mark.parametrize(
+    "token",
+    [
+        b"9007199254740992.0",
+        b"-9007199254740992.0",
+        b"9.007199254740992e15",
+        b"1e20",
+        b"1e+21",
+        b"1.7976931348623157e+308",
+    ],
+)
+def test_an_integral_number_beyond_the_safe_integer_range_is_refused_by_value(
+    token: bytes,
+) -> None:
+    """An exact integral fraction or exponent token is held to the same range as its integer spelling."""
+    with pytest.raises(ValueError, match="outside its exact native integer range"):
+        header_digest(b'{"x":' + token + b"}", limits=LIMITS)
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b'{"x":9007199254740991.0}',
+        b'{"x":-9007199254740991.0}',
+        b'{"x":1e15}',
+        b'{"x":2251799813685248.5}',
+        b'{"x":1.5}',
+        b'{"x":-0.0}',
+        b'{"x":5e-324}',
+        b'{"x":1e-6}',
+        b'{"x":[1,2.5,{"y":0.1}]}',
+    ],
+)
+def test_an_admitted_header_is_read_again_from_its_canonical_bytes_with_the_same_digest(
+    raw: bytes,
+) -> None:
+    """Every admitted header gives the same digest when its canonical bytes are read again."""
+    digest = header_digest(raw, limits=LIMITS)
+    assert header_digest(canonicalize_json(raw, limits=LIMITS), limits=LIMITS) == digest
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b'{"x":9007199254740992.0}',
+        b'{"x":-9007199254740992.0}',
+        b'{"x":9007199254740994}',
+        b'{"x":9007199254740994.0}',
+        b'{"x":1e20}',
+        b'{"x":1e+21}',
+    ],
+)
+def test_an_unsafe_integral_value_is_refused_in_its_own_and_its_canonical_spelling(
+    raw: bytes,
+) -> None:
+    """An integral value outside the safe interval is refused however it is spelled."""
+    with pytest.raises(ValueError):
+        header_digest(raw, limits=LIMITS)
+    with pytest.raises(ValueError):
+        header_digest(canonicalize_json(raw, limits=LIMITS), limits=LIMITS)
+
+
+@pytest.mark.parametrize(
+    ("raw", "canonical"),
+    [
+        (b'{"x":1e-400}', b'{"x":0}'),
+        (b'{"x":-1e-400}', b'{"x":0}'),
+        (b'{"x":1.00000000000000001}', b'{"x":1}'),
+        (b'{"x":0.10000000000000000001}', b'{"x":0.1}'),
+    ],
+)
+def test_a_lossy_header_is_refused_although_its_canonical_bytes_are_admitted(
+    raw: bytes, canonical: bytes
+) -> None:
+    """The invariant runs one way: a lossy header is refused, while the bytes it canonicalizes to are admitted."""
+    with pytest.raises(ValueError):
+        header_digest(raw, limits=LIMITS)
+    assert canonicalize_json(raw, limits=LIMITS) == canonical
+    assert header_digest(canonical, limits=LIMITS).startswith("sha256:")
 
 
 @pytest.mark.parametrize("raw", [b"[]", b"null", bytearray(b"{}")])

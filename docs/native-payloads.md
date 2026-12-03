@@ -122,7 +122,7 @@ capture plan, reference closure, physical clock or scientific claim.
 
 | Public operation | Exact input and output |
 | --- | --- |
-| `header_digest` | Bounded strict header object, canonicalized under explicit Common Limits; refuses unsafe integers and numbers whose value binary64 rounding would change, so distinct headers never share a digest; returns the initial chain digest. |
+| `header_digest` | Bounded strict header object, canonicalized under explicit Common Limits; refuses integral values outside the exact safe interval in any spelling and numbers whose value binary64 rounding would change, so headers with distinct values never share canonical bytes and every admitted header can be read again from its canonical bytes with the same digest; returns the initial chain digest. |
 | `timed_chunk_digest` | Exact native sequence, stream, positive count, signed bounds, selected encoding and all decoded bytes; returns the unchanged timed-domain digest. |
 | `metadata_chunk_digest` | Exact sequence, stream and nonempty source-side bytes; hashes count zero with no tick slots under the separate metadata prefix. |
 | `fold_chain` | Complete lower-case previous-chain and chunk digests, decoded to their original32byte values in that order. |
@@ -132,6 +132,11 @@ All identities include the `sha256:` prefix. Native integer fields reject
 Boolean, fractional and overflowing values before little-endian encoding.
 Original numeric integer tokens outside the exact safe JSON interval
 [-9007199254740991,9007199254740991] refuse before canonical bytes are hashed.
+Integral values must be in the safe interval regardless of token spelling, so
+`9007199254740992.0`, `1e20` and `1e+21` are refused like `9007199254740992`.
+Every admitted header can be read again from its canonical bytes with the same
+digest. The converse does not hold: a header refused as lossy, such as
+`{"x":1e-400}`, canonicalizes to `{"x":0}`, which is admitted.
 Native wide counts and ticks still use their schema-defined decimal strings.
 Canonical DVS columns require exactly15bytes per event. A metadata payload's
 actual positive length is hashed; null bounds are never replaced with0.
@@ -158,8 +163,9 @@ The package distributes the Draft 2020-12 `spike_log.container.v1` schema,
 identified as `urn:gotm:schema:spike_log.container.v1` (its reviewed design
 differs only in carrying the draft prefix `urn:gotm:design:` on its `$id` and
 its reference to the manifest), and an offline structural validator. Validation enforces Common strict
-JSON admission under explicit `Limits`, rejects unsafe integer tokens and any
-number whose value binary64 rounding would change, and
+JSON admission under explicit `Limits`, rejects integer tokens and integral
+numbers outside the exact safe interval and any number whose value binary64
+rounding would change, and
 resolves the statically pinned `/claims` reference against the installed Common
 manifest schema without network access.
 

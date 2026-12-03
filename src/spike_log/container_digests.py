@@ -48,11 +48,13 @@ def _safe_json_integer(token: str) -> int:
 
 
 def _exact_json_number(token: str) -> float:
-    """Refuse a fraction or exponent token whose value binary64 rounding would change.
+    """Refuse a fraction or exponent token that rounding or the integer range would change.
 
     Only a token whose value equals the shortest representation of its binary64
     rounding is admitted, so two distinct numbers never share canonical bytes. An
-    exponent beyond the decimal context's range is refused the same way.
+    exponent beyond the decimal context's range is refused the same way. Integral
+    values must be in the safe interval regardless of token spelling, so every
+    admitted header can be read again from its canonical bytes with the same digest.
     """
     value = float(token)
     try:
@@ -61,6 +63,8 @@ def _exact_json_number(token: str) -> float:
         exact = False
     if not exact:
         raise ValueError("JSON number is not exactly representable as a binary64 value")
+    if value.is_integer():
+        _integer(int(value), -((1 << 53) - 1), (1 << 53) - 1, "JSON integer")
     return value
 
 
@@ -115,8 +119,8 @@ def header_digest(header_json: bytes, *, limits: Limits) -> str:
     ------
     ValueError
         The input is not a bounded immutable JSON object, or it holds an
-        integer outside the exact binary64 range or a number whose value
-        binary64 rounding would change.
+        integer or integral number outside the exact binary64 integer range,
+        or a number whose value binary64 rounding would change.
     evidence_manifest_toolkit.EmtError
         Common strict JSON, number, Unicode or resource admission fails.
     """

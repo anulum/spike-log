@@ -25,7 +25,17 @@ Local repository and validation infrastructure are under construction. No domain
 
 ### Fixed
 
-- Refuse a JSON number whose value binary64 rounding would change in `header_digest` and `validate_container_schema`. Before, `9007199254740993.0` and `9007199254740992.0`, `1e-400` and `0`, or `0.10000000000000000001` and `0.1` produced the same canonical bytes and therefore the same header digest; only integer tokens were guarded. A number is now admitted only when its value equals the shortest representation of its binary64 rounding, so distinct headers never share a digest, while equal values written differently (`1.5` and `1.50`) still do.
+- Refuse a JSON number whose value binary64 rounding would change in `header_digest` and `validate_container_schema`. Before, `9007199254740993.0` and `9007199254740992.0`, `1e-400` and `0`, or `0.10000000000000000001` and `0.1` produced the same canonical bytes and therefore the same header digest; only integer tokens were guarded. A number is now admitted only when its value equals the shortest representation of its binary64 rounding, so headers with distinct values never share canonical bytes, while equal values written differently (`1.5` and `1.50`) still do.
+- Refuse an integral value outside the safe integer interval
+  [-9007199254740991,9007199254740991] in `header_digest` and
+  `validate_container_schema`, however it is spelled. Before,
+  `9007199254740992.0` and `1e20` were admitted, but their canonical spellings
+  `9007199254740992` and `100000000000000000000` are refused by the same
+  functions, so a header's own canonical bytes could not be hashed again.
+  Integral values must be in the safe interval regardless of token spelling.
+  Every admitted header can be read again from its canonical bytes with the
+  same digest. The converse does not hold: a header refused as lossy, such as
+  `{"x":1e-400}`, canonicalizes to `{"x":0}`, which is admitted.
 
 ### Changed
 
