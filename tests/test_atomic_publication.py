@@ -22,7 +22,7 @@ GOLDEN = (
     b'"lifecycle": "public_repository", "qualified_owned_schema_ids": [], '
     b'"repository_name": "SPIKE-LOG", "source_metadata": '
     b'{"path": "repository-domain.json", "sha256": '
-    b'"bac894998964a4c34eb2be459b471a5ccda9ba18c6333f76d1875bc403e12a5c"}}\n'
+    b'"f7ab07d6c80dbeec487cde81cb44ce316a78ef5c315b90b1d836e9f4cef680b0"}}\n'
 )
 
 
@@ -91,7 +91,7 @@ def test_actual_atomic_syscall_faults(
 ) -> None:
     """Actual fsync/link/unlink/signals preserve complete publication and recovery."""
     assert hashlib.sha256((root / "repository-domain.json").read_bytes()).hexdigest() == (
-        "bac894998964a4c34eb2be459b471a5ccda9ba18c6333f76d1875bc403e12a5c"
+        "f7ab07d6c80dbeec487cde81cb44ce316a78ef5c315b90b1d836e9f4cef680b0"
     )
     unrelated = root / "unrelated-existing-file.txt"
     unrelated.write_bytes(b"Independent original sentinel; never replace or clean up.\n")
