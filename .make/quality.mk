@@ -25,7 +25,7 @@ test-shard:
 	test -n "$(SHARD)"
 	$(PYTHON) tools/ci_test_shards.py verify --plan $(SHARD_PLAN) --count $(TEST_SHARDS)
 	mkdir -p $(SHARD_COVERAGE) $(SHARD_REPORTS)
-	COVERAGE_FILE=$(CURDIR)/$(SHARD_COVERAGE)/data.shard-$(SHARD) SPIKE_LOG_SHARD_REPORT=$(CURDIR)/$(SHARD_REPORTS)/shard-$(SHARD).json nice -n 19 $(PYTHON) -m pytest -p ci_shard_timings -n $(TEST_WORKERS) --dist=worksteal --basetemp=$(TEST_BASETEMP) --cov=spike_log --cov=tools --cov=tests --cov-branch --cov-report= $$(cat $(SHARD_PLAN)/shard-$(SHARD).txt)
+	COVERAGE_FILE=$(CURDIR)/$(SHARD_COVERAGE)/data.shard-$(SHARD) SPIKE_LOG_SHARD_REPORT=$(CURDIR)/$(SHARD_REPORTS)/shard-$(SHARD).json nice -n 19 $(PYTHON) -m pytest -p ci_shard_timings -n $(TEST_WORKERS) --dist=worksteal --basetemp=$(TEST_BASETEMP) --cov=spike_log --cov=tools --cov=tests --cov-branch --cov-report= --cov-fail-under=0 $$(cat $(SHARD_PLAN)/shard-$(SHARD).txt)
 
 test-coverage:
 	$(PYTHON) tools/ci_test_shards.py record --plan $(SHARD_PLAN) --reports $(SHARD_REPORTS) --count $(TEST_SHARDS) --previous $(SHARD_PLAN)/timings-used.json --output $(SHARD_TIMINGS)
