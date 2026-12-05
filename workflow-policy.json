@@ -1,7 +1,11 @@
 {
   "actions": {
+    "actions/cache/restore": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+    "actions/cache/save": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
     "actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/download-artifact": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
     "actions/setup-python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
     "github/codeql-action/analyze": "1bd86f2fdb4b86187fa4059f16f31a3202acc9ea",
     "github/codeql-action/init": "1bd86f2fdb4b86187fa4059f16f31a3202acc9ea"
   },
@@ -76,10 +80,26 @@
       "needs": [],
       "owner": "local-validation-maintainer"
     },
+    "pre-commit.yml/test-plan": {
+      "category": 4,
+      "command": "make test-plan",
+      "needs": [],
+      "owner": "local-validation-maintainer"
+    },
+    "pre-commit.yml/test-shard": {
+      "category": 4,
+      "command": "make test-shard",
+      "needs": [
+        "test-plan"
+      ],
+      "owner": "local-validation-maintainer"
+    },
     "pre-commit.yml/tests": {
       "category": 4,
-      "command": "make test",
-      "needs": [],
+      "command": "make test-coverage",
+      "needs": [
+        "test-shard"
+      ],
       "owner": "local-validation-maintainer"
     },
     "sbom.yml/inventory": {
@@ -136,8 +156,14 @@
     "pre-commit.yml/quality": {
       "sha256": "ffb528a29180a7490eee54b18ce0d8d29182d6d8a9c9580e3c81633683e48d0e"
     },
+    "pre-commit.yml/test-plan": {
+      "sha256": "e9299872c26069218e4ee24502ba285f74097ac4e2ea9ec151b1faff792349d3"
+    },
+    "pre-commit.yml/test-shard": {
+      "sha256": "482d3d3a40c0d82f282f9ea1428a256f2f8b80ab40b39a16d723cf32f438c142"
+    },
     "pre-commit.yml/tests": {
-      "sha256": "92758badf878fbc68ac2579dd42bfcd9cab0a4d5fc2de86f1499ce10c61b20e0"
+      "sha256": "8a9a16c98430387ac1bebdbc7e8ef05becbaf0a0a2224c20a3ed69a5bb19026f"
     },
     "sbom.yml/inventory": {
       "sha256": "5ff0cda87c142dfa7e405f33f6c599d19b9d12f60e1bb66ac55733ade66be467"
@@ -169,7 +195,7 @@
       "sha256": "da4abe97e4511f40d3e2eea3adce063ebb8a75e68e14a5eef403d80ee6c29cfa"
     },
     "pre-commit.yml": {
-      "sha256": "547a508b3bf72d1ee5d9a284c01b6673aafe01628cfd5f12f9b1223ddba7f4fc"
+      "sha256": "a7d2b723819fbb3d7cdeb3604edaadd625425764f8bf2b10bfa91b28b8329638"
     },
     "sbom.yml": {
       "sha256": "0cc2aaa6ad169a2b4c4b7de7dc98a111fdb311c3f6db61eb817ec8e3449e2a24"
@@ -221,6 +247,8 @@
     "pre-commit.yml": {
       "jobs": [
         "quality",
+        "test-plan",
+        "test-shard",
         "tests"
       ],
       "triggers": [

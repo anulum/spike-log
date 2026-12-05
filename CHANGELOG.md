@@ -13,6 +13,14 @@ SPIKE-LOG — source and configuration provenance
 
 Local repository and validation infrastructure are under construction. No domain runtime or release has been published.
 
+The hosted suite now runs in six duration-balanced shards instead of one job
+close to its 20-minute bound. A plan job assigns every test module to exactly one
+shard, longest first by the durations recorded on main, and checks the workflow
+matrix against the planned count; each shard records its executed modules and
+their durations; the `Infrastructure tests` job requires every shard to have run
+its plan, combines the coverage data and applies the 100% threshold once. The
+workflow policy admits the new jobs and the pinned cache and artifact actions.
+
 ### Added
 
 - Add the installed spike-log commands for native recording, inspection,

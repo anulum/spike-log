@@ -613,8 +613,22 @@ manifest and source tree, and the original build evidence. Missing originals
 remain a test failure. The test suite does not substitute a registry release for
 an unpublished wheel or create a passing source record from sample package code.
 
-The hosted infrastructure tests run `make test` with `TEST_WORKERS=4`, one
-worker per hosted processor; the local default is serial.
+The hosted suite runs in six duration-balanced shards. One plan job assigns
+every test module under `tests/` to exactly one shard (`make test-plan`, which
+runs `tools/ci_test_shards.py`), longest first to the least-loaded shard, using
+the module durations recorded by the last successful run on main; a module
+without a record weighs the median, and without any record the plan is a
+deterministic round robin and says so. The plan checks that the workflow's shard
+matrix has exactly the planned count and warns when the projected longest shard
+exceeds ten minutes of test time. Durations order the assignment only; they
+never add, drop or select a module. Each shard runs `make test-shard` with
+`TEST_WORKERS=4`, one worker per hosted processor, and records each executed
+module's duration through the `ci_shard_timings` pytest plugin. The
+`Infrastructure tests` job requires every shard to have run exactly its planned
+modules, combines all coverage data and applies the 100% threshold once
+(`make test-coverage`). Only a push to main saves the new duration record, in the
+Actions cache. The local default of `make test` is serial and runs the whole
+suite.
 
 For `make test`, set `LOCAL_SOURCE_ARTIFACTS`, `LOCAL_SOURCE_INPUTS` and
 `LOCAL_SOURCE_OWNER` when the supplied inputs use other locations. They default

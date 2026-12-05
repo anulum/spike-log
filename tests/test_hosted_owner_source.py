@@ -90,8 +90,8 @@ def test_every_environment_job_checks_out_and_selects_the_manifest_owner_commit(
 
 
 def test_hosted_tests_give_the_capture_both_roots_and_the_vendored_snapshot() -> None:
-    """The infrastructure tests revalidate the vendored snapshot with the inputs and the owner tree."""
-    steps = cast(list[dict[str, Json]], _environment_jobs()["pre-commit.yml/tests"]["steps"])
+    """Every test shard revalidates the vendored snapshot with the inputs and the owner tree."""
+    steps = cast(list[dict[str, Json]], _environment_jobs()["pre-commit.yml/test-shard"]["steps"])
     prepare = steps[_index(steps, "make prepare-test-inputs")]
     assert prepare["env"] == {
         "PROVENANCE_INPUTS": "vendor/provenance-inputs",
@@ -99,4 +99,4 @@ def test_hosted_tests_give_the_capture_both_roots_and_the_vendored_snapshot() ->
         "PROVENANCE_OWNER_SOURCE": OWNER,
     }
     assert _index(steps, "make environment") < _index(steps, "make prepare-test-inputs")
-    assert _index(steps, "make prepare-test-inputs") < _index(steps, "make test")
+    assert _index(steps, "make prepare-test-inputs") < _index(steps, "make test-shard")

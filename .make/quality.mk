@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SPIKE-LOG — source and configuration provenance
 
-.PHONY: quality test docs inventory-generate inventory preflight source-analysis static-security dependency-security secret-scan workflow-security sbom supply-chain
+.PHONY: quality test test-plan test-shard test-coverage docs inventory-generate inventory preflight source-analysis static-security dependency-security secret-scan workflow-security sbom supply-chain
 
 quality:
 	$(PYTHON) -m ruff check --no-respect-gitignore src tools tests
@@ -16,6 +16,21 @@ quality:
 
 test:
 	nice -n 19 $(PYTHON) -m pytest -n $(TEST_WORKERS) --dist=worksteal --basetemp=$(TEST_BASETEMP) --cov=spike_log --cov=tools --cov=tests --cov-branch --cov-fail-under=100 --cov-report=term-missing $(TEST_SELECTION)
+
+test-plan:
+	$(PYTHON) tools/ci_test_shards.py plan --count $(TEST_SHARDS) --timings $(SHARD_TIMINGS) --output $(SHARD_PLAN)
+	$(PYTHON) tools/ci_test_shards.py verify-matrix --workflow .github/workflows/pre-commit.yml --job test-shard --count $(TEST_SHARDS)
+
+test-shard:
+	test -n "$(SHARD)"
+	$(PYTHON) tools/ci_test_shards.py verify --plan $(SHARD_PLAN) --count $(TEST_SHARDS)
+	mkdir -p $(SHARD_COVERAGE) $(SHARD_REPORTS)
+	COVERAGE_FILE=$(CURDIR)/$(SHARD_COVERAGE)/data.shard-$(SHARD) SPIKE_LOG_SHARD_REPORT=$(CURDIR)/$(SHARD_REPORTS)/shard-$(SHARD).json nice -n 19 $(PYTHON) -m pytest -p ci_shard_timings -n $(TEST_WORKERS) --dist=worksteal --basetemp=$(TEST_BASETEMP) --cov=spike_log --cov=tools --cov=tests --cov-branch --cov-report= $$(cat $(SHARD_PLAN)/shard-$(SHARD).txt)
+
+test-coverage:
+	$(PYTHON) tools/ci_test_shards.py record --plan $(SHARD_PLAN) --reports $(SHARD_REPORTS) --count $(TEST_SHARDS) --previous $(SHARD_PLAN)/timings-used.json --output $(SHARD_TIMINGS)
+	COVERAGE_FILE=$(CURDIR)/.tool-cache/coverage/data $(PYTHON) -m coverage combine --keep $(SHARD_COVERAGE)
+	COVERAGE_FILE=$(CURDIR)/.tool-cache/coverage/data $(PYTHON) -m coverage report --fail-under=100
 
 docs:
 	$(PYTHON) tools/check_documentation.py --root . --json

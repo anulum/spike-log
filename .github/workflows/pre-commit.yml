@@ -43,14 +43,61 @@ jobs:
         run: make environment
       - name: Validate local infrastructure
         run: make quality
-  tests:
-    name: Infrastructure tests
+  test-plan:
+    name: Infrastructure test plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      ENVIRONMENT_OWNER_SOURCE: .tool-cache/owner-source
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check out the pinned owner source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: anulum/evidence-manifest-toolkit
+          ref: da9e904b0075bbc72f4b595bff6b60cf9b427455
+          path: .tool-cache/owner-source
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13.18"
+      - name: Fetch the pinned environment inputs
+        run: make fetch-environment-inputs
+      - name: Install the complete hash-locked development graph
+        run: make environment
+      - name: Restore the module durations recorded on main
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .tool-cache/shard-timings
+          key: spike-log-test-timings-${{ github.run_id }}
+          restore-keys: spike-log-test-timings-
+      - name: Assign every test module to exactly one shard
+        run: make test-plan
+      - name: Retain the plan for every shard and the coverage job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: test-shard-plan
+          path: .tool-cache/shard-plan
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+  test-shard:
+    name: Infrastructure test shard ${{ matrix.shard }}
+    needs: [test-plan]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
     env:
       ENVIRONMENT_OWNER_SOURCE: .tool-cache/owner-source
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -75,7 +122,69 @@ jobs:
           PROVENANCE_ARTIFACTS: .tool-cache/environment-inputs
           PROVENANCE_OWNER_SOURCE: .tool-cache/owner-source
         run: make prepare-test-inputs
+      - name: Download the run's shard plan
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: test-shard-plan
+          path: .tool-cache/shard-plan
       - name: Validate local infrastructure
         env:
           TEST_WORKERS: "4"
-        run: make test
+          SHARD: ${{ matrix.shard }}
+        run: make test-shard
+      - name: Retain this shard's coverage and module durations
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: test-shard-${{ matrix.shard }}
+          path: |
+            .tool-cache/shard-coverage
+            .tool-cache/shard-reports
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+  tests:
+    name: Infrastructure tests
+    needs: [test-shard]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      ENVIRONMENT_OWNER_SOURCE: .tool-cache/owner-source
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check out the pinned owner source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: anulum/evidence-manifest-toolkit
+          ref: da9e904b0075bbc72f4b595bff6b60cf9b427455
+          path: .tool-cache/owner-source
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13.18"
+      - name: Fetch the pinned environment inputs
+        run: make fetch-environment-inputs
+      - name: Install the complete hash-locked development graph
+        run: make environment
+      - name: Download the run's shard plan
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: test-shard-plan
+          path: .tool-cache/shard-plan
+      - name: Download every shard's coverage and module durations
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: test-shard-[0-9]*
+          path: .tool-cache
+          merge-multiple: true
+      - name: Require complete coverage across all shards
+        run: make test-coverage
+      - name: Keep the module durations for the next run on main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .tool-cache/shard-timings
+          key: spike-log-test-timings-${{ github.run_id }}-${{ github.run_attempt }}
