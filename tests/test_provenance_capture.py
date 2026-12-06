@@ -14,7 +14,7 @@ import hashlib
 import json
 import shutil
 import subprocess
-import tempfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import cast
 
@@ -37,9 +37,9 @@ def snapshot(directory: Path) -> dict[str, str]:
     }
 
 
-def test_actual_capture_then_make_offline_reuse() -> None:
+def test_actual_capture_then_make_offline_reuse(repository_scratch: Callable[[str], Path]) -> None:
     """The public command captures every real response and Make reuses exact bytes."""
-    workspace = Path(tempfile.mkdtemp(prefix="provenance-capture-", dir=SOURCE / ".tool-cache"))
+    workspace = repository_scratch("provenance-capture-")
     name = str((workspace / "inputs").relative_to(SOURCE))
     result = subprocess.run(
         source_python(

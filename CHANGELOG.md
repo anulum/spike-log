@@ -47,6 +47,10 @@ workflow policy admits the new jobs and the pinned cache and artifact actions.
 
 ### Changed
 
+- Tests that need an input path inside the repository create it with the `repository_scratch`
+  fixture, which removes it after the test. The provenance capture and capture-budget tests no
+  longer leave `capture-budget-*`, `make-capture-budget-*` or `provenance-capture-*` directories in
+  `.tool-cache`.
 - Refusals that need no Common report are tested. Wire refusals change one chunk member, index row,
   footer member or budget of a real recording (`tests/domain/test_wire_refusals.py`); native,
   capture-window, framing and writer refusals use containers written by the package's own writer

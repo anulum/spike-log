@@ -16,7 +16,7 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import cast
 
@@ -75,9 +75,9 @@ def test_public_budget_api(reproduction_root: Path, value: float) -> None:
     assert not (reproduction_root / ".tool-cache/new-inputs").exists()
 
 
-def test_actual_small_capture_budget() -> None:
+def test_actual_small_capture_budget(repository_scratch: Callable[[str], Path]) -> None:
     """A finite small public budget cannot admit an unfinished full capture."""
-    directory = Path(tempfile.mkdtemp(prefix="capture-budget-", dir=SOURCE / ".tool-cache"))
+    directory = repository_scratch("capture-budget-")
     name = str((directory / "inputs").relative_to(SOURCE))
     result = payload(
         invoke(SOURCE, Path(name), "--mode", "capture", "--capture-seconds", "0.01"), 3
@@ -86,9 +86,9 @@ def test_actual_small_capture_budget() -> None:
     assert not (directory / "inputs/inputs.json").exists()
 
 
-def test_actual_make_budget_forwarding() -> None:
+def test_actual_make_budget_forwarding(repository_scratch: Callable[[str], Path]) -> None:
     """The maintained Make target forwards an invalid explicit budget to the real CLI."""
-    directory = Path(tempfile.mkdtemp(prefix="make-capture-budget-", dir=SOURCE / ".tool-cache"))
+    directory = repository_scratch("make-capture-budget-")
     name = str((directory / "inputs").relative_to(SOURCE))
     result = subprocess.run(
         [

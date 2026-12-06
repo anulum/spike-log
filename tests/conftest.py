@@ -17,8 +17,9 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from contextlib import suppress
 from pathlib import Path
 from typing import cast
@@ -425,3 +426,23 @@ def adverse_audit_receipt(root: Path, changes: dict[str, Json]) -> None:
     (store / "objects" / (new_selector + ".json")).write_bytes(data)
     head["receipt_sha256"] = new_selector
     (store / "HEAD.json").write_text(json.dumps(head) + "\n")
+
+
+@pytest.fixture
+def repository_scratch() -> Iterator[Callable[[str], Path]]:
+    """Create directories inside the repository's tool cache and remove them after the test.
+
+    Commands that require an input path within the repository root get one here,
+    and no directory is left behind for a later run in the same checkout.
+    """
+    created: list[Path] = []
+
+    def make(prefix: str) -> Path:
+        """Create one new directory with the given name prefix."""
+        directory = Path(tempfile.mkdtemp(prefix=prefix, dir=SOURCE / ".tool-cache"))
+        created.append(directory)
+        return directory
+
+    yield make
+    for directory in created:
+        shutil.rmtree(directory)
