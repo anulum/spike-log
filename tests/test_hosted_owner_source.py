@@ -66,7 +66,7 @@ def test_every_environment_job_checks_out_and_selects_the_manifest_owner_commit(
     manifest = cast(dict[str, Json], json.loads(MANIFEST.read_bytes()))
     assert cast(str, manifest["repository"]).casefold() == "evidence-manifest-toolkit"
     jobs = _environment_jobs()
-    assert len(jobs) == 10
+    assert len(jobs) == 12
     for key, job in jobs.items():
         steps = cast(list[dict[str, Json]], job["steps"])
         owner = [
