@@ -47,6 +47,13 @@ workflow policy admits the new jobs and the pinned cache and artifact actions.
 
 ### Changed
 
+- Recording a retained capture is tested through its detached manifest. The test registry
+  holds the Toolkit manifest schema and the packaged container schema, and the capture carries
+  one simulated claim. `tests/domain/test_simulation_recording.py` records each layout, checks the
+  container against the packaged schema, retrieves an identical retry unchanged, and refuses an
+  incomplete destination, another request, a changed manifest, a reordered stored recording and a
+  registry without the payload path. The `record` command runs with the project's distribution
+  metadata written by its own build backend, as an installation provides it.
 - Retained simulator captures are tested from canonical source documents.
   `tests/domain/simulation_capture_inputs.py` builds a complete capture (plan, consumed inputs,
   observer output, Execute record, conversion observation and completed receipt) for each of the

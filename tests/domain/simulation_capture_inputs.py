@@ -15,18 +15,23 @@ identity is computed, so every later document binds the changed bytes.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from importlib.resources import files
 from pathlib import Path
 from typing import Any, Final, Literal
 
-from evidence_manifest_toolkit import BlobRef, Limits, canonicalize_json
+from evidence_manifest_toolkit import BlobRef, Limits, SchemaRegistry, canonicalize_json
+from evidence_manifest_toolkit.offline import decode_registry
 
 from spike_log.container.capture_window import CaptureWindow
 from spike_log.container.framing import Preamble, WireLimits
+from spike_log.container.manifest import MANIFEST_SCHEMA_ID
 from spike_log.container.native import LogicalSelection, NativeSelection
+from spike_log.container_schema import CONTAINER_SCHEMA_ID, container_schema_bytes
 from spike_log.logical_records import LogicalEvent
 
 type Layout = Literal["neuron_by_step_matrix", "step_by_neuron_matrix", "binary_channel"]
@@ -155,7 +160,8 @@ def retained_capture(
         Observer orientation and population of the simulated source.
     edits : Mapping or None
         Changes applied to the named document before its bytes are fixed. The roles
-        are timebase, law, limits, raw, plan, execute, observation, receipt and header.
+        are timebase, law, limits, raw, plan, execute, observation, receipt, header and claims
+        (an object whose ``claims`` member is the inventory).
 
     Returns
     -------
@@ -174,12 +180,16 @@ def retained_capture(
         objects[ref.digest] = data
         return ref
 
-    def finish(role: str, value: Document) -> bytes:
-        """Apply the selected edit, then fix the canonical bytes."""
+    def edited(role: str, value: Document) -> Document:
+        """Apply the selected edit to one document."""
         edit = selected.get(role)
         if edit is not None:
             edit(value)
-        return canonical(value)
+        return value
+
+    def finish(role: str, value: Document) -> bytes:
+        """Apply the selected edit, then fix the canonical bytes."""
+        return canonical(edited(role, value))
 
     timebase: Document = {
         "ticks_per_second": "1000" if layout == "neuron_by_step_matrix" else "1",
@@ -351,7 +361,36 @@ def retained_capture(
             "sliced_from": [],
         },
     )
-    preamble = Preamble(b"[]", canonical(mapping(raw_ref)), canonical(mapping(environment)), header)
+    inventory = edited(
+        "claims",
+        {
+            "claims": [
+                {
+                    "claim_id": "retained-simulation",
+                    "statement": "The recording holds every spike of the retained observer output.",
+                    "scope": {
+                        "subject_digest": raw_ref.digest,
+                        "input_class": "retained_simulation",
+                        "observation_window": "positions " + str(_START) + " to " + str(stop - 1),
+                        "conditions_ref": mapping(plan_ref),
+                        "exclusions": [],
+                    },
+                    "source_refs": [mapping(raw_ref)],
+                    "origin": "simulated",
+                    "evidence_maturity": "simulated",
+                    "validation": {"status": "not_claimed"},
+                    "verdict": "not_evaluated",
+                    "limitations": ["modeled time only"],
+                }
+            ]
+        },
+    )
+    preamble = Preamble(
+        canonical(inventory["claims"]),
+        canonical(mapping(raw_ref)),
+        canonical(mapping(environment)),
+        header,
+    )
     selection = NativeSelection(
         preamble,
         (LogicalSelection(0, units, len(units)),),
@@ -359,3 +398,105 @@ def retained_capture(
         window,
     )
     return RetainedCapture(raw, plan, receipt, selection, objects, events)
+
+
+_SCHEMA: Final = "application/schema+json"
+_CLAIM_PATHS: Final[tuple[tuple[str | None, ...], ...]] = (
+    ("claims", None, "scope", "conditions_ref"),
+    ("claims", None, "source_refs", None),
+    ("claims", None, "validation", "record_ref"),
+    ("claims", None, "measurement", "target_ref"),
+    ("claims", None, "measurement", "instrument_ref"),
+    ("claims", None, "measurement", "acceptance_record_ref"),
+    ("claims", None, "measurement", "uncertainty_record_ref"),
+)
+_MANIFEST_PATHS: Final = (
+    ("payload_ref",),
+    ("source_ref",),
+    ("environment_ref",),
+    *_CLAIM_PATHS,
+    ("derived_from", None),
+)
+_CONTAINER_PATHS: Final = (
+    ("source_ref",),
+    ("environment_ref",),
+    ("header", "capture_provenance_ref"),
+    ("header", "run_plan_ref"),
+    ("header", "sliced_from", None),
+    ("header", "streams", None, "source_codec", "content_ref"),
+    *_CLAIM_PATHS,
+)
+
+
+def _entry(
+    schema_id: str,
+    owner: str,
+    data: bytes,
+    paths: tuple[tuple[str | None, ...], ...],
+    semantics: str,
+    role: str,
+    dependencies: tuple[tuple[str, bytes], ...],
+) -> Document:
+    """Write one closed registry entry over exact schema bytes."""
+    return {
+        "schema_id": schema_id,
+        "owner": owner,
+        "schema_ref": mapping(reference(data, _SCHEMA)),
+        "schema_bytes": base64.urlsafe_b64encode(data).rstrip(b"=").decode(),
+        "media_type": _SCHEMA,
+        "digest_basis": "raw_bytes",
+        "reference_paths": [
+            {
+                "path_id": "-".join(step or "each" for step in path),
+                "steps": [
+                    {"kind": "each"} if step is None else {"kind": "member", "name": step}
+                    for step in path
+                ],
+                "absent": "schema_optional",
+                "null": "schema_optional",
+                "requirement": "when_present",
+            }
+            for path in paths
+        ],
+        "common_semantics_id": semantics,
+        "schema_role": role,
+        "closure_profile_id": "evidence_manifest_toolkit.declared_refs.v1",
+        "schema_dependencies": [
+            {"uri": uri, "schema_ref": mapping(reference(source, _SCHEMA))}
+            for uri, source in dependencies
+        ],
+        "domain_support": "not_required" if role == "common_evidence" else "required_unqualified",
+        "domain_verifier_ref": None,
+        "domain_qualification_ref": None,
+    }
+
+
+def registry_document() -> Document:
+    """Return the registry of the Toolkit manifest and the native container schemas."""
+    manifest = files("evidence_manifest_toolkit").joinpath("_schemas", "manifest.json").read_bytes()
+    entries = [
+        _entry(
+            MANIFEST_SCHEMA_ID,
+            "EVIDENCE-MANIFEST-TOOLKIT",
+            manifest,
+            _MANIFEST_PATHS,
+            "evidence_manifest_toolkit.manifest_common.v1",
+            "common_evidence",
+            (),
+        ),
+        _entry(
+            CONTAINER_SCHEMA_ID,
+            "SPIKE-LOG",
+            container_schema_bytes(),
+            _CONTAINER_PATHS,
+            "evidence_manifest_toolkit.claim_inventory_common.v1",
+            "domain_evidence",
+            ((json.loads(manifest)["$id"], manifest),),
+        ),
+    ]
+    return {"snapshot_ref": mapping(reference(canonical(entries), _JSON)), "entries": entries}
+
+
+def registry() -> SchemaRegistry:
+    """Decode the registry through the Toolkit's public configuration reader."""
+    return decode_registry(registry_document(), limits=LIMITS)
