@@ -47,6 +47,12 @@ workflow policy admits the new jobs and the pinned cache and artifact actions.
 
 ### Changed
 
+- Retained simulator captures are tested from canonical source documents.
+  `tests/domain/simulation_capture_inputs.py` builds a complete capture (plan, consumed inputs,
+  observer output, Execute record, conversion observation and completed receipt) for each of the
+  three observer layouts. `tests/domain/test_simulation_capture.py` checks that `prepare_capture`
+  decodes each layout to its original occurrences and refuses each changed document, selection or
+  limit at the check that owns it.
 - No coverage exclusion remains. The capture worker's refusal of a non-local source kind is the tested
   `require_local_kind` in `tools/local_scaffold/provenance_local.py`, and the test helper's unmeasured
   child command is the tested `traced_command`, which takes the active measurement as an argument.
