@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import asdict, replace
+from dataclasses import replace
 from importlib.metadata import version
 from pathlib import Path
 
@@ -30,7 +30,7 @@ from spike_log.cli.main import main
 from spike_log.container.capture_window import CaptureWindow
 from spike_log.container.framing import Chunk
 from spike_log.container.record_artifacts import _RecordingObjects
-from spike_log.container.recording import CaptureFiles, RecordedCapture, record_simulation
+from spike_log.container.recording import CaptureFiles, record_simulation
 from spike_log.container.selection_wire import selection_bytes
 from spike_log.container.writer import write_container
 from spike_log.container_schema import validate_container_schema
@@ -42,34 +42,13 @@ from tests.domain.simulation_capture_inputs import (
     WIRE,
     Layout,
     RetainedCapture,
+    command_files,
     mapping,
+    record,
     reference,
-    registry,
     registry_document,
     retained_capture,
 )
-
-
-def _record(capture: RetainedCapture, work: Path, *, principal: str = "local") -> RecordedCapture:
-    """Record the capture into ``work/recorded`` from an offline store of its objects."""
-    objects = work / "objects"
-    if not objects.exists():
-        capture.store(objects)
-    scratch = work / "scratch"
-    scratch.mkdir(exist_ok=True)
-    with OfflineStore(objects) as resolver:
-        return record_simulation(
-            CaptureFiles(capture.observation, capture.plan, capture.receipt),
-            work / "recorded",
-            selection=capture.selection,
-            principal=principal,
-            version="1.0.0",
-            scratch=scratch,
-            limits=LIMITS,
-            budget=WIRE,
-            registry=registry(),
-            resolver=resolver,
-        )
 
 
 def _window(capture: RetainedCapture) -> CaptureWindow:
@@ -84,7 +63,7 @@ def test_each_layout_is_recorded_with_its_detached_manifest(tmp_path: Path, layo
     """Write the container, the completed receipt and the sealed manifest last."""
     capture = retained_capture(layout)
     window = _window(capture)
-    result = _record(capture, tmp_path)
+    result = record(capture, tmp_path)
     output = tmp_path / "recorded"
     assert not result.retrieved
     assert sorted(path.name for path in output.iterdir()) == [
@@ -118,10 +97,10 @@ def test_each_layout_is_recorded_with_its_detached_manifest(tmp_path: Path, layo
 def test_an_identical_retry_retrieves_the_completed_recording(tmp_path: Path) -> None:
     """Return the completed result of an identical request without writing again."""
     capture = retained_capture()
-    first = _record(capture, tmp_path)
+    first = record(capture, tmp_path)
     output = tmp_path / "recorded"
     before = {path.name: path.read_bytes() for path in output.iterdir()}
-    second = _record(capture, tmp_path)
+    second = record(capture, tmp_path)
     assert second.retrieved
     assert second.receipt_ref == first.receipt_ref
     assert second.binding.manifest.content_ref == first.binding.manifest.content_ref
@@ -139,27 +118,27 @@ def test_an_incomplete_destination_is_refused(tmp_path: Path, kind: str) -> None
         output.mkdir()
     else:
         (tmp_path / "elsewhere").mkdir()
-        _record(capture, tmp_path / "elsewhere")
+        record(capture, tmp_path / "elsewhere")
         output.symlink_to(tmp_path / "elsewhere" / "recorded")
     with pytest.raises(ValueError, match="existing destination has no complete recording"):
-        _record(capture, tmp_path)
+        record(capture, tmp_path)
 
 
 def test_a_retry_with_another_request_is_refused(tmp_path: Path) -> None:
     """Refuse a retry whose completed receipt would differ from the stored one."""
     capture = retained_capture()
-    _record(capture, tmp_path)
+    record(capture, tmp_path)
     with pytest.raises(ValueError, match="different request or invalid completed receipt"):
-        _record(capture, tmp_path, principal="another")
+        record(capture, tmp_path, principal="another")
 
 
 def test_a_retry_without_the_completed_receipt_is_refused(tmp_path: Path) -> None:
     """Refuse a completed directory that lost its receipt."""
     capture = retained_capture()
-    _record(capture, tmp_path)
+    record(capture, tmp_path)
     (tmp_path / "recorded" / "recorded.json").unlink()
     with pytest.raises(ValueError, match="different request or invalid completed receipt"):
-        _record(capture, tmp_path)
+        record(capture, tmp_path)
 
 
 def _rewrite_manifest(output: Path, field: str, value: object) -> None:
@@ -173,29 +152,29 @@ def _rewrite_manifest(output: Path, field: str, value: object) -> None:
 def test_a_manifest_without_its_creation_time_is_refused(tmp_path: Path) -> None:
     """Keep the original creation time of a completed manifest or refuse it."""
     capture = retained_capture()
-    _record(capture, tmp_path)
+    record(capture, tmp_path)
     _rewrite_manifest(tmp_path / "recorded", "created_at", 0)
     with pytest.raises(ValueError, match="manifest has no original creation time"):
-        _record(capture, tmp_path)
+        record(capture, tmp_path)
 
 
 def test_a_changed_manifest_is_refused(tmp_path: Path) -> None:
     """Refuse a stored manifest that differs from the completed declaration."""
     capture = retained_capture()
-    _record(capture, tmp_path)
+    record(capture, tmp_path)
     _rewrite_manifest(
         tmp_path / "recorded",
         "producer",
         {"tool": "ANOTHER-TOOL", "version": "1.0.0", "principal": "local"},
     )
     with pytest.raises(ValueError, match="existing manifest differs from the exact completed"):
-        _record(capture, tmp_path)
+        record(capture, tmp_path)
 
 
 def test_a_reordered_stored_recording_is_refused(tmp_path: Path) -> None:
     """Compare every stored event with the original order on retrieval."""
     capture = retained_capture()
-    _record(capture, tmp_path)
+    record(capture, tmp_path)
     window = _window(capture)
     units = (3, 11)
     batches = (
@@ -225,7 +204,7 @@ def test_a_reordered_stored_recording_is_refused(tmp_path: Path) -> None:
         budget=WIRE,
     )
     with pytest.raises(ValueError, match="persisted recording differs from the verified original"):
-        _record(capture, tmp_path)
+        record(capture, tmp_path)
 
 
 def test_a_registry_without_the_payload_path_is_refused(tmp_path: Path) -> None:
@@ -275,38 +254,21 @@ def installed(distribution: Path, monkeypatch: pytest.MonkeyPatch) -> str:
 
 def _command(capture: RetainedCapture, work: Path, *, principal: str = "local") -> list[str]:
     """Write every selected command input and return the record invocation."""
-    capture.store(work / "objects")
-    (work / "scratch").mkdir()
-    files = {
-        "observation.json": capture.observation,
-        "plan.json": capture.plan,
-        "receipt.json": capture.receipt,
-        "selection.json": selection_bytes(capture.selection, limits=LIMITS),
-        "registry.json": json.dumps(registry_document()).encode(),
-        "limits.json": json.dumps(asdict(LIMITS)).encode(),
-        "wire.json": json.dumps(asdict(WIRE)).encode(),
-    }
-    for name, data in files.items():
-        (work / name).write_bytes(data)
+    files = command_files(capture, work)
     return [
         "record",
-        str(work / "observation.json"),
-        "--limits",
-        str(work / "limits.json"),
-        "--wire-limits",
-        str(work / "wire.json"),
-        "--scratch",
-        str(work / "scratch"),
+        str(files.observation),
+        *files.bounds(),
         "--plan",
-        str(work / "plan.json"),
+        str(files.plan),
         "--receipt",
-        str(work / "receipt.json"),
+        str(files.receipt),
         "--selection",
-        str(work / "selection.json"),
+        str(files.selection),
         "--registry",
-        str(work / "registry.json"),
+        str(files.registry),
         "--objects",
-        str(work / "objects"),
+        str(files.objects),
         "--output",
         str(work / "recorded"),
         "--principal",

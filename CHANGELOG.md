@@ -47,6 +47,12 @@ workflow policy admits the new jobs and the pinned cache and artifact actions.
 
 ### Changed
 
+- Verifying a recorded capture is tested from the command and the library.
+  `tests/domain/test_simulation_verification.py` checks that `verify` reports the native and
+  detached binding the recording produced, refuses a manifest of another recording, and withholds
+  current verification and replay without an explicit Common launch, a request directory inside
+  the output, half of the launch context, a foreign declaration and inexact quotas or time scales.
+  The recording tests share the capture's record and command-file helpers.
 - Recording a retained capture is tested through its detached manifest. The test registry
   holds the Toolkit manifest schema and the packaged container schema, and the capture carries
   one simulated claim. `tests/domain/test_simulation_recording.py` records each layout, checks the

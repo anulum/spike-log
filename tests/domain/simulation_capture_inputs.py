@@ -19,18 +19,20 @@ import base64
 import hashlib
 import json
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from importlib.resources import files
 from pathlib import Path
 from typing import Any, Final, Literal
 
 from evidence_manifest_toolkit import BlobRef, Limits, SchemaRegistry, canonicalize_json
-from evidence_manifest_toolkit.offline import decode_registry
+from evidence_manifest_toolkit.offline import OfflineStore, decode_registry
 
 from spike_log.container.capture_window import CaptureWindow
 from spike_log.container.framing import Preamble, WireLimits
 from spike_log.container.manifest import MANIFEST_SCHEMA_ID
 from spike_log.container.native import LogicalSelection, NativeSelection
+from spike_log.container.recording import CaptureFiles, RecordedCapture, record_simulation
+from spike_log.container.selection_wire import selection_bytes
 from spike_log.container_schema import CONTAINER_SCHEMA_ID, container_schema_bytes
 from spike_log.logical_records import LogicalEvent
 
@@ -500,3 +502,91 @@ def registry_document() -> Document:
 def registry() -> SchemaRegistry:
     """Decode the registry through the Toolkit's public configuration reader."""
     return decode_registry(registry_document(), limits=LIMITS)
+
+
+def record(capture: RetainedCapture, work: Path, *, principal: str = "local") -> RecordedCapture:
+    """Record the capture into ``work/recorded`` from an offline store of its objects."""
+    objects = work / "objects"
+    if not objects.exists():
+        capture.store(objects)
+    scratch = work / "scratch"
+    scratch.mkdir(exist_ok=True)
+    with OfflineStore(objects) as resolver:
+        return record_simulation(
+            CaptureFiles(capture.observation, capture.plan, capture.receipt),
+            work / "recorded",
+            selection=capture.selection,
+            principal=principal,
+            version="1.0.0",
+            scratch=scratch,
+            limits=LIMITS,
+            budget=WIRE,
+            registry=registry(),
+            resolver=resolver,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class CommandFiles:
+    """Hold the files and directories one command invocation selects.
+
+    Attributes
+    ----------
+    work : Path
+        Directory that holds every other path.
+    observation, plan, receipt, selection, registry, limits, wire : Path
+        Source files and explicit configurations.
+    objects, scratch : Path
+        Offline store of the capture's objects and owned scratch directory.
+    """
+
+    work: Path
+    observation: Path
+    plan: Path
+    receipt: Path
+    selection: Path
+    registry: Path
+    limits: Path
+    wire: Path
+    objects: Path
+    scratch: Path
+
+    def bounds(self) -> list[str]:
+        """Return the arguments selecting both limits and the scratch directory."""
+        return [
+            "--limits",
+            str(self.limits),
+            "--wire-limits",
+            str(self.wire),
+            "--scratch",
+            str(self.scratch),
+        ]
+
+
+def command_files(capture: RetainedCapture, work: Path) -> CommandFiles:
+    """Write every input a command selects for this capture into ``work``."""
+    capture.store(work / "objects")
+    (work / "scratch").mkdir()
+    contents = {
+        "observation.json": capture.observation,
+        "plan.json": capture.plan,
+        "receipt.json": capture.receipt,
+        "selection.json": selection_bytes(capture.selection, limits=LIMITS),
+        "registry.json": json.dumps(registry_document()).encode(),
+        "limits.json": json.dumps(asdict(LIMITS)).encode(),
+        "wire.json": json.dumps(asdict(WIRE)).encode(),
+    }
+    for name, data in contents.items():
+        (work / name).write_bytes(data)
+    return CommandFiles(
+        work,
+        work / "observation.json",
+        work / "plan.json",
+        work / "receipt.json",
+        work / "selection.json",
+        work / "registry.json",
+        work / "limits.json",
+        work / "wire.json",
+        work / "objects",
+        work / "scratch",
+    )
