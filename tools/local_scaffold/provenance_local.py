@@ -23,6 +23,31 @@ from .provenance_wheels import product_files, wheel_members
 from .reports import Fault
 
 LOCAL_KINDS = frozenset({"first_party_wheel", "maintained_wheel"})
+
+
+def require_local_kind(kind: object) -> str:
+    """Return a declared local source kind, refusing every other value.
+
+    Parameters
+    ----------
+    kind : object
+        The ``source_kind`` value of one baseline package record.
+
+    Returns
+    -------
+    str
+        The same kind, one of ``LOCAL_KINDS``.
+
+    Raises
+    ------
+    Fault
+        Raised as invalid configuration for a non-string or unknown kind.
+    """
+    if not isinstance(kind, str) or kind not in LOCAL_KINDS:
+        raise Fault("configuration_invalid", "local-source", 4)
+    return kind
+
+
 _RECORD_FIELDS = frozenset(
     {
         "name",

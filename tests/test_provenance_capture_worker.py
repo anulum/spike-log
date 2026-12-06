@@ -20,7 +20,7 @@ import pytest
 
 from local_scaffold.policy import PROVENANCE_SHA256
 from local_scaffold.provenance_capture_worker import _registry_response
-from local_scaffold.provenance_local import LOCAL_KINDS
+from local_scaffold.provenance_local import LOCAL_KINDS, require_local_kind
 from local_scaffold.reports import Fault, validate_child
 from tests.conftest import SOURCE, payload, source_python
 from tests.test_atomic_publication import actual_strace as actual_strace
@@ -294,6 +294,20 @@ def test_registry_refusal_of_an_absent_version_is_unavailable() -> None:
     with pytest.raises(Fault) as raised:
         _registry_response("packaging", "0.0.0.dev0")
     assert (raised.value.code, raised.value.exit_code) == ("tool_unavailable", 3)
+
+
+@pytest.mark.parametrize("kind", ["registry", "", 1, ["maintained_wheel"]])
+def test_a_non_local_source_kind_is_refused(kind: object) -> None:
+    """A baseline record with any kind other than a local one cannot reach capture."""
+    with pytest.raises(Fault) as error:
+        require_local_kind(kind)
+    assert error.value.code == "configuration_invalid"
+
+
+@pytest.mark.parametrize("kind", sorted(LOCAL_KINDS))
+def test_each_local_source_kind_is_admitted(kind: str) -> None:
+    """Every declared local kind passes the refusal unchanged."""
+    assert require_local_kind(kind) == kind
 
 
 def test_every_pinned_baseline_source_kind_is_a_local_kind() -> None:

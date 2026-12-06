@@ -65,7 +65,7 @@ def capture_once(
     """
     from .inventory import publish
     from .metadata import check
-    from .provenance_local import LOCAL_KINDS
+    from .provenance_local import require_local_kind
     from .provenance_reproduction import package_record
     from .provenance_sources import SourceResponses, check_direct_requirements, load
 
@@ -87,12 +87,7 @@ def capture_once(
     for record in packages:
         kind = record.get("source_kind")
         if kind is not None:
-            if not isinstance(kind, str) or kind not in LOCAL_KINDS:
-                # No real input reaches this refusal while dependency-provenance.json is pinned to
-                # PROVENANCE_SHA256 above: every source_kind of the pinned baseline is a local kind,
-                # which test_every_pinned_baseline_source_kind_is_a_local_kind asserts. It guards a
-                # future pin.
-                raise Fault("configuration_invalid", "local-source", 4)  # pragma: no cover
+            require_local_kind(kind)
             if artifacts is None or owner is None:
                 raise Fault("input_unavailable", str(record["name"]), 3)
     try:

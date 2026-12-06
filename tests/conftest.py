@@ -53,11 +53,28 @@ def pytest_runtest_logreport(report: pytest.TestReport) -> None:
 
 def source_python(*arguments: str, executable: str | None = None) -> list[str]:
     """Trace every owned Python child; retain raw unrelated control processes."""
-    python = executable or sys.executable
-    if Coverage.current() is None:
-        # Only an unmeasured run of the tests takes this branch: under the measured suite coverage
-        # is always active here, so no measured test can reach it.
-        return [python, *arguments]  # pragma: no cover
+    return traced_command(executable or sys.executable, arguments, Coverage.current())
+
+
+def traced_command(python: str, arguments: tuple[str, ...], current: Coverage | None) -> list[str]:
+    """Return one owned Python child's command, traced while a measurement is active.
+
+    Parameters
+    ----------
+    python : str
+        Interpreter that runs the child.
+    arguments : tuple of str
+        The child's interpreter arguments.
+    current : Coverage or None
+        The active measurement of this test process; None runs the child unchanged.
+
+    Returns
+    -------
+    list of str
+        The exact command to execute.
+    """
+    if current is None:
+        return [python, *arguments]
     flags: list[str] = []
     remaining = list(arguments)
     while remaining[0] in ("-I", "-S", "-B"):

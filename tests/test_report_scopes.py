@@ -97,26 +97,29 @@ def test_actual_inventory_generation_report_is_consumable(tmp_path: Path) -> Non
     name = ".tool-cache/report-scope-inventory-" + token + ".json"
     destination = SOURCE / name
     assert not destination.exists()
-    result = subprocess.run(
-        source_python(
-            str(SOURCE / "tools/check_repository_inventory.py"),
-            "--root",
-            str(SOURCE),
-            "--mode",
-            "generate",
-            "--output",
-            name,
-            "--json",
-        ),
-        capture_output=True,
-        timeout=30,
-    )
-    admitted = validate_child(
-        payload(result, 0), "repository_inventory", 0, expected_scope="inventory_generate"
-    )
-    assert admitted["scope"] == "inventory_generate"
-    generated = json.loads(destination.read_bytes())
-    assert generated["capabilities"] == []
+    try:
+        result = subprocess.run(
+            source_python(
+                str(SOURCE / "tools/check_repository_inventory.py"),
+                "--root",
+                str(SOURCE),
+                "--mode",
+                "generate",
+                "--output",
+                name,
+                "--json",
+            ),
+            capture_output=True,
+            timeout=30,
+        )
+        admitted = validate_child(
+            payload(result, 0), "repository_inventory", 0, expected_scope="inventory_generate"
+        )
+        assert admitted["scope"] == "inventory_generate"
+        generated = json.loads(destination.read_bytes())
+        assert generated["capabilities"] == []
+    finally:
+        destination.unlink(missing_ok=True)
 
 
 @pytest.mark.parametrize(

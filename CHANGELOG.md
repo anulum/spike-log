@@ -47,6 +47,11 @@ workflow policy admits the new jobs and the pinned cache and artifact actions.
 
 ### Changed
 
+- No coverage exclusion remains. The capture worker's refusal of a non-local source kind is the tested
+  `require_local_kind` in `tools/local_scaffold/provenance_local.py`, and the test helper's unmeasured
+  child command is the tested `traced_command`, which takes the active measurement as an argument.
+  The inventory-report test removes the output it writes into `.tool-cache`, so it passes when run again
+  in the same checkout.
 - The development lock moves filelock from 4.2.9 to 4.3.0, the release that fixes the open filelock
   security advisories Dependabot reports (medium and low; filelock is a development tool dependency).
   Only filelock moves. Its original registry response for 4.3.0 is captured with the repository's own
