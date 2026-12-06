@@ -47,4 +47,11 @@ workflow policy admits the new jobs and the pinned cache and artifact actions.
 
 ### Changed
 
+- The development lock moves filelock from 4.2.9 to 4.3.0, the release that fixes the open filelock
+  security advisories Dependabot reports (medium and low; filelock is a development tool dependency).
+  Only filelock moves. Its original registry response for 4.3.0 is captured with the repository's own
+  capture function into `vendor/provenance-inputs`; every other retained response keeps its original
+  bytes. The repository's provenance generator derives the record, including `official_metadata_sha256`
+  over the raw response bytes, and reproduces `dependency-provenance.json` byte for byte; the lock,
+  receipt and installed-graph bindings follow.
 - Identify the packaged `spike_log.container.v1` wire schema and its `claims` reference to the Evidence Manifest Toolkit manifest schema in the `urn:gotm:schema:` namespace so every external `$ref` target matches its pinned dependency's `$id`; no other byte of the reviewed schema changes.

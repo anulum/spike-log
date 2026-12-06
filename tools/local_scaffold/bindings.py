@@ -39,10 +39,10 @@ SCHEMA_SHA256: Final = "2f1faa22f6feeec2e3c6d30ca4dd71cf40feee6884861d41c6d73409
 LICENCE_SHA256: Final = "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee"
 
 
-PROVENANCE_SHA256: Final = "5265c470d87e3ea92ae5f829d835554f6b6a1acc6755692b0378c44c6e33463c"
+PROVENANCE_SHA256: Final = "f543e3f253370f0a8daa4f07080a8b6af80610cc8d6adaf18537150cdcd157d1"
 
 
-LOCK_SHA256: Final = "2b8d6fef98f02d47df5e5379a364e07a02703deaeaf8d98b1cf767988a9f1ae2"
+LOCK_SHA256: Final = "28d161cb2e9c33e132641bcbd8ac3d365f9d9e3bd6c5930630a919866992aca7"
 
 
 EXPECTED_GRAPH: Final = {
@@ -66,7 +66,7 @@ EXPECTED_GRAPH: Final = {
     "distlib": "0.4.3",
     "evidence-manifest-toolkit": "0.0.0.dev0",
     "execnet": "2.1.2",
-    "filelock": "4.2.9",
+    "filelock": "4.3.0",
     "fqdn": "1.6.0",
     "ghp-import": "2.1.0",
     "griffelib": "2.3.0",
