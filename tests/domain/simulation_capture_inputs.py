@@ -20,12 +20,15 @@ import hashlib
 import json
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
+from importlib.metadata import version
 from importlib.resources import files
 from pathlib import Path
 from typing import Any, Final, Literal
 
+import pytest
 from evidence_manifest_toolkit import BlobRef, Limits, SchemaRegistry, canonicalize_json
 from evidence_manifest_toolkit.offline import OfflineStore, decode_registry
+from poetry.core.masonry.api import prepare_metadata_for_build_wheel
 
 from spike_log.container.capture_window import CaptureWindow
 from spike_log.container.framing import Preamble, WireLimits
@@ -35,6 +38,7 @@ from spike_log.container.recording import CaptureFiles, RecordedCapture, record_
 from spike_log.container.selection_wire import selection_bytes
 from spike_log.container_schema import CONTAINER_SCHEMA_ID, container_schema_bytes
 from spike_log.logical_records import LogicalEvent
+from tests.conftest import SOURCE
 
 type Layout = Literal["neuron_by_step_matrix", "step_by_neuron_matrix", "binary_channel"]
 type Document = dict[str, Any]
@@ -132,13 +136,11 @@ class RetainedCapture:
     objects: Mapping[str, bytes]
     events: tuple[LogicalEvent, ...]
 
-    def store(self, directory: Path, *, without: tuple[BlobRef, ...] = ()) -> Path:
-        """Write a flat offline store of the objects, leaving out the named ones."""
+    def store(self, directory: Path) -> Path:
+        """Write a flat offline store of every object, named by its digest."""
         directory.mkdir()
-        absent = {ref.digest for ref in without}
         for digest, data in self.objects.items():
-            if digest not in absent:
-                (directory / digest[7:]).write_bytes(data)
+            (directory / digest[7:]).write_bytes(data)
         return directory
 
 
@@ -590,3 +592,20 @@ def command_files(capture: RetainedCapture, work: Path) -> CommandFiles:
         work / "objects",
         work / "scratch",
     )
+
+
+@pytest.fixture(scope="module")
+def distribution(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Write the project's distribution metadata with its own build backend."""
+    directory = tmp_path_factory.mktemp("distribution")
+    with pytest.MonkeyPatch.context() as patch:
+        patch.chdir(SOURCE)
+        prepare_metadata_for_build_wheel(str(directory))
+    return directory
+
+
+@pytest.fixture
+def installed(distribution: Path, monkeypatch: pytest.MonkeyPatch) -> str:
+    """Expose the metadata as an installation does and return the installed version."""
+    monkeypatch.syspath_prepend(str(distribution))
+    return version("spike-log")

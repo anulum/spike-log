@@ -18,13 +18,11 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import replace
-from importlib.metadata import version
 from pathlib import Path
 
 import pytest
 from evidence_manifest_toolkit import canonicalize_json
 from evidence_manifest_toolkit.offline import OfflineStore, decode_registry
-from poetry.core.masonry.api import prepare_metadata_for_build_wheel
 
 from spike_log.cli.main import main
 from spike_log.container.capture_window import CaptureWindow
@@ -35,7 +33,6 @@ from spike_log.container.selection_wire import selection_bytes
 from spike_log.container.writer import write_container
 from spike_log.container_schema import validate_container_schema
 from spike_log.logical_records import LogicalEvent, encode_logical_records
-from tests.conftest import SOURCE
 from tests.domain.simulation_capture_inputs import (
     LAYOUTS,
     LIMITS,
@@ -48,6 +45,12 @@ from tests.domain.simulation_capture_inputs import (
     reference,
     registry_document,
     retained_capture,
+)
+from tests.domain.simulation_capture_inputs import (
+    distribution as distribution,
+)
+from tests.domain.simulation_capture_inputs import (
+    installed as installed,
 )
 
 
@@ -233,23 +236,6 @@ def test_a_registry_without_the_payload_path_is_refused(tmp_path: Path) -> None:
                 resolver=resolver,
             )
     assert not (tmp_path / "recorded" / "manifest.json").exists()
-
-
-@pytest.fixture(scope="module")
-def distribution(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """Write the project's distribution metadata with its own build backend."""
-    directory = tmp_path_factory.mktemp("distribution")
-    with pytest.MonkeyPatch.context() as patch:
-        patch.chdir(SOURCE)
-        prepare_metadata_for_build_wheel(str(directory))
-    return directory
-
-
-@pytest.fixture
-def installed(distribution: Path, monkeypatch: pytest.MonkeyPatch) -> str:
-    """Expose the metadata as an installation does and return the installed version."""
-    monkeypatch.syspath_prepend(str(distribution))
-    return version("spike-log")
 
 
 def _command(capture: RetainedCapture, work: Path, *, principal: str = "local") -> list[str]:

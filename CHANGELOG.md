@@ -47,10 +47,18 @@ workflow policy admits the new jobs and the pinned cache and artifact actions.
 
 ### Changed
 
+- Refusals that need no Common report are tested. Wire refusals change one chunk member, index row,
+  footer member or budget of a real recording (`tests/domain/test_wire_refusals.py`); native,
+  capture-window, framing and writer refusals use containers written by the package's own writer
+  (`tests/domain/test_native_refusals.py`); slice plans round-trip and refuse each contract rule
+  over a recorded parent (`tests/domain/test_slice_plan_contract.py`); and each kind of command
+  failure maps to its exit status and reason (`tests/domain/test_command_refusals.py`). A file
+  whose content exceeds its stated size is now read from procfs, which states size 0, instead of
+  being grown from a profiling callback whose lines coverage cannot measure.
 - Verifying a recorded capture is tested from the command and the library.
   `tests/domain/test_simulation_verification.py` checks that `verify` reports the native and
   detached binding the recording produced, refuses a manifest of another recording, and withholds
-  current verification and replay without an explicit Common launch, a request directory inside
+  current verification, replay and slicing without an explicit Common launch, a request directory inside
   the output, half of the launch context, a foreign declaration and inexact quotas or time scales.
   The recording tests share the capture's record and command-file helpers.
 - Recording a retained capture is tested through its detached manifest. The test registry

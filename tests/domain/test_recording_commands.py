@@ -12,17 +12,15 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
-import sys
 from dataclasses import asdict
 from pathlib import Path
-from types import FrameType
 
 import pytest
-from evidence_manifest_toolkit import Limits, reference_bytes
+from evidence_manifest_toolkit import InputRefused, Limits, reference_bytes
 
 from spike_log.cli.main import main
 from spike_log.container.framing import Preamble, WireLimits
+from spike_log.container.local_input import read_file
 from spike_log.container.manifest import CONTAINER_MEDIA_TYPE, MANIFEST_SCHEMA_ID
 from spike_log.container.slice_plan import SlicePlan, decode_slice_plan
 from spike_log.container.writer import write_container
@@ -167,36 +165,17 @@ def test_common_limits_refuse_unreadable_or_oversized_input(
     assert finding["reason"] == reason
 
 
-def test_common_limits_refuse_file_growth_after_inspection(
-    inputs: tuple[Path, Path, Path], capsys: pytest.CaptureFixture[str]
-) -> None:
-    """Grow the real file after its stat call and require a bounded refusal."""
-    recording, common, wire = inputs
-    profiled = False
+def test_reading_stops_when_content_exceeds_the_stated_size() -> None:
+    """Refuse content beyond the limit even when the file's stated size is within it.
 
-    def grow_after_stat(frame: FrameType, event: str, function: object) -> None:
-        """Extend only the selected control file after its actual descriptor was inspected."""
-        nonlocal profiled
-        if (
-            event == "c_return"
-            and function is os.fstat
-            and frame.f_globals.get("__name__") == "spike_log.container.local_input"
-        ):
-            with common.open("ab") as stream:
-                stream.truncate((1 << 20) + 1)
-            profiled = True
-
-    previous = sys.getprofile()
-    sys.setprofile(grow_after_stat)
-    try:
-        result = main(arguments((recording, common, wire)))
-    finally:
-        sys.setprofile(previous)
-    assert profiled and result == 5
-    stdout, stderr = capsys.readouterr()
-    assert not stdout
-    (finding,) = json.loads(stderr)["findings"]
-    assert finding["reason"] == "limit_exceeded"
+    A procfs file states size 0 and holds more, as a file that grew after its
+    descriptor was inspected does.
+    """
+    status = Path("/proc/self/status")
+    assert status.stat().st_size == 0
+    with pytest.raises(InputRefused) as refusal:
+        read_file(status, max_bytes=16)
+    assert refusal.value.reason.code == "limit_exceeded"
 
 
 def test_record_requires_actual_observation(

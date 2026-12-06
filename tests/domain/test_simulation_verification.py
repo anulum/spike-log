@@ -19,11 +19,13 @@ import json
 from pathlib import Path
 
 import pytest
+from evidence_manifest_toolkit import BlobRef
 from evidence_manifest_toolkit.offline import OfflineStore
 
 from spike_log.cli.main import main
-from spike_log.container.manifest import validate_detached_binding
+from spike_log.container.manifest import _raw_payload_reference, validate_detached_binding
 from spike_log.container.recording import RecordedCapture
+from spike_log.container.slice_plan import SlicePlan
 from tests.domain.simulation_capture_inputs import (
     LIMITS,
     WIRE,
@@ -34,6 +36,12 @@ from tests.domain.simulation_capture_inputs import (
     record,
     registry,
     retained_capture,
+)
+from tests.domain.simulation_capture_inputs import (
+    distribution as distribution,
+)
+from tests.domain.simulation_capture_inputs import (
+    installed as installed,
 )
 
 
@@ -255,3 +263,38 @@ def test_replay_refuses_an_inexact_quantity(
     arguments = _replay(files, tmp_path / "delivered", option, value)
     assert main(arguments) == 2
     assert _refusal(capsys)["reason"] == "invalid_input"
+
+
+def test_slice_requires_a_common_launch(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], installed: str
+) -> None:
+    """Read and re-check the slice plan, then withhold the slice without a Common launch."""
+    capture, files, result = _recorded(tmp_path)
+    plan = SlicePlan(
+        _raw_payload_reference(result.binding.container),
+        result.binding.manifest.content_ref,
+        120,
+        150,
+        (0,),
+        BlobRef.from_mapping(json.loads(capture.selection.preamble.environment_ref)),
+    )
+    path = tmp_path / "plan.json"
+    path.write_bytes(plan.canonical_bytes(limits=LIMITS))
+    output = tmp_path / "sliced"
+    arguments = [
+        "slice",
+        *_sources(files),
+        "--output",
+        str(output),
+        "--max-replay-bytes",
+        "4096",
+        "--plan",
+        str(path),
+        "--max-spool-bytes",
+        "4096",
+        "--principal",
+        "local",
+    ]
+    assert main(arguments) == 3
+    assert _refusal(capsys)["reason"] == "verification_unavailable"
+    assert not output.exists()
