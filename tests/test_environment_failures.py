@@ -54,7 +54,10 @@ def missing_tool_python(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """Build an actual isolated interpreter with only the verified trace producer."""
     directory = tmp_path_factory.mktemp("missing-tool-environment")
     python = directory / "bin/python"
-    wheel = next((SOURCE / ".tool-cache/wheelhouse").glob("coverage-7.16.2-*.whl"))
+    wheel = SOURCE / (
+        ".tool-cache/wheelhouse/coverage-7.16.2-cp313-cp313-"
+        "manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl"
+    )
     assert hashlib.sha256(wheel.read_bytes()).hexdigest() == (
         "4358b9c8c0125b460407f3017c6cce8156e904b32772c5630d27112f52bdbfe5"
     )
