@@ -17,6 +17,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import signal
+import subprocess
 from fractions import Fraction
 from pathlib import Path
 from typing import cast
@@ -29,6 +32,7 @@ from spike_log.container.manifest import CONTAINER_MEDIA_TYPE
 from spike_log.container.schedule import DeliveryRequest, ReplayMode
 from spike_log.container.slice_plan import LogicalChannels, SlicePlan
 from spike_log.container_schema import CONTAINER_SCHEMA_ID
+from tests.conftest import SOURCE, poll_until, source_python, stop
 from tests.domain.common_launch_inputs import LAUNCH_LIMITS, CommonLaunch, common_launch
 from tests.domain.simulation_capture_inputs import (
     CommandFiles,
@@ -508,3 +512,51 @@ def test_a_changed_slice_is_refused_after_the_launch(
     assert main(["verify", *_slice_sources(files, output, launch, selection)]) == 4
     finding = _refusal(capsys)
     assert finding["detail"] == detail
+
+
+_COMMAND = "import sys\nfrom spike_log.cli.main import main\nraise SystemExit(main(sys.argv[1:]))\n"
+
+
+def test_an_interrupted_timed_replay_reports_its_acknowledged_prefix(tmp_path: Path) -> None:
+    """Report the interruption of a scaled delivery that is waiting for its first event."""
+    _, files, launch = _launched(tmp_path)
+    output = tmp_path / "delivered"
+    timing = ("--mode", "scaled", "--max-schedule-ns", str(60 * 10**9), "--time-scale", "200")
+    environment = os.environ | {"PYTHONPATH": str(SOURCE / "src")}
+    process = subprocess.Popen(
+        source_python("-c", _COMMAND, *_replay(files, launch, output, *timing)),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        env=environment,
+    )
+    try:
+        poll_until(
+            lambda: (output / "events.jsonl").exists(),
+            "the delivery did not open its event stream",
+            seconds=120,
+            interval=0.05,
+        )
+        process.send_signal(signal.SIGINT)
+        stdout, stderr = process.communicate(timeout=60)
+    finally:
+        stop(process)
+    assert process.returncode == 5 and not stdout
+    report = json.loads(stderr)
+    (finding,) = report["findings"]
+    assert finding["reason"] == "delivery_interrupted"
+    assert finding["detail"] == "local replay interrupted after 0 acknowledged events"
+    assert not (output / "receipt.json").exists()
+
+
+def test_a_slice_beyond_its_event_budget_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], installed: str
+) -> None:
+    """Refuse a selection with more events than the wire limits admit in one slice."""
+    capture, files, launch = _launched(tmp_path)
+    wire = json.loads(files.wire.read_bytes())
+    wire["max_events"] = 1
+    files.wire.write_text(json.dumps(wire), encoding="ascii")
+    _plan(capture, files, tmp_path / "plan.json")
+    assert main(_slice(files, launch, tmp_path / "plan.json", tmp_path / "sliced")) == 5
+    finding = _refusal(capsys)
+    assert finding["reason"] == "limit_exceeded"
