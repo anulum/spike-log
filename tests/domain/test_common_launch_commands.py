@@ -17,18 +17,22 @@ from __future__ import annotations
 
 import hashlib
 import json
+from fractions import Fraction
 from pathlib import Path
+from typing import cast
 
 import pytest
 from evidence_manifest_toolkit import BlobRef, reference_bytes
 
 from spike_log.cli.main import main
 from spike_log.container.manifest import CONTAINER_MEDIA_TYPE
-from spike_log.container.slice_plan import SlicePlan
+from spike_log.container.schedule import DeliveryRequest, ReplayMode
+from spike_log.container.slice_plan import LogicalChannels, SlicePlan
 from spike_log.container_schema import CONTAINER_SCHEMA_ID
 from tests.domain.common_launch_inputs import LAUNCH_LIMITS, CommonLaunch, common_launch
 from tests.domain.simulation_capture_inputs import (
     CommandFiles,
+    Layout,
     RetainedCapture,
     command_files,
     record,
@@ -42,16 +46,18 @@ from tests.domain.simulation_capture_inputs import (
 )
 
 
-def _launched(work: Path) -> tuple[RetainedCapture, CommandFiles, CommonLaunch]:
+def _launched(
+    work: Path, layout: Layout = "neuron_by_step_matrix", *, check: str = "pass"
+) -> tuple[RetainedCapture, CommandFiles, CommonLaunch]:
     """Record one capture, store its recording and write one launcher's declaration."""
     work.mkdir(exist_ok=True)
-    capture = retained_capture()
+    capture = retained_capture(layout)
     files = command_files(capture, work)
     record(capture, work)
     data = (work / "recorded" / "recording.slog").read_bytes()
     (files.objects / hashlib.sha256(data).hexdigest()).write_bytes(data)
     (work / "launch").mkdir()
-    launch = common_launch(files, work / "recorded" / "manifest.json", work / "launch")
+    launch = common_launch(files, work / "recorded" / "manifest.json", work / "launch", check=check)
     return capture, files, launch
 
 
@@ -206,16 +212,28 @@ def test_a_wait_beyond_the_schedule_budget_is_refused_before_output(
     assert not output.exists()
 
 
-def _plan(capture: RetainedCapture, files: CommandFiles, path: Path) -> SlicePlan:
-    """Write the plan that keeps stream 0 between ticks 120 and 150 of the recording."""
-    recording = files.work / "recorded" / "recording.slog"
-    parent = reference_bytes(
-        recording.read_bytes(),
+def _container_ref(data: bytes) -> BlobRef:
+    """Return the raw container reference of recording bytes."""
+    return reference_bytes(
+        data,
         media_type=CONTAINER_MEDIA_TYPE,
         digest_basis="raw_bytes",
         schema_id=CONTAINER_SCHEMA_ID,
         limits=LAUNCH_LIMITS,
     )
+
+
+def _plan(
+    capture: RetainedCapture,
+    files: CommandFiles,
+    path: Path,
+    *,
+    streams: tuple[int, ...] = (0,),
+    channels: tuple[LogicalChannels, ...] = (),
+    parent: BlobRef | None = None,
+) -> SlicePlan:
+    """Write a plan that keeps the selected streams between ticks 120 and 150."""
+    recording = files.work / "recorded" / "recording.slog"
     manifest = json.loads((files.work / "recorded" / "manifest.json").read_bytes())
     manifest_ref = reference_bytes(
         (files.work / "recorded" / "manifest.json").read_bytes(),
@@ -225,9 +243,37 @@ def _plan(capture: RetainedCapture, files: CommandFiles, path: Path) -> SlicePla
         limits=LAUNCH_LIMITS,
     )
     environment = BlobRef.from_mapping(json.loads(capture.selection.preamble.environment_ref))
-    plan = SlicePlan(parent, manifest_ref, 120, 150, (0,), environment)
+    plan = SlicePlan(
+        _container_ref(recording.read_bytes()) if parent is None else parent,
+        manifest_ref,
+        120,
+        150,
+        streams,
+        environment,
+        channels,
+    )
     path.write_bytes(plan.canonical_bytes(limits=LAUNCH_LIMITS))
     return plan
+
+
+def _slice(
+    files: CommandFiles, launch: CommonLaunch, plan: Path, output: Path, *, spool: str = "65536"
+) -> list[str]:
+    """Return a slice invocation of the selected plan under explicit byte bounds."""
+    return [
+        "slice",
+        *_sources(files, launch),
+        "--output",
+        str(output),
+        "--max-replay-bytes",
+        "65536",
+        "--plan",
+        str(plan),
+        "--max-spool-bytes",
+        spool,
+        "--principal",
+        "local",
+    ]
 
 
 def test_slice_writes_the_planned_recording_and_its_manifest(
@@ -237,21 +283,7 @@ def test_slice_writes_the_planned_recording_and_its_manifest(
     capture, files, launch = _launched(tmp_path)
     plan = _plan(capture, files, tmp_path / "plan.json")
     output = tmp_path / "sliced"
-    arguments = [
-        "slice",
-        *_sources(files, launch),
-        "--output",
-        str(output),
-        "--max-replay-bytes",
-        "65536",
-        "--plan",
-        str(tmp_path / "plan.json"),
-        "--max-spool-bytes",
-        "65536",
-        "--principal",
-        "local",
-    ]
-    assert main(arguments) == 0
+    assert main(_slice(files, launch, tmp_path / "plan.json", output)) == 0
     result = _completed(capsys, "slice")
     assert result["scope"] == "slice" and result["authenticity"] == "unsigned"
     assert result["parent"] == dict(plan.parent.to_mapping())
@@ -276,3 +308,203 @@ def test_slice_writes_the_planned_recording_and_its_manifest(
     source = result["source_verification"]
     assert isinstance(source, dict)
     assert source["report"]["common"] == "eligible"
+
+
+def test_a_refused_common_report_withholds_verification(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Refuse the Common scope when every declared Clock check failed."""
+    _, files, launch = _launched(tmp_path, check="fail")
+    assert main(["verify", *_sources(files, launch)]) == 3
+    assert _refusal(capsys)["reason"] == "common_unavailable"
+
+
+def test_timed_replay_of_an_ordinal_capture_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Refuse native timing for a capture whose source has no modeled-seconds timebase."""
+    _, files, launch = _launched(tmp_path, "binary_channel")
+    output = tmp_path / "delivered"
+    timing = ("--mode", "native", "--max-schedule-ns", "1000000000000")
+    assert main(_replay(files, launch, output, *timing)) == 2
+    finding = _refusal(capsys)
+    assert finding["detail"] == "timed delivery requires the selected modeled-seconds timebase"
+    assert not output.exists()
+
+
+def test_a_replay_beyond_its_scratch_budget_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Refuse staging more records than the selected replay byte budget admits."""
+    _, files, launch = _launched(tmp_path)
+    arguments = _replay(
+        files, launch, tmp_path / "delivered", "--mode", "immediate", "--max-schedule-ns", "0"
+    )
+    arguments[arguments.index("--max-replay-bytes") + 1] = "0"
+    assert main(arguments) == 5
+    assert _refusal(capsys)["reason"] == "limit_exceeded"
+
+
+@pytest.mark.parametrize(
+    ("change", "detail"),
+    [
+        ("parent", "slice plan does not identify the verified original"),
+        ("stream", "slice selects an undeclared source stream"),
+        ("channel", "slice selects an undeclared logical channel"),
+    ],
+)
+def test_a_slice_plan_outside_the_verified_source_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], installed: str, change: str, detail: str
+) -> None:
+    """Refuse another parent, an undeclared stream or channel before any output."""
+    capture, files, launch = _launched(tmp_path)
+    path = tmp_path / "plan.json"
+    if change == "parent":
+        _plan(capture, files, path, parent=_container_ref(b"another recording"))
+    elif change == "stream":
+        _plan(capture, files, path, streams=(0, 7))
+    else:
+        _plan(capture, files, path, channels=(LogicalChannels(0, (1 << 40,)),))
+    output = tmp_path / "sliced"
+    assert main(_slice(files, launch, path, output)) == 2
+    assert _refusal(capsys)["detail"] == detail
+    assert not output.exists()
+
+
+def test_a_channel_filter_keeps_only_its_units(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], installed: str
+) -> None:
+    """Keep the events of the selected units and drop every other unit's events."""
+    capture, files, launch = _launched(tmp_path)
+    everything = _plan(capture, files, tmp_path / "all.json")
+    assert main(_slice(files, launch, tmp_path / "all.json", tmp_path / "all")) == 0
+    complete = _completed(capsys, "slice")["recording"]
+    assert isinstance(complete, dict)
+    selection = json.loads((tmp_path / "all" / "selection.json").read_bytes())
+    (stream,) = selection["streams"]
+    first = int(stream["unit_ids"][0])
+    (tmp_path / "second").mkdir()
+    _, files, launch = _launched(tmp_path / "second")
+    _plan(
+        capture,
+        files,
+        tmp_path / "one.json",
+        channels=(LogicalChannels(everything.stream_ids[0], (first,)),),
+    )
+    assert main(_slice(files, launch, tmp_path / "one.json", tmp_path / "one")) == 0
+    filtered = _completed(capsys, "slice")["recording"]
+    assert isinstance(filtered, dict)
+    assert 0 < int(filtered["events"]) < int(complete["events"])
+
+
+def test_a_slice_beyond_its_spool_budget_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], installed: str
+) -> None:
+    """Refuse a selection whose records exceed the selected spool bytes."""
+    capture, files, launch = _launched(tmp_path)
+    _plan(capture, files, tmp_path / "plan.json")
+    arguments = _slice(files, launch, tmp_path / "plan.json", tmp_path / "sliced", spool="0")
+    assert main(arguments) == 5
+    assert _refusal(capsys)["reason"] == "limit_exceeded"
+
+
+@pytest.mark.parametrize(
+    ("mode", "budget", "scale", "message"),
+    [
+        ("paused", 0, Fraction(1), "unknown replay delivery mode"),
+        ("native", -1, Fraction(1), "replay schedule needs a nonnegative nanosecond budget"),
+        ("scaled", 0, Fraction(0), "replay duration scale must be a positive exact fraction"),
+        ("native", 0, Fraction(2), "only scaled replay accepts a duration multiplier"),
+    ],
+)
+def test_a_delivery_request_refuses_an_inexact_selection(
+    mode: str, budget: int, scale: Fraction, message: str
+) -> None:
+    """Refuse an unknown mode, a negative budget and an invalid or misplaced multiplier."""
+    with pytest.raises(ValueError, match=message):
+        DeliveryRequest(cast(ReplayMode, mode), budget, scale)
+
+
+def _sliced(work: Path) -> tuple[CommandFiles, Path]:
+    """Slice one recorded capture and store every output and its parent manifest."""
+    capture, files, launch = _launched(work)
+    _plan(capture, files, work / "plan.json")
+    output = work / "sliced"
+    assert main(_slice(files, launch, work / "plan.json", output)) == 0
+    for data in (
+        *(path.read_bytes() for path in output.iterdir()),
+        (work / "recorded" / "manifest.json").read_bytes(),
+    ):
+        (files.objects / hashlib.sha256(data).hexdigest()).write_bytes(data)
+    return files, output
+
+
+def _slice_sources(
+    files: CommandFiles, output: Path, launch: CommonLaunch, selection: Path | None = None
+) -> list[str]:
+    """Return verification arguments that select the sliced recording and its manifest."""
+    return [
+        str(output / "recording.slog"),
+        *files.bounds(),
+        "--manifest",
+        str(output / "manifest.json"),
+        "--selection",
+        str(output / "selection.json" if selection is None else selection),
+        "--registry",
+        str(files.registry),
+        "--objects",
+        str(files.objects),
+        *launch.arguments(),
+    ]
+
+
+def test_a_slice_verifies_under_its_own_launch(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], installed: str
+) -> None:
+    """Admit the slice's structural claim, parent, plan and emitted selection."""
+    files, output = _sliced(tmp_path)
+    capsys.readouterr()
+    (tmp_path / "slice-launch").mkdir()
+    launch = common_launch(files, output / "manifest.json", tmp_path / "slice-launch")
+    assert main(["verify", *_slice_sources(files, output, launch)]) == 0
+    result = _completed(capsys, "verify")
+    assert result["scope"] == "common"
+    report = result["report"]
+    assert isinstance(report, dict)
+    assert (report["common"], report["integrity"]) == ("eligible", "matched")
+
+
+@pytest.mark.parametrize(
+    ("change", "detail"),
+    [
+        ("parents", "unsigned slice requires one parent and one structural claim"),
+        ("source", "unsigned slice selection differs from the sealed source reference"),
+        ("selection", "unsigned slice selection differs from its exact emitted bytes"),
+    ],
+)
+def test_a_changed_slice_is_refused_after_the_launch(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    installed: str,
+    change: str,
+    detail: str,
+) -> None:
+    """Refuse a changed lineage, sealed source or selection that the launch admits."""
+    files, output = _sliced(tmp_path)
+    capsys.readouterr()
+    manifest = json.loads((output / "manifest.json").read_bytes())
+    selection = None
+    if change == "parents":
+        manifest["derived_from"] = manifest["derived_from"] * 2
+    elif change == "source":
+        manifest["source_ref"] = manifest["environment_ref"]
+    else:
+        selection = tmp_path / "reformatted-selection.json"
+        document = json.loads((output / "selection.json").read_bytes())
+        selection.write_text(json.dumps(document, indent=1), encoding="utf-8")
+    (output / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    (tmp_path / "slice-launch").mkdir()
+    launch = common_launch(files, output / "manifest.json", tmp_path / "slice-launch")
+    assert main(["verify", *_slice_sources(files, output, launch, selection)]) == 4
+    finding = _refusal(capsys)
+    assert finding["detail"] == detail
