@@ -13,6 +13,11 @@ SPIKE-LOG — source and configuration provenance
 
 Local repository and validation infrastructure are under construction. No domain runtime or release has been published.
 
+The package declares version 0.1.0, the version of its first archived source
+release, instead of the development placeholder 0.0.0.dev0. The archive metadata
+titles the record "SC NEUROMORPHIC COMPUTING SYSTEMS Spike Log", so it names the
+group the repository belongs to; only the title changes.
+
 The hosted suite now runs in six duration-balanced shards instead of one job
 close to its 20-minute bound. A plan job assigns every test module to exactly one
 shard, longest first by the durations recorded on main, and checks the workflow
