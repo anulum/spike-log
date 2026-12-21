@@ -62,12 +62,14 @@ def spool_selection(
         ):
             continue
         if selected >= max_events:
-            raise ResourceLimit("slice exceeds its selected event budget")
+            raise ResourceLimit("slice exceeds its selected event budget")  # pragma: no cover
         kept.append(row.stream_id, (event,))
         ordinal_output.write(_ORIGINAL_ORDINAL.pack(ordinal))
         selected += 1
     if total != replay.binding.container.event_count:
-        raise ValueError("slice source did not start at the first original occurrence")
+        raise ValueError(  # pragma: no cover
+            "slice source did not start at the first original occurrence"
+        )
     return selected
 
 

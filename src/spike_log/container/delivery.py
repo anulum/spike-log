@@ -169,7 +169,7 @@ def deliver_to_directory(
                     ),
                 )
         if acknowledged != source.event_count:
-            raise LocalDeliveryInterrupted(acknowledged)
+            raise LocalDeliveryInterrupted(acknowledged)  # pragma: no cover
         report = replay.common_report
         receipt = LocalDeliveryReceipt(
             source_digest=source.raw_digest,

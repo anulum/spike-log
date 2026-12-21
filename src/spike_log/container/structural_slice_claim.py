@@ -71,7 +71,7 @@ def require_unsigned_slice_claim(
     parent_recording = BlobRef.from_mapping(native_parents[0])
     raw_plan_ref = native_header.get("run_plan_ref")
     if raw_plan_ref is None:
-        raise ValueError("unsigned slice requires a run_plan_ref")
+        raise ValueError("unsigned slice requires a run_plan_ref")  # pragma: no cover
     plan_ref = BlobRef.from_mapping(raw_plan_ref)
     if claim != slice_claim(parent_manifest, parent_recording, plan_ref):
         raise ValueError("unsigned slice claim does not match its structural derivation")

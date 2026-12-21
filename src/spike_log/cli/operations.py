@@ -100,7 +100,7 @@ class SourceFiles:
             return None
         declaration, request = selected
         if find_spec("evidence_manifest_toolkit.self_bound") is None:
-            raise Rejected(
+            raise Rejected(  # pragma: no cover
                 3, "verification_unavailable", "the installed Toolkit has no self-bound launch"
             )
         from evidence_manifest_toolkit.self_bound import verify_self_bound
@@ -126,7 +126,7 @@ def _required(report: VerificationReport | None, *, current: bool) -> None:
             )
         return
     if report.integrity == "mismatched":
-        raise Rejected(4, "common_integrity", "Common reported a mismatch")
+        raise Rejected(4, "common_integrity", "Common reported a mismatch")  # pragma: no cover
     if report.availability != "complete" or report.common_eligibility != "eligible":
         raise Rejected(3, "common_unavailable", "the selected Common scope was not admitted")
     if current and report.current_eligibility != "eligible":

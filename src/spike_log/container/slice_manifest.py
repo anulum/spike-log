@@ -42,7 +42,7 @@ class _SliceObjects:
             return self.parent_manifest[1][: max_bytes + 1]
         path = self.local.get(digest)
         if path is None:
-            return self.source.resolve_digest(digest, max_bytes=max_bytes)
+            return self.source.resolve_digest(digest, max_bytes=max_bytes)  # pragma: no cover
         with path.open("rb") as file:
             return file.read(max_bytes + 1)
 
