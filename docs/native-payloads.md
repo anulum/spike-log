@@ -216,7 +216,7 @@ Retain the source and derivation objects required by the selected registry
 for detached verification.
 The slice has unsigned authenticity. Its native and detached claim arrays
 carry one identical structural claim naming the parent manifest and recording.
-For a planned slice the claim also refers to the original input-only plan.
+The claim also refers to the original input-only plan.
 The detached manifest binds the completed native file as its payload
 and the exact emitted selection as its source. Before releasing any records,
 verified replay compares the entire claim with the expected structural claim,

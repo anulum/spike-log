@@ -15,6 +15,7 @@ directory the process cannot write is a real operating-system refusal.
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 import os
@@ -23,11 +24,13 @@ from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 import pytest
-from evidence_manifest_toolkit import BlobRef, reference_bytes
+from evidence_manifest_toolkit import BlobRef, SchemaRegistry, reference_bytes
 from evidence_manifest_toolkit.offline import OfflineStore
 from evidence_manifest_toolkit.self_bound import verify_self_bound
 
 from spike_log.container.delivery import LocalDeliveryInterrupted, deliver_to_directory
+from spike_log.container.framing import WireLimits
+from spike_log.container.limits import ResourceLimit
 from spike_log.container.manifest import (
     CONTAINER_MEDIA_TYPE,
     MANIFEST_SCHEMA_ID,
@@ -35,10 +38,11 @@ from spike_log.container.manifest import (
 )
 from spike_log.container.replay import TimedReplay, open_timed_replay
 from spike_log.container.schedule import DeliveryRequest
-from spike_log.container.slice import write_slice
+from spike_log.container.slice import SliceResult, write_slice
 from spike_log.container.slice_plan import SlicePlan
 from spike_log.container_schema import CONTAINER_SCHEMA_ID
 from tests.domain.common_launch_inputs import LAUNCH_LIMITS, common_launch
+from tests.domain.signed_report_inputs import ordinary_report
 from tests.domain.simulation_capture_inputs import (
     WIRE,
     CommandFiles,
@@ -82,8 +86,9 @@ def _replay(
     verification: CommonReplayVerification,
     *,
     max_replay_bytes: int = 65536,
+    selected: SchemaRegistry | None = None,
 ) -> Iterator[TimedReplay]:
-    """Open the recorded capture under the selected Toolkit result."""
+    """Open the recorded capture under the selected Toolkit result and registry."""
     with (
         OfflineStore(files.objects) as resolver,
         open_timed_replay(
@@ -94,7 +99,7 @@ def _replay(
             limits=LAUNCH_LIMITS,
             budget=WIRE,
             max_replay_bytes=max_replay_bytes,
-            registry=registry(),
+            registry=registry() if selected is None else selected,
             resolver=resolver,
             common_verification=verification,
             selection_source=files.selection.read_bytes(),
@@ -148,9 +153,16 @@ def test_delivery_into_an_unwritable_directory_is_interrupted(tmp_path: Path) ->
     assert output.is_dir() and not any(output.iterdir())
 
 
-def test_a_negative_spool_limit_is_refused_before_output(tmp_path: Path) -> None:
-    """Refuse a negative record spool limit before the slice creates its output."""
-    capture, files, verification = _verified(tmp_path)
+def _sliced(
+    replay: TimedReplay,
+    capture: RetainedCapture,
+    files: CommandFiles,
+    output: Path,
+    *,
+    budget: WireLimits = WIRE,
+    max_spool_bytes: int = 65536,
+) -> SliceResult:
+    """Slice stream 0 between ticks 120 and 150 of an open replay."""
     recording = files.work / "recorded" / "recording.slog"
     plan = SlicePlan(
         reference_bytes(
@@ -160,29 +172,84 @@ def test_a_negative_spool_limit_is_refused_before_output(tmp_path: Path) -> None
             schema_id=CONTAINER_SCHEMA_ID,
             limits=LAUNCH_LIMITS,
         ),
-        verification.report.content_ref,
+        replay.binding.manifest.content_ref,
         120,
         150,
         (0,),
         BlobRef.from_mapping(json.loads(capture.selection.preamble.environment_ref)),
     )
-    path = tmp_path / "plan.json"
+    path = files.work / "plan.json"
     path.write_bytes(plan.canonical_bytes(limits=LAUNCH_LIMITS))
+    with OfflineStore(files.objects) as store:
+        return write_slice(
+            replay,
+            output,
+            plan=plan,
+            plan_path=path,
+            principal="local",
+            version="0",
+            scratch=files.scratch,
+            limits=LAUNCH_LIMITS,
+            budget=budget,
+            max_spool_bytes=max_spool_bytes,
+            registry=registry(),
+            resolver=store,
+        )
+
+
+def test_a_negative_spool_limit_is_refused_before_output(tmp_path: Path) -> None:
+    """Refuse a negative record spool limit before the slice creates its output."""
+    capture, files, verification = _verified(tmp_path)
     output = tmp_path / "sliced"
-    with _replay(capture, files, verification) as replay, OfflineStore(files.objects) as store:
+    with _replay(capture, files, verification) as replay:
         with pytest.raises(ValueError, match="nonnegative selected record spool limit"):
-            write_slice(
-                replay,
-                output,
-                plan=plan,
-                plan_path=path,
-                principal="local",
-                version="0",
-                scratch=files.scratch,
-                limits=LAUNCH_LIMITS,
-                budget=WIRE,
-                max_spool_bytes=-1,
-                registry=registry(),
-                resolver=store,
-            )
+            _sliced(replay, capture, files, output, max_spool_bytes=-1)
     assert not output.exists()
+
+
+def test_a_slice_keeps_to_its_own_event_budget(tmp_path: Path) -> None:
+    """Refuse the second selected event when the slice's own budget admits one.
+
+    The caller gives the slice its wire limits apart from those the replay was opened with.
+    """
+    capture, files, verification = _verified(tmp_path)
+    output = tmp_path / "sliced"
+    with _replay(capture, files, verification) as replay:
+        with pytest.raises(ResourceLimit, match="slice exceeds its selected event budget"):
+            _sliced(replay, capture, files, output, budget=dataclasses.replace(WIRE, max_events=1))
+    assert not (output / "manifest.json").exists()
+
+
+def test_a_partly_read_replay_is_not_sliced(tmp_path: Path) -> None:
+    """Refuse a slice whose replay already gave up its first record to the caller."""
+    capture, files, verification = _verified(tmp_path)
+    output = tmp_path / "sliced"
+    with _replay(capture, files, verification) as replay:
+        next(replay.records)
+        with pytest.raises(ValueError, match="did not start at the first original occurrence"):
+            _sliced(replay, capture, files, output)
+    assert not (output / "manifest.json").exists()
+
+
+def test_a_partly_read_replay_is_not_reported_as_delivered(tmp_path: Path) -> None:
+    """Report an interruption without a receipt when a delivery misses the first record."""
+    capture, files, verification = _verified(tmp_path)
+    output = tmp_path / "delivered"
+    with _replay(capture, files, verification) as replay:
+        next(replay.records)
+        with pytest.raises(LocalDeliveryInterrupted) as interrupted:
+            deliver_to_directory(replay, output, request=DeliveryRequest("immediate", 0))
+    assert interrupted.value.acknowledged == len(capture.events) - 1
+    assert not (output / "receipt.json").exists()
+
+
+def test_a_trusted_report_opens_the_replay(tmp_path: Path) -> None:
+    """Replay every record under Toolkit's trusted report over a signed manifest."""
+    capture, files, _ = _verified(tmp_path)
+    manifest = (files.work / "recorded" / "manifest.json").read_bytes()
+    selected, trusted = ordinary_report(manifest, files.objects)
+    assert trusted.report.authenticity == "trusted"
+    assert trusted.report.common_eligibility == "eligible"
+    with _replay(capture, files, trusted, selected=selected) as replay:
+        assert replay.common_report is trusted.report
+        assert [record.event for record in replay.records] == list(capture.events)

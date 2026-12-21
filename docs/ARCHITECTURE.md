@@ -156,12 +156,14 @@ Audit-store leases govern actual audit admission. Snapshot/candidate hashes
 and exclusive publication do not authenticate the local administrator, make
 a directory an immutable store or qualify a scientific result.
 
-### Planned container integration
+### Container integration
 
-The recording/replay writer, independent container reader, capture adapters
-and container CLI remain planned. Their future seals consume genuine shared
-evidence primitives; the existing local guard reports are a different contract.
-The current tooling implements no format converter, capture hardware, physical
-timing guarantee or numerical model qualification.
+The container writer, the independent reader, the adapter for a retained
+simulator observation and the `spike-log` command are in `src/spike_log`. They
+seal and verify through the shared evidence primitives of the locked Toolkit;
+the local guard reports described on this page are a different contract. Adapters
+for file conversion and hardware capture remain planned. The repository has no
+format converter, capture hardware, physical timing guarantee or numerical model
+qualification.
 
 Bounded input reads resolve the absolute filesystem anchor and every directory through held no-follow descriptors. The final regular file is opened relative to the held parent. Descriptor ownership closes in reverse order on success or refusal, preserving the lexical diagnostics and byte caps. Parent replacement cannot redirect that read to a new symlink target.

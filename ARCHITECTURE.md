@@ -26,7 +26,7 @@ The canonical event shape retains signed integer ticks, geometry, polarity and s
 
 DVS columns and source-native APS/IMU/trigger/external bytes remain distinct. An external codec needs an actual selected parser before interpreted semantics can be accepted. In particular, neural state/spike/service bytes are not DVS pixels. Empty complete streams and missing streams are different states.
 
-Planned production surfaces are record, replay, inspect, verify and slice. They are implemented together with their actual producer/consumer boundaries, strict checks, dedicated tests and corresponding documentation. The current source tree contains repository validation infrastructure under construction; planned runtime names do not imply available commands.
+The production surfaces are record, replay, inspect, verify and slice. Each exists with its producer and consumer boundaries, strict checks, dedicated tests and [documentation](docs/native-payloads.md#installed-recording-commands), and none is qualified. Recording reads a retained simulator observation; the file-conversion and hardware capture lanes have no adapter, and partial recovery is not implemented.
 
 
 A timed event population and a typed metadata population have separate counts. A known auxiliary codec may carry nonempty metadata with zero timed records; that chunk and its index row retain null tick bounds. It uses a separate metadata hash domain with no signed tick fields. Timed chunks keep their existing framing and actual tick extrema. Both kinds contribute to the index, integrity chain and total chunk count. Slicing preserves or explicitly transforms required metadata through the selected codec, otherwise it refuses.
@@ -35,8 +35,8 @@ The `.slog` transport binds its exact ordered raw bytes, including real chunk of
 
 ## Repository validation tooling
 
-The container flow above is planned. Current repository tooling has separate
-source, installed-producer and diagnostic flows:
+Repository tooling is separate from the container flow above. It has source,
+installed-producer and diagnostic flows:
 
 ```mermaid
 flowchart LR
@@ -85,5 +85,5 @@ auditor result.
 
 [The implemented component boundaries](docs/ARCHITECTURE.md#repository-validation)
 describe command dispatch, data ownership and publication. These operations
-provide repository tooling; they do not implement the planned event-stream
-record/capture/replay surfaces or qualify their evidence.
+provide repository tooling; they are not the event-stream surfaces above and
+do not qualify their evidence.

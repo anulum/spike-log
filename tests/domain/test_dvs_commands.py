@@ -10,19 +10,31 @@
 
 from __future__ import annotations
 
+import base64
 import json
 from pathlib import Path
 
 import pytest
 from evidence_manifest_toolkit import BlobRef, reference_bytes
+from evidence_manifest_toolkit.offline import OfflineStore
 
 from spike_log.cli.main import main
 from spike_log.container.manifest import CONTAINER_MEDIA_TYPE, MANIFEST_SCHEMA_ID
+from spike_log.container.replay import open_timed_replay
+from spike_log.container.selection_wire import decode_selection
 from spike_log.container.slice_plan import SlicePlan
-from spike_log.container_schema import CONTAINER_SCHEMA_ID
+from spike_log.container_schema import CONTAINER_SCHEMA_ID, container_schema_bytes
 from tests.domain.common_launch_inputs import LAUNCH_LIMITS, CommonLaunch, common_launch
 from tests.domain.dvs_recording_inputs import EVENTS, STREAM, derived_recording, dvs_recording
-from tests.domain.simulation_capture_inputs import CommandFiles
+from tests.domain.signed_report_inputs import ordinary_report
+from tests.domain.simulation_capture_inputs import (
+    WIRE,
+    CommandFiles,
+    Document,
+    mapping,
+    reference,
+    registry_document,
+)
 from tests.domain.simulation_capture_inputs import (
     distribution as distribution,
 )
@@ -266,3 +278,68 @@ def test_a_slice_of_a_header_that_declares_another_stream_is_refused(
     assert not stdout
     (finding,) = json.loads(stderr)["findings"]
     assert finding["detail"] == "slice source header differs from the verified codec inventory"
+
+
+def _run_plan_optional(document: Document) -> None:
+    """Replace the container schema with one that does not require the header's run plan."""
+    (_, container) = document["entries"]
+    schema = json.loads(container_schema_bytes())
+    schema["properties"]["header"]["required"].remove("run_plan_ref")
+    data = json.dumps(schema).encode()
+    container["schema_bytes"] = base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+    container["schema_ref"] = mapping(reference(data, container["media_type"]))
+
+
+def test_a_derivative_without_its_plan_is_refused_under_a_laxer_registry(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Refuse a derivative that names no plan when the selected registry admits its header.
+
+    The registry is the caller's: another owner's container schema can leave the plan out.
+    """
+    (tmp_path / "original").mkdir()
+    original = dvs_recording(tmp_path / "original")
+    (tmp_path / "derived").mkdir()
+    derived = derived_recording(original, tmp_path / "derived", run_plan=False)
+    derived.registry.write_text(json.dumps(registry_document(_run_plan_optional)), encoding="utf-8")
+    (tmp_path / "launch").mkdir()
+    launch = common_launch(derived, tmp_path / "derived" / "manifest.json", tmp_path / "launch")
+    assert main(["verify", *_sources(derived, launch)]) == 4
+    stdout, stderr = capsys.readouterr()
+    assert not stdout
+    (finding,) = json.loads(stderr)["findings"]
+    assert finding["detail"] == "unsigned slice requires a run_plan_ref"
+
+
+def test_a_signed_derivative_is_not_held_to_the_unsigned_claim(tmp_path: Path) -> None:
+    """Replay a derivative whose own claim a trusted signature covers.
+
+    The structural claim is what an unsigned derivative must state, because nothing else
+    vouches for it. The same derivative without a signature is refused above.
+    """
+    (tmp_path / "original").mkdir()
+    original = dvs_recording(tmp_path / "original")
+    (tmp_path / "derived").mkdir()
+    derived = derived_recording(original, tmp_path / "derived", statement="Another derivative.")
+    manifest = (derived.work / "manifest.json").read_bytes()
+    selected, trusted = ordinary_report(manifest, derived.objects)
+    assert trusted.report.authenticity == "trusted"
+    source = derived.selection.read_bytes()
+    with (
+        OfflineStore(derived.objects) as resolver,
+        open_timed_replay(
+            derived.work / "recording.slog",
+            manifest,
+            selection=decode_selection(source, limits=LAUNCH_LIMITS),
+            scratch=derived.scratch,
+            limits=LAUNCH_LIMITS,
+            budget=WIRE,
+            max_replay_bytes=65536,
+            registry=selected,
+            resolver=resolver,
+            common_verification=trusted,
+            selection_source=source,
+        ) as replay,
+    ):
+        delivered = [record.event for record in replay.records]
+    assert delivered == [event for event in EVENTS if 115 <= event.tick < 135]

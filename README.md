@@ -9,11 +9,13 @@ SPIKE-LOG — source and configuration provenance
 -->
 # SPIKE-LOG
 
-SPIKE-LOG is the planned record and replay container for event streams. The selected design stores ordered canonical events and source-native side streams in chunked `.slog` files, with an index, integrity chain, capture provenance and a detached evidence seal.
+SPIKE-LOG is a record and replay container for event streams. It stores ordered canonical events in chunked `.slog` files with an index, an integrity chain and capture provenance, and binds each file to a detached evidence manifest.
 
 SPIKE-LOG is part of the **SC Neuromorphic Computing Systems** group (SC-NEUROMORPHIC-COMPUTING-SYSTEMS). The [group and project map](https://github.com/anulum/sc-neurocore/blob/main/docs/ecosystem.md) shows the whole programme and where this repository sits in it.
 
-The repository is under local scaffold construction. Evidence maturity is `architecture_only`; implemented domain capabilities, public claims and qualified schema inventories are empty. No container writer, capture adapter, replay engine or physical measurement is qualified here.
+Five commands work today: record, inspect, verify, replay and slice. The [recording commands](docs/native-payloads.md#installed-recording-commands) describe their inputs, outputs and exit codes. Recording reads one source, a retained simulator observation. No adapter converts other files or captures from hardware, and of the source-native side streams in the design only the logical capture window is read.
+
+The commands are tested, not qualified. Evidence maturity is `architecture_only`, and the inventories of qualified capabilities, public claims and qualified schemas are empty. No physical measurement has been made.
 
 ## Native payload API
 
@@ -30,7 +32,7 @@ source capture, prospective provenance generation and offline comparison.
 Start with [local checks](docs/validation-tooling.md#first-local-checks);
 [source preparation](docs/validation-tooling.md#offline-source-workflow)
 explains inputs and retained outputs. These tooling commands are separate
-from the planned event-stream record/capture/replay runtime. Registry capture
+from the event-stream commands. Registry capture
 uses a bounded installed worker; its budget control and retained snapshot
 behaviour are documented in the source workflow.
 
@@ -44,7 +46,7 @@ See [architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), [validation](VALIDAT
 
 ## Licence and citation
 
-AGPL-3.0-or-later; a commercial licence is available through [Anulum](https://www.anulum.li). See [NOTICE.md](NOTICE.md), [LICENSE](LICENSE) and [CITATION.cff](CITATION.cff). No public release, package publication, DOI or hosted service is asserted by this local source tree.
+AGPL-3.0-or-later; a commercial licence is available through [Anulum](https://www.anulum.li). See [NOTICE.md](NOTICE.md), [LICENSE](LICENSE) and [CITATION.cff](CITATION.cff). Version 0.1.0 is the first archived source release. No package is published to a package index, and no service is hosted.
 
 ## Text and data mining reservation
 

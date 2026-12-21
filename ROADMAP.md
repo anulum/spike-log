@@ -15,4 +15,6 @@ SPIKE-LOG — source and configuration provenance
 4. Add the source-owned hardware capture lane after actual instrument, clock, loss, reset and transport qualification.
 5. Qualify every supported language/codec/consumer boundary, reproducibility and bounded-memory behaviour; publish only evidence earned by the actual implementation.
 
+Present so far, and not qualified: the container writer and reader with the record, inspect, verify, replay and slice commands (step 2, without partial recovery), and an adapter for a retained simulator observation (part of step 3).
+
 A planned step is not an implemented capability. Unknown codec, incomplete capture, corruption or unavailable source qualification remains visible and prevents the affected complete claim.

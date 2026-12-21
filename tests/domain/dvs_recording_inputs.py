@@ -99,6 +99,7 @@ def _write(
     origin_ticks: str,
     lineage: tuple[BlobRef, BlobRef, BlobRef] | None,
     declared: tuple[int, ...] = (STREAM,),
+    run_plan: bool = True,
 ) -> CommandFiles:
     """Write one recording, its manifest and the files a command selects.
 
@@ -117,7 +118,7 @@ def _write(
         "declared_order": _ORDER,
         "format": "slog-json-columnar-v1",
         "geometry": {"width": str(_GEOMETRY.width), "height": str(_GEOMETRY.height)},
-        "run_plan_ref": dict(plan.to_mapping()),
+        **({"run_plan_ref": dict(plan.to_mapping())} if run_plan else {}),
         "sliced_from": [] if lineage is None else [dict(lineage[0].to_mapping())],
         "streams": [
             {
@@ -264,6 +265,7 @@ def derived_recording(
     statement: str | None = None,
     parent_manifest: bytes | None = None,
     plan_bytes: bytes | None = None,
+    run_plan: bool = True,
 ) -> CommandFiles:
     """Write a structural derivative of ``original`` that keeps its ticks 115 to 135.
 
@@ -279,6 +281,8 @@ def derived_recording(
         Manifest bytes named as the parent instead of the original's manifest.
     plan_bytes : bytes or None
         Plan bytes named in the header instead of the plan's canonical bytes.
+    run_plan : bool
+        Whether the header names the plan. The packaged container schema requires it.
 
     Returns
     -------
@@ -313,4 +317,5 @@ def derived_recording(
         events=kept,
         origin_ticks="100",
         lineage=(parent_recording, parent, plan_ref),
+        run_plan=run_plan,
     )

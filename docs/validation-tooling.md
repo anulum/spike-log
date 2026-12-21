@@ -12,8 +12,8 @@ SPIKE-LOG — source and configuration provenance
 
 ## First local checks
 
-The available commands check the repository scaffold. Recording and replay
-remain planned. Start in the repository root on Linux with the locked
+These commands check the repository scaffold, not the recording commands.
+Start in the repository root on Linux with the locked
 development environment described in CONTRIBUTING.md.
 
 For a clean checkout, create the artifact directory with
@@ -427,7 +427,7 @@ Native source collection also refuses site-packages and an implementation shadow
 The public entry point is `tools/reproduce_dependency_provenance.py`. It has
 three explicit modes: `capture` prepares source bytes, `generate` publishes
 a prospective manifest, and `verify` compares without writing. These are
-repository-tooling operations, separate from planned event-stream capture.
+repository-tooling operations, separate from event-stream capture.
 
 From a fresh locked environment, use:
 

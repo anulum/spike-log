@@ -12,4 +12,4 @@ SPIKE-LOG — source and configuration provenance
 
 Use the documented local guard commands and include the operating system, Python version, development lock identity, safe finite reproduction and actual exit in a defect report. Avoid secrets and private evidence data in public discussions.
 
-Contact protoscience@anulum.li or [ANULUM contact](https://anulum.li/contact.html) for project and commercial licensing enquiries. Security incidents use [SECURITY.md](SECURITY.md). No donor roster has been supplied. Planned container recording and replay APIs are not supported by this initial infrastructure.
+Contact protoscience@anulum.li or [ANULUM contact](https://anulum.li/contact.html) for project and commercial licensing enquiries. Security incidents use [SECURITY.md](SECURITY.md). No donor roster has been supplied. The recording, replay and slice commands are not qualified and carry no support commitment.

@@ -2,64 +2,36 @@
   "schema": "spike_log.coverage_exclusions.v1",
   "rulings": [
     "Owner ruling 2026-12-21, 'Ponechať a licencovať': guards that no real input reaches stay and are licensed instead of being removed or tested through an edited report",
-    "Owner licence 2026-12-21, 'áno, schvaľujem licencie': the eleven exclusions below, each with its justification (decision record 2026-12-21T17:24:43Z)"
+    "Owner licence 2026-12-21, 'áno, schvaľujem licencie': eleven exclusions (decision record 2026-12-21T17:24:43Z). Seven were withdrawn the same day, because real input reaches their guards; tests cover them",
+    "Owner rule for the whole ecosystem 2026-12-21: an unreachable guard keeps a pragma, an invariant test, a documented reason and a coverage-debt entry, and is never removed for coverage (decision record 2026-12-21T16:56:21Z)"
   ],
   "licensed": [
-    {
-      "path": "src/spike_log/cli/operations.py",
-      "function": "SourceFiles.common",
-      "pragma": "pragma: no cover",
-      "statement": "raise Rejected( # pragma: no cover 3, \"verification_unavailable\", \"the installed Toolkit has no self-bound launch\" )",
-      "function_sha256": "5760f57cc9ba2df85efdd796f0dd31e173b01b48eb7d35f06031de01a2dcc763",
-      "justification": "SPIKE-LOG pins evidence-manifest-toolkit==0.0.0.dev0 hash-locked; that wheel ships evidence_manifest_toolkit/self_bound.py, so every admitted installation has the self-bound launch."
-    },
     {
       "path": "src/spike_log/cli/operations.py",
       "function": "_required",
       "pragma": "pragma: no cover",
       "statement": "raise Rejected(4, \"common_integrity\", \"Common reported a mismatch\")",
       "function_sha256": "0fee5b3a27fe9d7d12455f2df4a2fe473d263d2499643fe486c5247dd8149ca1",
-      "justification": "Before the launch, validate_detached_binding seals the manifest through Toolkit seal, which refuses any byte mismatch with reference_mismatch; the launch reads the same store, so only a concurrent store change between seal and launch could yield a mismatched report."
-    },
-    {
-      "path": "src/spike_log/container/delivery.py",
-      "function": "deliver_to_directory",
-      "pragma": "pragma: no cover",
-      "statement": "raise LocalDeliveryInterrupted(acknowledged)",
-      "function_sha256": "c12069d030ae45857cf6ea036b645b9946319fd10d3a67771281a0daac445ea7",
-      "justification": "replay.records yields exactly event_count staged records, so a loop that ends without an exception has acknowledged every event."
-    },
-    {
-      "path": "src/spike_log/container/manifest.py",
-      "function": "_check_replay_report",
-      "pragma": "pragma: no branch",
-      "statement": "report.authenticity == \"unsigned\"",
-      "function_sha256": "40243a54342b84b95b031be09c380ef0a3abbd78e46da40e8dc23da522d56ab4",
-      "justification": "The commands obtain only self-bound reports, which Toolkit marks unsigned because the unsigned route has no receipts; the signed branch needs a report from a signer installation."
+      "justification": "Toolkit binds the whole closure of the content to the evaluation-time subject of a self-bound launch and raises the first mismatch there, so the launch refuses a corrupted object and never returns a mismatched report.",
+      "invariant_test": "tests/domain/test_guard_invariants.py::test_a_corrupted_object_stops_the_launch_before_any_report"
     },
     {
       "path": "src/spike_log/container/manifest.py",
       "function": "_check_replay_report",
       "pragma": "pragma: no cover",
       "statement": "raise ValueError(\"unsigned replay requires a refused current scope\")",
-      "function_sha256": "40243a54342b84b95b031be09c380ef0a3abbd78e46da40e8dc23da522d56ab4",
-      "justification": "Toolkit _verification_report refuses current eligibility on the unsigned route."
+      "function_sha256": "06626e91c406d868dd83278dd74f2f15181a77a88ff776d8257881c1f812a5c2",
+      "justification": "Toolkit requires a domain verifier for every content of the manifest schema and refuses current eligibility for it, whatever the signature state.",
+      "invariant_test": "tests/domain/test_guard_invariants.py::test_no_report_over_a_manifest_is_current_or_evaluated_by_a_domain"
     },
     {
       "path": "src/spike_log/container/manifest.py",
       "function": "_check_replay_report",
       "pragma": "pragma: no cover",
       "statement": "raise ValueError( # pragma: no cover \"unsigned replay requires an unevaluated domain scope\" )",
-      "function_sha256": "40243a54342b84b95b031be09c380ef0a3abbd78e46da40e8dc23da522d56ab4",
-      "justification": "Toolkit VerificationReport.domain_verdict is Literal['not_evaluated'] and is always set so."
-    },
-    {
-      "path": "src/spike_log/container/manifest.py",
-      "function": "_check_replay_report",
-      "pragma": "pragma: no cover",
-      "statement": "raise ValueError( # pragma: no cover \"Toolkit report does not bind the required raw replay payload\" )",
-      "function_sha256": "40243a54342b84b95b031be09c380ef0a3abbd78e46da40e8dc23da522d56ab4",
-      "justification": "Reached only after integrity matched and availability complete; the registry makes /payload_ref a required edge, so an unmatched payload edge fails those checks first."
+      "function_sha256": "06626e91c406d868dd83278dd74f2f15181a77a88ff776d8257881c1f812a5c2",
+      "justification": "The domain verdict of a Toolkit report has the single value not_evaluated.",
+      "invariant_test": "tests/domain/test_guard_invariants.py::test_no_report_over_a_manifest_is_current_or_evaluated_by_a_domain"
     },
     {
       "path": "src/spike_log/container/slice_manifest.py",
@@ -67,31 +39,8 @@
       "pragma": "pragma: no cover",
       "statement": "return self.source.resolve_digest(digest, max_bytes=max_bytes)",
       "function_sha256": "3b5e0ea59b9a73a6ce5776b839cc35a25eb3bad03f4a3cb42237a5fa79c78c24",
-      "justification": "Toolkit seal reads through resolve(), which calls resolve_digest only for the slice's local files and the parent manifest."
-    },
-    {
-      "path": "src/spike_log/container/slice_records.py",
-      "function": "spool_selection",
-      "pragma": "pragma: no cover",
-      "statement": "raise ResourceLimit(\"slice exceeds its selected event budget\")",
-      "function_sha256": "c30c87ac879639f85589a3e3c699b7d73b57e8b9d62be5099a017794588b921b",
-      "justification": "Reading the container already refuses more than max_events events in total, and the selection is a subset of those events."
-    },
-    {
-      "path": "src/spike_log/container/slice_records.py",
-      "function": "spool_selection",
-      "pragma": "pragma: no cover",
-      "statement": "raise ValueError( # pragma: no cover \"slice source did not start at the first original occurrence\" )",
-      "function_sha256": "c30c87ac879639f85589a3e3c699b7d73b57e8b9d62be5099a017794588b921b",
-      "justification": "replay.records yields exactly event_count records, so the spool counts every original occurrence."
-    },
-    {
-      "path": "src/spike_log/container/structural_slice_claim.py",
-      "function": "require_unsigned_slice_claim",
-      "pragma": "pragma: no cover",
-      "statement": "raise ValueError(\"unsigned slice requires a run_plan_ref\")",
-      "function_sha256": "e11f1f4e88d49ebc0b3c498e15f53bf9d818ce38e3da3fa5a8335f4e708427d7",
-      "justification": "The container schema requires header.run_plan_ref as an object, so a verified header always has it."
+      "justification": "Toolkit asks for an object by digest alone only to acquire the authority behind a signature, and a slice is sealed without a signer.",
+      "invariant_test": "tests/domain/test_guard_invariants.py::test_sealing_a_slice_asks_the_source_only_by_full_reference"
     }
   ]
 }

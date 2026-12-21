@@ -18,12 +18,14 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 import signal
 import subprocess
 from fractions import Fraction
 from pathlib import Path
 from typing import cast
 
+import evidence_manifest_toolkit
 import pytest
 from evidence_manifest_toolkit import BlobRef, reference_bytes
 
@@ -36,10 +38,12 @@ from tests.conftest import SOURCE, poll_until, source_python, stop
 from tests.domain.common_launch_inputs import LAUNCH_LIMITS, CommonLaunch, common_launch
 from tests.domain.simulation_capture_inputs import (
     CommandFiles,
+    Document,
     Layout,
     RetainedCapture,
     command_files,
     record,
+    registry_document,
     retained_capture,
 )
 from tests.domain.simulation_capture_inputs import (
@@ -51,7 +55,11 @@ from tests.domain.simulation_capture_inputs import (
 
 
 def _launched(
-    work: Path, layout: Layout = "neuron_by_step_matrix", *, check: str = "pass"
+    work: Path,
+    layout: Layout = "neuron_by_step_matrix",
+    *,
+    check: str = "pass",
+    registry: Document | None = None,
 ) -> tuple[RetainedCapture, CommandFiles, CommonLaunch]:
     """Record one capture, store its recording and write one launcher's declaration."""
     work.mkdir(exist_ok=True)
@@ -60,6 +68,8 @@ def _launched(
     record(capture, work)
     data = (work / "recorded" / "recording.slog").read_bytes()
     (files.objects / hashlib.sha256(data).hexdigest()).write_bytes(data)
+    if registry is not None:
+        files.registry.write_text(json.dumps(registry), encoding="utf-8")
     (work / "launch").mkdir()
     launch = common_launch(files, work / "recorded" / "manifest.json", work / "launch", check=check)
     return capture, files, launch
@@ -560,3 +570,49 @@ def test_a_slice_beyond_its_event_budget_is_refused(
     assert main(_slice(files, launch, tmp_path / "plan.json", tmp_path / "sliced")) == 5
     finding = _refusal(capsys)
     assert finding["reason"] == "limit_exceeded"
+
+
+def _payload_named_twice(document: Document) -> None:
+    """Add a second reference path to the manifest's payload under another identifier."""
+    (manifest, _) = document["entries"]
+    paths = manifest["reference_paths"]
+    (payload,) = [path for path in paths if path["path_id"] == "payload_ref"]
+    paths.append(payload | {"path_id": "payload_ref-again"})
+
+
+def test_a_registry_that_names_the_payload_twice_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Refuse a report that observes the payload twice, before any output."""
+    _, files, launch = _launched(tmp_path, registry=registry_document(_payload_named_twice))
+    output = tmp_path / "delivered"
+    arguments = _replay(files, launch, output, "--mode", "immediate", "--max-schedule-ns", "0")
+    assert main(arguments) == 4
+    finding = _refusal(capsys)
+    assert finding["detail"] == "Toolkit report does not bind the required raw replay payload"
+    assert not output.exists()
+
+
+def test_a_toolkit_without_the_self_bound_launch_is_refused(tmp_path: Path) -> None:
+    """Refuse a selected launch when the installed Toolkit lacks the module that starts it."""
+    _, files, launch = _launched(tmp_path)
+    installed_toolkit = Path(evidence_manifest_toolkit.__file__).parent
+    other = tmp_path / "other-installation"
+    shutil.copytree(
+        installed_toolkit,
+        other / installed_toolkit.name,
+        ignore=shutil.ignore_patterns("self_bound.py", "__pycache__"),
+    )
+    environment = os.environ | {"PYTHONPATH": os.pathsep.join([str(other), str(SOURCE / "src")])}
+    result = subprocess.run(
+        source_python("-c", _COMMAND, "verify", *_sources(files, launch)),
+        capture_output=True,
+        env=environment,
+        check=False,
+        timeout=120,
+    )
+    assert result.returncode == 3 and not result.stdout
+    (finding,) = json.loads(result.stderr)["findings"]
+    assert finding["reason"] == "verification_unavailable"
+    assert finding["detail"] == "the installed Toolkit has no self-bound launch"
+    assert not launch.request.exists()

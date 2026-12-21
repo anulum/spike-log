@@ -210,7 +210,7 @@ def _check_replay_report(
         "eligible",
     ):
         raise ValueError("Toolkit report does not allow the selected Common read")
-    if report.authenticity == "unsigned":  # pragma: no branch
+    if report.authenticity == "unsigned":
         if report.current_eligibility != "refused":
             raise ValueError("unsigned replay requires a refused current scope")  # pragma: no cover
         if report.domain_verdict != "not_evaluated":
@@ -236,7 +236,5 @@ def _check_replay_report(
         "matched",
         expected,
     ):
-        raise ValueError(  # pragma: no cover
-            "Toolkit report does not bind the required raw replay payload"
-        )
+        raise ValueError("Toolkit report does not bind the required raw replay payload")
     return report

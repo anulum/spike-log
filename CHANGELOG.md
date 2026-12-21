@@ -11,12 +11,19 @@ SPIKE-LOG — source and configuration provenance
 
 ## [Unreleased]
 
-Local repository and validation infrastructure are under construction. No domain runtime or release has been published.
+## [0.1.0] - 2026-12-22
 
-The package declares version 0.1.0, the version of its first archived source
-release, instead of the development placeholder 0.0.0.dev0. The archive metadata
-titles the record "SC NEUROMORPHIC COMPUTING SYSTEMS Spike Log", so it names the
-group the repository belongs to; only the title changes.
+The first archived source release. No package is published to a package index,
+and no capability is qualified.
+
+The documentation now describes the record, inspect, verify, replay and slice
+commands as present and unqualified. It had still called the container and its
+runtime planned.
+
+The package declares version 0.1.0 instead of the development placeholder
+0.0.0.dev0. The archive metadata titles the record "SC NEUROMORPHIC COMPUTING
+SYSTEMS Spike Log", so it names the group the repository belongs to, and
+describes the container and commands that exist.
 
 The hosted suite now runs in six duration-balanced shards instead of one job
 close to its 20-minute bound. A plan job assigns every test module to exactly one
@@ -52,6 +59,13 @@ workflow policy admits the new jobs and the pinned cache and artifact actions.
 
 ### Changed
 
+- Coverage is 100 % of statements and branches with four excluded guards, which
+  `docs/coverage-debt.md` lists with the test that proves why no input reaches
+  each one. A test refuses any other exclusion.
+- Verification, replay and slicing are tested under Toolkit's actual self-bound
+  launch and under its trusted report over a signed manifest, for simulator
+  captures, DVS recordings and derivatives that another producer wrote. The
+  hosted test jobs provide the host clock sample the launch reads.
 - Tests that need an input path inside the repository create it with the `repository_scratch`
   fixture, which removes it after the test. The provenance capture and capture-budget tests no
   longer leave `capture-budget-*`, `make-capture-budget-*` or `provenance-capture-*` directories in

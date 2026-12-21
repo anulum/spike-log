@@ -6,7 +6,7 @@
       "orcid": "0009-0009-3560-0851"
     }
   ],
-  "description": "Repository validation infrastructure and architecture for planned lossless spike containers, indexing, replay and slicing. No qualified spike-container runtime is released.",
+  "description": "Record and replay container for neuromorphic event streams: chunked files with an index, an integrity chain and capture provenance, bound to a detached evidence manifest, and commands that record, inspect, verify, replay and slice them. The commands are tested, not qualified.",
   "keywords": [
     "spike container",
     "repository validation",

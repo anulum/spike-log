@@ -12,6 +12,9 @@ Coverage excludes a line only through a ``pragma: no cover`` or ``pragma: no bra
 comment; the configuration adds no pattern and omits no file. Each pragma must match one
 licensed entry by file, enclosing function, pragma and excluded statement, and the function's
 source must still have the licensed digest, so changed code needs a new licence.
+
+An exclusion is for a guard that no input reaches. Each entry therefore names a test that
+proves why, and the coverage-debt page registers the guard with its reason and that test.
 """
 
 from __future__ import annotations
@@ -26,6 +29,7 @@ import tomllib
 from tests.conftest import SOURCE
 
 INVENTORY = SOURCE / "tests/fixtures/coverage_exclusions.json"
+DEBT_PAGE = SOURCE / "docs/coverage-debt.md"
 PRAGMAS = ("pragma: no cover", "pragma: no branch")
 
 
@@ -98,7 +102,31 @@ def test_every_pragma_is_licensed_and_unchanged() -> None:
     licensed = sorted(tuple(entry[name] for name in key) for entry in inventory["licensed"])
     observed = sorted(tuple(row[name] for name in key) for row in _observed())
     assert observed == licensed
-    assert all(entry["justification"] for entry in inventory["licensed"])
+
+
+def _table(text: str) -> list[list[str]]:
+    """Return the cells of every body row of the page's only table."""
+    rows = [line for line in text.splitlines() if line.startswith("|")]
+    return [[cell.strip() for cell in row.strip("|").split("|")] for row in rows[2:]]
+
+
+def test_every_exclusion_names_its_invariant_test_and_is_registered_as_debt() -> None:
+    """Match the inventory with real tests and with the coverage-debt page, row by row."""
+    licensed = json.loads(INVENTORY.read_bytes())["licensed"]
+    for entry in licensed:
+        path, name = entry["invariant_test"].split("::")
+        tree = ast.parse((SOURCE / path).read_text(encoding="utf-8"))
+        assert name in {node.name for node in tree.body if isinstance(node, ast.FunctionDef)}
+    expected = sorted(
+        [
+            f"`{entry['path']}`",
+            f"`{entry['function']}`",
+            entry["justification"],
+            f"`{entry['invariant_test'].split('::')[1]}`",
+        ]
+        for entry in licensed
+    )
+    assert sorted(_table(DEBT_PAGE.read_text(encoding="utf-8"))) == expected
 
 
 def test_the_configuration_excludes_nothing_else() -> None:

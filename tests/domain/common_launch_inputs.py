@@ -18,6 +18,7 @@ consistency of the host's NTP records, which Toolkit reads itself.
 
 from __future__ import annotations
 
+import base64
 import ctypes
 import hashlib
 import json
@@ -33,7 +34,7 @@ from typing import Final
 from evidence_manifest_toolkit import BlobRef, Limits, reference_bytes
 
 from spike_log.container.manifest import MANIFEST_SCHEMA_ID
-from tests.domain.simulation_capture_inputs import CommandFiles, registry
+from tests.domain.simulation_capture_inputs import CommandFiles
 
 LAUNCH_LIMITS: Final = Limits(1 << 20, 1 << 20, 1 << 24, 1024, 32, 64)
 """Bounds that admit Toolkit's own launch sources besides the recording's references."""
@@ -310,7 +311,7 @@ def common_launch(
     ----------
     files : CommandFiles
         The command's inputs. Its limits file is replaced by ``LAUNCH_LIMITS`` and its store
-        receives the manifest, the registry's schemas and every declared source.
+        receives the manifest, the selected registry's schemas and every declared source.
     manifest : Path
         The detached manifest the launch verifies.
     directory : Path
@@ -328,8 +329,9 @@ def common_launch(
         The declaration and the request directory the launch will publish.
     """
     files.limits.write_text(json.dumps(asdict(LAUNCH_LIMITS)), encoding="ascii")
-    for entry in registry().entries:
-        (files.objects / entry.schema_ref.digest[7:]).write_bytes(entry.schema_bytes)
+    for entry in json.loads(files.registry.read_bytes())["entries"]:
+        schema = base64.urlsafe_b64decode(entry["schema_bytes"] + "==")
+        (files.objects / hashlib.sha256(schema).hexdigest()).write_bytes(schema)
     content = manifest.read_bytes()
     content_ref = reference_bytes(
         content,

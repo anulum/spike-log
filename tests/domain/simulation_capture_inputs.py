@@ -475,8 +475,12 @@ def _entry(
     }
 
 
-def registry_document() -> Document:
-    """Return the registry of the Toolkit manifest and the native container schemas."""
+def registry_document(edit: Edit | None = None) -> Document:
+    """Return the registry of the Toolkit manifest and the native container schemas.
+
+    ``edit`` changes the manifest entry and the container entry, in that order, before the
+    snapshot reference is computed, as another owner's registry would differ.
+    """
     manifest = files("evidence_manifest_toolkit").joinpath("_schemas", "manifest.json").read_bytes()
     entries = [
         _entry(
@@ -498,6 +502,8 @@ def registry_document() -> Document:
             ((json.loads(manifest)["$id"], manifest),),
         ),
     ]
+    if edit is not None:
+        edit({"entries": entries})
     return {"snapshot_ref": mapping(reference(canonical(entries), _JSON)), "entries": entries}
 
 

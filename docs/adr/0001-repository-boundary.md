@@ -9,7 +9,8 @@ SPIKE-LOG — source and configuration provenance
 -->
 # Repository boundary
 
-Status: accepted product boundary; event-stream runtime remains planned.
+Status: accepted product boundary; the event-stream commands exist and are not
+qualified.
 Repository validation and dependency-source tooling are separate scaffold
 implementation with their own acceptance.
 

@@ -100,7 +100,7 @@ class SourceFiles:
             return None
         declaration, request = selected
         if find_spec("evidence_manifest_toolkit.self_bound") is None:
-            raise Rejected(  # pragma: no cover
+            raise Rejected(
                 3, "verification_unavailable", "the installed Toolkit has no self-bound launch"
             )
         from evidence_manifest_toolkit.self_bound import verify_self_bound
