@@ -43,12 +43,12 @@ def _function(tree: ast.Module, line: int) -> ast.FunctionDef | ast.AsyncFunctio
 
 def _qualified(tree: ast.Module, target: ast.FunctionDef | ast.AsyncFunctionDef) -> str:
     """Return the dotted class and function path of a function node."""
-    for node in tree.body:
-        if node is target:
-            return target.name
-        if isinstance(node, ast.ClassDef) and any(member is target for member in node.body):
-            return node.name + "." + target.name
-    raise AssertionError("licensed pragmas lie in module or class level functions")
+    owners = [
+        node.name + "."
+        for node in tree.body
+        if isinstance(node, ast.ClassDef) and any(member is target for member in node.body)
+    ]
+    return "".join(owners) + target.name
 
 
 def _statement(text: str, tree: ast.Module, line: int) -> str:

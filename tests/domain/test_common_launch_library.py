@@ -19,7 +19,7 @@ import hashlib
 import json
 import os
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 import pytest
@@ -107,26 +107,29 @@ def test_a_result_for_another_manifest_is_refused(tmp_path: Path) -> None:
     """Refuse a replay whose Toolkit result names a different manifest."""
     capture, files, _ = _verified(tmp_path / "first")
     _, _, other = _verified(tmp_path / "second")
-    with pytest.raises(ValueError, match="different manifest, registry or policy"):
-        with _replay(capture, files, other):
-            pass
+    with (
+        ExitStack() as stack,
+        pytest.raises(ValueError, match="different manifest, registry or policy"),
+    ):
+        stack.enter_context(_replay(capture, files, other))
 
 
 def test_a_refused_result_does_not_open_the_replay(tmp_path: Path) -> None:
     """Refuse a replay whose Toolkit result is not eligible for the Common read."""
     capture, files, refused = _verified(tmp_path, check="fail")
     assert refused.report.common_eligibility == "refused"
-    with pytest.raises(ValueError, match="does not allow the selected Common read"):
-        with _replay(capture, files, refused):
-            pass
+    with (
+        ExitStack() as stack,
+        pytest.raises(ValueError, match="does not allow the selected Common read"),
+    ):
+        stack.enter_context(_replay(capture, files, refused))
 
 
 def test_a_negative_replay_budget_is_refused(tmp_path: Path) -> None:
     """Refuse a negative scratch byte budget before staging any record."""
     capture, files, verification = _verified(tmp_path)
-    with pytest.raises(ValueError, match="nonnegative scratch byte budget"):
-        with _replay(capture, files, verification, max_replay_bytes=-1):
-            pass
+    with ExitStack() as stack, pytest.raises(ValueError, match="nonnegative scratch byte budget"):
+        stack.enter_context(_replay(capture, files, verification, max_replay_bytes=-1))
 
 
 def test_delivery_into_an_unwritable_directory_is_interrupted(tmp_path: Path) -> None:
