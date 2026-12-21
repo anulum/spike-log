@@ -4,7 +4,7 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-# SPIKE-LOG — licensed coverage exclusions
+# SPIKE-LOG — source and configuration provenance
 
 """Hold every coverage exclusion in the source to the owner's licence inventory.
 

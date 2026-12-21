@@ -4,7 +4,7 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-# SPIKE-LOG — library replay under an actual Common launch
+# SPIKE-LOG — source and configuration provenance
 
 """Open, deliver and slice a verified replay through the library under a real launch.
 

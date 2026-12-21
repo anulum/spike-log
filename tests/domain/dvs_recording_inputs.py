@@ -4,7 +4,7 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-# SPIKE-LOG — retained DVS recording inputs
+# SPIKE-LOG — source and configuration provenance
 
 """Write retained file-lane DVS recordings with their detached manifests and context.
 

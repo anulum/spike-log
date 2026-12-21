@@ -4,7 +4,7 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-# SPIKE-LOG — DVS commands under an actual Common launch
+# SPIKE-LOG — source and configuration provenance
 
 """Replay and slice a retained DVS recording under Toolkit's own self-bound launch."""
 

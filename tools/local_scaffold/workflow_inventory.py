@@ -64,7 +64,7 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
         },
         "docs.yml": {"sha256": "da4abe97e4511f40d3e2eea3adce063ebb8a75e68e14a5eef403d80ee6c29cfa"},
         "pre-commit.yml": {
-            "sha256": "a7d2b723819fbb3d7cdeb3604edaadd625425764f8bf2b10bfa91b28b8329638"
+            "sha256": "b191735b78c514d2120af66540d0794c0656bbb326c430005b284b0449f0b17e"
         },
         "sbom.yml": {"sha256": "0cc2aaa6ad169a2b4c4b7de7dc98a111fdb311c3f6db61eb817ec8e3449e2a24"},
         "scorecard.yml": {
@@ -92,7 +92,7 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
             "sha256": "e9299872c26069218e4ee24502ba285f74097ac4e2ea9ec151b1faff792349d3"
         },
         "pre-commit.yml/test-shard": {
-            "sha256": "482d3d3a40c0d82f282f9ea1428a256f2f8b80ab40b39a16d723cf32f438c142"
+            "sha256": "358a481f670e293c88c7d336658eba5890bfac13fe18a5dad971e72f069337f0"
         },
         "pre-commit.yml/tests": {
             "sha256": "8a9a16c98430387ac1bebdbc7e8ef05becbaf0a0a2224c20a3ed69a5bb19026f"

@@ -122,6 +122,26 @@ jobs:
           PROVENANCE_ARTIFACTS: .tool-cache/environment-inputs
           PROVENANCE_OWNER_SOURCE: .tool-cache/owner-source
         run: make prepare-test-inputs
+      - name: Provide the host clock sample the clock tests read
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends systemd-timesyncd
+          sudo mkdir -p /etc/systemd/timesyncd.conf.d
+          conf=/etc/systemd/timesyncd.conf.d/hold-one-sample.conf
+          printf '[Time]\nPollIntervalMinSec=2048\nPollIntervalMaxSec=2048\n' | sudo tee "$conf"
+          sudo systemctl restart systemd-timesyncd
+          manager=(org.freedesktop.timesync1 /org/freedesktop/timesync1 org.freedesktop.timesync1.Manager)
+          for attempt in $(seq 120); do
+            reply=$(busctl --system get-property "${manager[@]}" NTPMessage 2>/dev/null || true)
+            read -r -a sample <<< "$reply"
+            if [ "${#sample[@]}" -eq 20 ] && [ "${sample[17]}" = false ] && [ "${sample[16]}" != 0 ]; then
+              echo "clock sample ready after ${attempt} s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "no clock sample that is not ignored"
+          exit 1
       - name: Download the run's shard plan
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
