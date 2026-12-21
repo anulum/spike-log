@@ -21,7 +21,7 @@ from spike_log.container.manifest import CONTAINER_MEDIA_TYPE, MANIFEST_SCHEMA_I
 from spike_log.container.slice_plan import SlicePlan
 from spike_log.container_schema import CONTAINER_SCHEMA_ID
 from tests.domain.common_launch_inputs import LAUNCH_LIMITS, CommonLaunch, common_launch
-from tests.domain.dvs_recording_inputs import EVENTS, STREAM, dvs_recording
+from tests.domain.dvs_recording_inputs import EVENTS, STREAM, derived_recording, dvs_recording
 from tests.domain.simulation_capture_inputs import CommandFiles
 from tests.domain.simulation_capture_inputs import (
     distribution as distribution,
@@ -112,11 +112,8 @@ def test_a_timebase_origin_beyond_the_wire_is_refused(
     assert not output.exists()
 
 
-def test_a_dvs_slice_keeps_its_window_and_geometry(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], installed: str
-) -> None:
-    """Publish the events between ticks 115 and 135 with the original sensor geometry."""
-    files, launch = _launched(tmp_path)
+def _plan(files: CommandFiles, path: Path, start: int, stop: int) -> Path:
+    """Write a plan that keeps the DVS stream between the selected ticks."""
     recording = files.work / "recording.slog"
     manifest = files.work / "manifest.json"
     plan = SlicePlan(
@@ -134,15 +131,18 @@ def test_a_dvs_slice_keeps_its_window_and_geometry(
             schema_id=MANIFEST_SCHEMA_ID,
             limits=LAUNCH_LIMITS,
         ),
-        115,
-        135,
+        start,
+        stop,
         (STREAM,),
         BlobRef.from_mapping(json.loads(manifest.read_bytes())["environment_ref"]),
     )
-    path = tmp_path / "plan.json"
     path.write_bytes(plan.canonical_bytes(limits=LAUNCH_LIMITS))
-    output = tmp_path / "sliced"
-    arguments = [
+    return path
+
+
+def _slice(files: CommandFiles, launch: CommonLaunch, plan: Path, output: Path) -> list[str]:
+    """Return a slice invocation of the selected plan."""
+    return [
         "slice",
         *_sources(files, launch),
         "--output",
@@ -150,16 +150,103 @@ def test_a_dvs_slice_keeps_its_window_and_geometry(
         "--max-replay-bytes",
         "65536",
         "--plan",
-        str(path),
+        str(plan),
         "--max-spool-bytes",
         "65536",
         "--principal",
         "local",
     ]
-    assert main(arguments) == 0
+
+
+def test_a_dvs_slice_keeps_its_window_and_geometry(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], installed: str
+) -> None:
+    """Publish the events between ticks 115 and 135 with the original sensor geometry."""
+    files, launch = _launched(tmp_path)
+    path = _plan(files, tmp_path / "plan.json", 115, 135)
+    assert main(_slice(files, launch, path, tmp_path / "sliced")) == 0
     stdout, stderr = capsys.readouterr()
     assert not stderr
     result = json.loads(stdout)["result"]
     kept = [event for event in EVENTS if 115 <= event.tick < 135]
     assert result["recording"]["events"] == str(len(kept))
     assert result["recording"]["header"]["geometry"] == {"width": "7", "height": "3"}
+
+
+def _verified_derivative(
+    work: Path,
+    *,
+    statement: str | None = None,
+    parent_manifest: bytes | None = None,
+    plan_bytes: bytes | None = None,
+    parent_objects: Path | None = None,
+) -> tuple[CommandFiles, CommonLaunch]:
+    """Write a structural derivative and one launcher's declaration over its own manifest."""
+    (work / "original").mkdir()
+    original = dvs_recording(work / "original")
+    if parent_objects is not None:
+        for path in parent_objects.iterdir():
+            (original.objects / path.name).write_bytes(path.read_bytes())
+    (work / "derived").mkdir()
+    derived = derived_recording(
+        original,
+        work / "derived",
+        statement=statement,
+        parent_manifest=parent_manifest,
+        plan_bytes=plan_bytes,
+    )
+    (work / "launch").mkdir()
+    launch = common_launch(derived, work / "derived" / "manifest.json", work / "launch")
+    return derived, launch
+
+
+def test_a_structural_derivative_verifies_under_its_own_launch(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Admit a derivative whose claim, parent manifest and plan match its derivation."""
+    derived, launch = _verified_derivative(tmp_path)
+    assert main(["verify", *_sources(derived, launch)]) == 0
+    stdout, stderr = capsys.readouterr()
+    assert not stderr
+    report = json.loads(stdout)["result"]["report"]
+    assert (report["common"], report["integrity"]) == ("eligible", "matched")
+
+
+def _another_parent(tmp_path: Path) -> tuple[bytes, Path]:
+    """Return the manifest of another recording and the store that holds its objects."""
+    (tmp_path / "another").mkdir()
+    another = dvs_recording(tmp_path / "another", origin_ticks="0")
+    return (another.work / "manifest.json").read_bytes(), another.objects
+
+
+@pytest.mark.parametrize(
+    ("change", "detail"),
+    [
+        ("statement", "unsigned slice claim does not match its structural derivation"),
+        ("parent", "unsigned slice parent manifest identifies a different recording"),
+        ("plan", "unsigned slice requires its canonical input-only selection plan"),
+    ],
+)
+def test_a_derivative_that_differs_from_its_derivation_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], change: str, detail: str
+) -> None:
+    """Refuse a changed structural claim, a parent of another recording or a reworded plan."""
+    if change == "statement":
+        derived, launch = _verified_derivative(tmp_path, statement="Another derivative.")
+    elif change == "parent":
+        manifest, objects = _another_parent(tmp_path)
+        derived, launch = _verified_derivative(
+            tmp_path, parent_manifest=manifest, parent_objects=objects
+        )
+    else:
+        (tmp_path / "plan-source").mkdir()
+        source = dvs_recording(tmp_path / "plan-source")
+        plan = json.loads(_plan(source, tmp_path / "plan.json", 115, 135).read_bytes())
+        derived, launch = _verified_derivative(
+            tmp_path, plan_bytes=json.dumps(plan, indent=1).encode()
+        )
+    assert main(["verify", *_sources(derived, launch)]) == 4
+    stdout, stderr = capsys.readouterr()
+    assert not stdout
+    (finding,) = json.loads(stderr)["findings"]
+    assert finding["detail"] == detail
