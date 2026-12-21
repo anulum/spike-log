@@ -250,3 +250,19 @@ def test_a_derivative_that_differs_from_its_derivation_is_refused(
     assert not stdout
     (finding,) = json.loads(stderr)["findings"]
     assert finding["detail"] == detail
+
+
+def test_a_slice_of_a_header_that_declares_another_stream_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], installed: str
+) -> None:
+    """Refuse a slice when the header declares a stream the verified selection lacks."""
+    files = dvs_recording(tmp_path, declared=(STREAM, STREAM + 1))
+    (tmp_path / "launch").mkdir()
+    launch = common_launch(files, tmp_path / "manifest.json", tmp_path / "launch")
+    path = _plan(files, tmp_path / "plan.json", 115, 135)
+    output = tmp_path / "sliced"
+    assert main(_slice(files, launch, path, output)) == 2
+    stdout, stderr = capsys.readouterr()
+    assert not stdout
+    (finding,) = json.loads(stderr)["findings"]
+    assert finding["detail"] == "slice source header differs from the verified codec inventory"

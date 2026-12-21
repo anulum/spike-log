@@ -98,6 +98,7 @@ def _write(
     events: tuple[DvsEvent, ...],
     origin_ticks: str,
     lineage: tuple[BlobRef, BlobRef, BlobRef] | None,
+    declared: tuple[int, ...] = (STREAM,),
 ) -> CommandFiles:
     """Write one recording, its manifest and the files a command selects.
 
@@ -120,7 +121,7 @@ def _write(
         "sliced_from": [] if lineage is None else [dict(lineage[0].to_mapping())],
         "streams": [
             {
-                "stream_id": str(STREAM),
+                "stream_id": str(identifier),
                 "kind": "dvs",
                 "polarity_convention": "minus_plus",
                 "source_codec": {
@@ -129,6 +130,7 @@ def _write(
                     "content_ref": dict(codec.to_mapping()),
                 },
             }
+            for identifier in declared
         ],
         "timebase": {
             "clock_identity": "modeled-simulation-clock",
@@ -202,7 +204,9 @@ def _write(
     )
 
 
-def dvs_recording(work: Path, *, origin_ticks: str = "100") -> CommandFiles:
+def dvs_recording(
+    work: Path, *, origin_ticks: str = "100", declared: tuple[int, ...] = (STREAM,)
+) -> CommandFiles:
     """Write the original recording, its manifest, selection, registry, limits and store.
 
     Parameters
@@ -211,6 +215,8 @@ def dvs_recording(work: Path, *, origin_ticks: str = "100") -> CommandFiles:
         An existing empty directory owned by the test.
     origin_ticks : str
         The timebase origin the header declares, as its decimal string.
+    declared : tuple of int
+        The stream identifiers the header declares; only the DVS stream has events.
 
     Returns
     -------
@@ -241,7 +247,13 @@ def dvs_recording(work: Path, *, origin_ticks: str = "100") -> CommandFiles:
         }
     ]
     return _write(
-        work, objects, claims=claims, events=EVENTS, origin_ticks=origin_ticks, lineage=None
+        work,
+        objects,
+        claims=claims,
+        events=EVENTS,
+        origin_ticks=origin_ticks,
+        lineage=None,
+        declared=declared,
     )
 
 
