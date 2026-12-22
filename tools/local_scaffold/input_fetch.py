@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SPIKE-LOG — source and configuration provenance
 
-"""Acquire every selected environment artifact from its one pinned origin into a new directory."""
+"""Acquire every selected environment artefact from its one pinned origin into a new directory."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ _CHUNK: Final = 65536
 
 @dataclass(frozen=True, slots=True)
 class Artifact:
-    """One selected artifact and the single origin it may be taken from.
+    """One selected artefact and the single origin it may be taken from.
 
     Attributes
     ----------
@@ -65,7 +65,7 @@ class Artifact:
 
 
 def _artifact(package: Json) -> Artifact:
-    """Admit one package's selected artifact only under the fixed origin rules.
+    """Admit one package's selected artefact only under the fixed origin rules.
 
     Parameters
     ----------
@@ -82,7 +82,7 @@ def _artifact(package: Json) -> Artifact:
     Fault
         ``policy_refusal`` for any other shape, kind, name, size, digest or origin. A
         registry origin must be HTTPS on exactly the registry host, with no credentials,
-        port, query or fragment, and a request path ending in the artifact's own name.
+        port, query or fragment, and a request path ending in the artefact's own name.
     """
     source = package.get("source_artifact") if isinstance(package, dict) else None
     if not isinstance(source, dict):
@@ -180,7 +180,7 @@ def _records(root: Path, package: dict[str, Json]) -> list[Artifact]:
 
 
 def selected(root: Path) -> list[Artifact]:
-    """Read every selected artifact from the repository's dependency provenance.
+    """Read every selected artefact from the repository's dependency provenance.
 
     Parameters
     ----------
@@ -190,14 +190,14 @@ def selected(root: Path) -> list[Artifact]:
     Returns
     -------
     list[Artifact]
-        Every package's selected artifact, in provenance order, then each local package's
+        Every package's selected artefact, in provenance order, then each local package's
         vendored response record and the records it references, with unique names; a record
         two local packages share is selected once.
 
     Raises
     ------
     Fault
-        An unreadable provenance, a refused artifact, or a repeated destination name.
+        An unreadable provenance, a refused artefact, or a repeated destination name.
     """
     packages = json_object(root, _PROVENANCE).get("packages")
     if not isinstance(packages, list) or not packages:
@@ -291,12 +291,12 @@ def _tracked(root: Path, artifact: Artifact) -> bytes:
 
 
 def _download(artifact: Artifact, timeout: float) -> bytes:
-    """Fetch one artifact from the registry host over verified HTTPS.
+    """Fetch one artefact from the registry host over verified HTTPS.
 
     Parameters
     ----------
     artifact : Artifact
-        Pinned identity of the artifact; its origin is the admitted request path.
+        Pinned identity of the artefact; its origin is the admitted request path.
     timeout : float
         Seconds allowed for the connection and for each read.
 
@@ -400,10 +400,10 @@ def _new_directory(destination: str) -> Path:
 
 
 def acquire(root: Path, destination: str, timeout: float) -> None:
-    """Acquire every selected artifact into a new flat directory, or leave nothing.
+    """Acquire every selected artefact into a new flat directory, or leave nothing.
 
     All provenance, origin and tracked-file checks complete before the destination is
-    created or any connection is made. Registry artifacts are then fetched one by one; each
+    created or any connection is made. Registry artefacts are then fetched one by one; each
     is verified before it is written. Any failure removes the directory this invocation
     created, with everything in it.
 

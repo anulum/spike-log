@@ -347,7 +347,7 @@ def test_an_unsafe_integral_value_is_refused_in_its_own_and_its_canonical_spelli
 def test_a_lossy_header_is_refused_although_its_canonical_bytes_are_admitted(
     raw: bytes, canonical: bytes
 ) -> None:
-    """The invariant runs one way: a lossy header is refused, while the bytes it canonicalizes to are admitted."""
+    """The invariant runs one way: a lossy header is refused, while the bytes it canonicalises to are admitted."""
     with pytest.raises(ValueError):
         header_digest(raw, limits=LIMITS)
     assert canonicalize_json(raw, limits=LIMITS) == canonical

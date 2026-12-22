@@ -67,7 +67,7 @@ def trusted_root() -> Path:
 
 
 def encode(value: Json) -> bytes:
-    """Serialize a finite trusted record into deterministic UTF-8 bytes.
+    """Serialise a finite trusted record into deterministic UTF-8 bytes.
 
     Parameters
     ----------

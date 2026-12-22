@@ -75,7 +75,7 @@ class LocalDeliveryInterrupted(RuntimeError):
 
 
 def _line(value: object) -> bytes:
-    """Serialize one complete event or receipt line."""
+    """Serialise one complete event or receipt line."""
     return json.dumps(value, separators=(",", ":"), sort_keys=True).encode() + b"\n"
 
 
@@ -102,7 +102,7 @@ def deliver_to_directory(
     Parameters
     ----------
     replay : TimedReplay
-        Verified single-use event stream, initialized at its first record.
+        Verified single-use event stream, initialised at its first record.
     output : Path
         Absent directory name owned by this invocation. The event stream and
         per-event timing observations are separate files below it.

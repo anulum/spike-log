@@ -76,7 +76,7 @@ explicit gate/scope pair and leaves the default aggregate child scope unchanged.
 
 Offline reconstruction checks direct-input, full-lock and baseline identities,
 loads the complete supplied cohort and reads actual installed producer/licence
-bytes. The baseline selects source artifacts and authored declarations.
+bytes. The baseline selects source artefacts and authored declarations.
 Publication creates a new candidate without replacing the baseline; read-only
 comparison does not adopt it. Snapshot hashes bind the supplied bytes, not an
 assurance of historical origin, administrator isolation or numerical validity.

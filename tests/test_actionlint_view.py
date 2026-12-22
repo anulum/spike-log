@@ -264,7 +264,7 @@ def test_fixed_role_inclusive_preparation_deadline(root: Path) -> None:
 
 @pytest.mark.parametrize("timeout", [0.0, -1.0, 121.0, float("nan"), float("inf"), True])
 def test_fixed_role_budget_configuration(root: Path, timeout: float) -> None:
-    """The fixed adapter rejects nonfinite and unauthorized budgets before setup."""
+    """The fixed adapter rejects nonfinite and unauthorised budgets before setup."""
     from local_scaffold.actionlint_view import analyse
 
     with pytest.raises(Fault) as error:

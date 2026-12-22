@@ -38,12 +38,12 @@ def package_record(
     Parameters
     ----------
     original : dict[str, Json]
-        Hash-bound baseline package record supplying explicit licence-path and artifact selections.
+        Hash-bound baseline package record supplying explicit licence-path and artefact selections.
     sources : SourceResponses
         Verified source responses indexed by canonical package name. The selected
         package must be present; a capture may supply only that record.
     artifacts : Path | None
-        Independently chosen local artifact root; required for local wheel records.
+        Independently chosen local artefact root; required for local wheel records.
     owner : Path | None
         Independently chosen owning source tree; required for local wheel records.
 
@@ -57,7 +57,7 @@ def package_record(
     ------
     Fault
         Raised for missing installed metadata, a different native distribution version,
-        or a changed selected registry artifact identity.
+        or a changed selected registry artefact identity.
     """
     if "source_kind" in original:
         from .provenance_local import LOCAL_KINDS
@@ -166,7 +166,7 @@ def reproduce(
         Root-relative comparison manifest, defaulting to the current repository baseline.
 
     artifacts : Path | None
-        Explicit local artifact root, defaulting to the independently selected input root.
+        Explicit local artefact root, defaulting to the independently selected input root.
     owner : Path | None
         Explicit source owner root; missing local sources refuse rather than querying a registry.
 

@@ -150,9 +150,9 @@ def test_actual_declared_three_wheel_preparation(tmp_path: Path, case: str) -> N
     Parameters
     ----------
     tmp_path : Path
-        Owned clean checkout copy with only explicitly verified cached artifacts.
+        Owned clean checkout copy with only explicitly verified cached artefacts.
     case : str
-        Existing original PyYAML bytes, a missing artifact, or actual corrupt bytes.
+        Existing original PyYAML bytes, a missing artefact, or actual corrupt bytes.
     """
     root = tmp_path / "owned-wheel-preparation"
     root.mkdir()

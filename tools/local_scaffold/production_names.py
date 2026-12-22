@@ -148,7 +148,7 @@ def check_file(root: Path, name: str, report: Report) -> None:
     values as well as raw text, so escaped identifiers remain visible.
     Python outside tools/tests and the enrolled src/spike_log namespace,
     hidden source components and non-lowercase Python extensions remain
-    unqualified. Only the exact empty PEP561 marker is a recognized data kind.
+    unqualified. Only the exact empty PEP561 marker is a recognised data kind.
     Native MyPy skips site-packages and implementation files shadowed by stubs;
     those source populations also require explicit complete type qualification.
     Makefiles and .mk fragments receive the same finite raw naming inspection;

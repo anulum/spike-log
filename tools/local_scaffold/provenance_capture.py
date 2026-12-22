@@ -35,7 +35,7 @@ def capture(
     Parameters
     ----------
     root : Path
-        Received repository path, normalized lexically before the supervised worker validates it.
+        Received repository path, normalised lexically before the supervised worker validates it.
     name : str
         Root-relative snapshot destination supplied only as worker data.
     report : Report
@@ -44,7 +44,7 @@ def capture(
         Positive finite inclusive execution/cleanup seconds, at most LEAF_SECONDS.
 
     artifacts : Path | None
-        Explicit local artifact root for prepared-source revalidation.
+        Explicit local artefact root for prepared-source revalidation.
     owner : Path | None
         Explicit owner tree, passed only as data to the fixed worker.
 

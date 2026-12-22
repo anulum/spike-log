@@ -247,7 +247,7 @@ def inspect_wire(
     scratch : Path
         Existing directory used for the bounded index spool.
     limits : Limits
-        Common limits used to acquire and canonicalize individual members.
+        Common limits used to acquire and canonicalise individual members.
     budget : WireLimits
         Complete wire, decoded payload, index, chunk and event bounds.
 

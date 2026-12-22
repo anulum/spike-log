@@ -34,7 +34,7 @@ def record_operation(
     principal: str,
     bounds: Bounds,
 ) -> Report:
-    """Consume actual retained simulator output and report the complete new artifact."""
+    """Consume actual retained simulator output and report the complete new artefact."""
     if not principal.strip():
         raise Rejected(2, "invalid_input", "the recording principal is required")
     for path in (observation, plan, receipt, objects):

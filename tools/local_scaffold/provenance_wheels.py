@@ -95,7 +95,7 @@ def wheel_members(
     Parameters
     ----------
     directory : Path
-        Independently chosen artifact directory. The descriptor names one regular leaf.
+        Independently chosen artefact directory. The descriptor names one regular leaf.
     artifact : dict[str, Json]
         Exact filename, byte length, SHA-256 and bdist_wheel kind; no download URL.
     distribution : Distribution

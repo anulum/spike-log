@@ -52,7 +52,7 @@ def capture_once(
         Receives repository failures; capture itself never produces trusted audit evidence.
 
     artifacts : Path | None
-        Explicit local artifact root for revalidating a complete prepared cohort.
+        Explicit local artefact root for revalidating a complete prepared cohort.
     owner : Path | None
         Explicit owner source tree; local wheel sources are never fetched from PyPI.
 
@@ -169,7 +169,7 @@ def main(raw_root: str, name: str, raw_artifacts: str = "", raw_owner: str = "")
         Root-relative snapshot destination, never an executable or source-module selector.
 
     raw_artifacts : str
-        Optional explicit artifact directory, passed only as bounded source data.
+        Optional explicit artefact directory, passed only as bounded source data.
     raw_owner : str
         Optional explicit owning source directory, never an executable selector.
 

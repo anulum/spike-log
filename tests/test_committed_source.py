@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SPIKE-LOG — source and configuration provenance
 
-"""Exercise actual committed Common source identity and unchanged installed artifacts."""
+"""Exercise actual committed Common source identity and unchanged installed artefacts."""
 
 from __future__ import annotations
 

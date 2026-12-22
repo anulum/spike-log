@@ -46,7 +46,7 @@ class EnvironmentInputs:
     root : Path
         Source-identical tool checkout with the frozen proposed input files.
     artifacts : Path
-        Owned hardlinks to original artifacts; derivatives unlink before writing.
+        Owned hardlinks to original artefacts; derivatives unlink before writing.
     owner : Path
         Independently supplied original owner tree.
     environment : Path
@@ -210,7 +210,7 @@ def test_actual_bootstrap_local_artifact_failure_precedes_every_write(
     ],
 )
 def test_full_selected_input_and_resource_failures(inputs: EnvironmentInputs, change: str) -> None:
-    """Actual selected artifact, source and caller-budget failures remain read only."""
+    """Actual selected artefact, source and caller-budget failures remain read only."""
     baseline = json.loads((inputs.root / "dependency-provenance.json").read_bytes())
     extra: list[str] = []
     if change in {"missing-uv", "missing-builder"}:

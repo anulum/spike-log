@@ -52,7 +52,7 @@ def selected_by_provenance(root: Path, name: str) -> bool:
     -------
     bool
         ``True`` when exactly one local package of ``dependency-provenance.json`` names this
-        wheel as its source artifact with the same byte count and SHA-256.
+        wheel as its source artefact with the same byte count and SHA-256.
 
     Notes
     -----

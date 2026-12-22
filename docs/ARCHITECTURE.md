@@ -29,7 +29,7 @@ under their own admission contracts. See [native API](native-payloads.md).
 
 The public container digest operations implement the fixed header, timed-chunk,
 metadata-chunk, chain and index preimages. Header and individual index rows use
-Common canonicalization; the complete outer transport is still raw bytes.
+Common canonicalisation; the complete outer transport is still raw bytes.
 Index hashing consumes bounded rows once with shared cumulative byte/count
 limits. Component hashing is distinct from whole-container parsing, source
 admission, exact offset checking and detached Common verification.
@@ -76,7 +76,7 @@ native METADATA text, dependency/classifier ordering and selected licence bytes
 come from the executing environment. METADATA identities hash the UTF-8 encoding
 of Distribution.read_text output, with filesystem text-mode newline normalisation.
 The snapshot supplies original registry response
-bytes and the baseline selects source artifacts. Every package record and
+bytes and the baseline selects source artefacts. Every package record and
 every declared licence-file selection participate.
 
 ### Four explicit metadata-writing operations
@@ -98,10 +98,10 @@ Source capture validates metadata, baseline and direct-input identity before
 creating its chosen directory. The destination parent must already exist.
 The fixed baseline determines104registry package/version URLs and two closed
 local wheel/source branches. Local packages require independently supplied
-original artifacts and owner inputs; no publisher URL or registry fallback is
+original artefacts and owner inputs; no publisher URL or registry fallback is
 invented for them. Received responses select neither executable programs nor
 additional downloads. Capture checks each response
-and selected artifact, retains exact raw bytes and hashes, then publishes
+and selected artefact, retains exact raw bytes and hashes, then publishes
 `inputs.json` last. A directory without a complete accepted index remains
 incomplete and is retained. A caller chooses a new path for a new attempt.
 An existing complete cohort is checked offline without a refresh.

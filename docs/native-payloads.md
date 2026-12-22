@@ -23,7 +23,7 @@ chunk stream; coordinates must lie within the earlier image extent and
 polarity follows the explicitly selected `minus_plus` or `zero_one` convention.
 
 `DvsGeometry` stores pixel counts, not maximum coordinates. An extent of
-65536 addresses values from0 through65535. Booleans, fractional values and
+65536 addresses values from 0 through 65535. Booleans, fractional values and
 overflowing integers are rejected before packing. Encoding requires an immutable
 tuple of exact DvsEvent instances. Pass the exact header declared_order:
 per_stream_nondecreasing rejects descents within a stream; explicit_unsorted
@@ -116,16 +116,16 @@ assert (
 ## Container integrity components
 
 The package also exposes the container's five digest calculations.
-They use the actual public Common canonicalizer for header and index JSON.
+They use the actual public Common canonicaliser for header and index JSON.
 They calculate byte integrity only; they do not accept a schema, source codec,
 capture plan, reference closure, physical clock or scientific claim.
 
 | Public operation | Exact input and output |
 | --- | --- |
-| `header_digest` | Bounded strict header object, canonicalized under explicit Common Limits; refuses integral values outside the exact safe interval in any spelling and numbers whose value binary64 rounding would change, so headers with distinct values never share canonical bytes and every admitted header can be read again from its canonical bytes with the same digest; returns the initial chain digest. |
+| `header_digest` | Bounded strict header object, canonicalised under explicit Common Limits; refuses integral values outside the exact safe interval in any spelling and numbers whose value binary64 rounding would change, so headers with distinct values never share canonical bytes and every admitted header can be read again from its canonical bytes with the same digest; returns the initial chain digest. |
 | `timed_chunk_digest` | Exact native sequence, stream, positive count, signed bounds, selected encoding and all decoded bytes; returns the unchanged timed-domain digest. |
 | `metadata_chunk_digest` | Exact sequence, stream and nonempty source-side bytes; hashes count zero with no tick slots under the separate metadata prefix. |
-| `fold_chain` | Complete lower-case previous-chain and chunk digests, decoded to their original32byte values in that order. |
+| `fold_chain` | Complete lower-case previous-chain and chunk digests, decoded to their original 32-byte values in that order. |
 | `index_digest` | A single pass over ordered bounded row objects; hashes the canonical array without accumulating the complete index. |
 
 All identities include the `sha256:` prefix. Native integer fields reject
@@ -136,10 +136,10 @@ Integral values must be in the safe interval regardless of token spelling, so
 `9007199254740992.0`, `1e20` and `1e+21` are refused like `9007199254740992`.
 Every admitted header can be read again from its canonical bytes with the same
 digest. The converse does not hold: a header refused as lossy, such as
-`{"x":1e-400}`, canonicalizes to `{"x":0}`, which is admitted.
+`{"x":1e-400}`, canonicalises to `{"x":0}`, which is admitted.
 Native wide counts and ticks still use their schema-defined decimal strings.
-Canonical DVS columns require exactly15bytes per event. A metadata payload's
-actual positive length is hashed; null bounds are never replaced with0.
+Canonical DVS columns require exactly 15 bytes per event. A metadata payload's
+actual positive length is hashed; null bounds are never replaced with 0.
 Changing bytes, order, sequence or the selected domain changes the identity.
 
 Header and index operations require explicit Common `Limits`. Index callers
@@ -172,6 +172,11 @@ manifest schema without network access.
 ```python
 from spike_log import CONTAINER_SCHEMA_ID, container_schema_bytes, validate_container_schema
 ```
+
+`CONTAINER_SCHEMA_URI` is the schema's `$id`, and `CONTAINER_SCHEMA_SHA256` is the
+digest of its packaged bytes. `validate_container_schema` returns one `SchemaIssue`
+for each refusal, with the `pointer` to the member, the `validator` keyword and a
+fixed `detail` that never repeats a received value.
 
 An empty issue tuple establishes closed Draft 2020-12 structural conformance
 only. It does not decode binary column payloads, verify container digest chains

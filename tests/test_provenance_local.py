@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SPIKE-LOG — actual local dependency source reconstruction
 
-"""Exercise the public record API against genuine Common and maintained RFC artifacts."""
+"""Exercise the public record API against genuine Common and maintained RFC artefacts."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ MANIFEST = INPUTS / "owner-source-inputs.json"
 
 
 def reference(path: Path) -> dict[str, Json]:
-    """Bind actual original source bytes without copying the artifact."""
+    """Bind actual original source bytes without copying the artefact."""
     raw = path.read_bytes()
     return {
         "path": path.relative_to(ARTIFACTS).as_posix(),

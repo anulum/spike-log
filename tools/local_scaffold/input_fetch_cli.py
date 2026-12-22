@@ -51,7 +51,7 @@ class _Parser(argparse.ArgumentParser):
 
 
 def main(arguments: list[str] | None = None) -> Exit:
-    """Acquire every selected environment artifact into a new directory.
+    """Acquire every selected environment artefact into a new directory.
 
     Parameters
     ----------
@@ -61,7 +61,7 @@ def main(arguments: list[str] | None = None) -> Exit:
     Returns
     -------
     int
-        Closed native 0/2/3/4 result: 0 when every artifact was acquired and verified,
+        Closed native 0/2/3/4 result: 0 when every artefact was acquired and verified,
         2 for a refusal, 3 for an unavailable root, registry or file, 4 for an invalid
         invocation. Acquisition is not an environment, security or publication admission.
     """

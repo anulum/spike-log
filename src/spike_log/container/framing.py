@@ -27,7 +27,7 @@ class Preamble:
     ----------
     claims, source_ref, environment_ref, header : bytes
         Independent selected objects validated by the source pipeline.
-        The writer canonicalizes each member on the actual output path.
+        The writer canonicalises each member on the actual output path.
     """
 
     claims: bytes

@@ -113,7 +113,7 @@ def _target(root: Path, raw: str, artifacts: Path, owner: Path, reader: _Reader)
         Inspected repository root.
     raw : str
         Explicit operator-selected environment destination.
-    artifacts, owner : Path
+    artefacts, owner : Path
         Read-only input trees that must not contain the destination.
     reader : _Reader
         Shared byte budget for an existing environment configuration.
@@ -164,14 +164,14 @@ def verify(
     *,
     max_input_bytes: int = MAX_TREE,
 ) -> None:
-    """Require the complete frozen source and artifact set before bootstrap writes.
+    """Require the complete frozen source and artefact set before bootstrap writes.
 
     Parameters
     ----------
     root : Path
         Independently selected repository supplying the exact frozen lock inputs.
     artifacts : Path
-        Explicit flat directory of all original selected package artifacts,
+        Explicit flat directory of all original selected package artefacts,
         local source response files, owner manifest and build evidence.
     owner : Path
         Independently selected Common owning source tree; never inferred from a response.
@@ -189,7 +189,7 @@ def verify(
     Raises
     ------
     Fault
-        Runtime, destination, source, artifact or resource requirements refuse.
+        Runtime, destination, source, artefact or resource requirements refuse.
         No file, directory, cache, environment, process or network is created.
     """
     if (

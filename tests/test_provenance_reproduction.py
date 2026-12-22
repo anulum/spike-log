@@ -64,7 +64,7 @@ def source_cohort(tmp_path: Path) -> Path:
 def invoke(root: Path, inputs: Path, *arguments: str) -> subprocess.CompletedProcess[bytes]:
     """Run the actual public CLI in the genuine locked interpreter.
 
-    The local artifact and owner roots are passed unless the arguments name their own:
+    The local artefact and owner roots are passed unless the arguments name their own:
     a complete snapshot holds owner-source responses, which are read against them.
     """
     if "--artifacts" not in arguments and "--owner-source" not in arguments:

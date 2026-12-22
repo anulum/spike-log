@@ -4,7 +4,7 @@
 # © Code 2020–2026 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
-# SPIKE-LOG — actual Markdown fragment normalization and native hook wiring
+# SPIKE-LOG — actual Markdown fragment normalisation and native hook wiring
 
 """Exercise the registered extension through real Markdown and MkDocs renderers."""
 
@@ -51,7 +51,7 @@ from tests.conftest import SOURCE, payload, run_guard, snapshots, source_python
 def test_public_markdown_fragment_components(
     source: str, tag: str, attribute: str, expected: str
 ) -> None:
-    """Preserve URI components while normalizing only local unreserved fragments."""
+    """Preserve URI components while normalising only local unreserved fragments."""
     rendered = markdown.Markdown(extensions=[FragmentExtension()]).convert(source)
     element = fromstring(rendered).find(tag)
     assert element is not None

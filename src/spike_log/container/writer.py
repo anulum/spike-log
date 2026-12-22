@@ -168,7 +168,7 @@ def write_container(
         A chunk or rendering budget refuses.
     OSError
         Writing, publication or durability failed. If publication completed
-        before directory synchronization failed, the complete file is kept.
+        before directory synchronisation failed, the complete file is kept.
     """
     temporary: Path | None = None
     try:

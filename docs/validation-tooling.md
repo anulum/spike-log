@@ -16,17 +16,17 @@ These commands check the repository scaffold, not the recording commands.
 Start in the repository root on Linux with the locked
 development environment described in CONTRIBUTING.md.
 
-For a clean checkout, create the artifact directory with
+For a clean checkout, create the artefact directory with
 `make fetch-environment-inputs`, or supply an independently selected one, and
 select the Common owner source described in CONTRIBUTING.md; use CPython
 3.13.18 as BASE_PYTHON. The fetch command is the one networked step: registry
-artifacts come only over verified HTTPS from files.pythonhosted.org, any status
+artefacts come only over verified HTTPS from files.pythonhosted.org, any status
 other than 200 is unavailable, the declared length and the bytes must equal the
 pins, the local packages' wheels and records are copied from
 vendor/environment-inputs, and a failure leaves no directory.
 Run `make check-environment-inputs` with those selections before
 `make environment`. Input checks precede every environment, cache, uv or builder
-write. Artifact installation is offline and hash-required; no package-registry
+write. Artefact installation is offline and hash-required; no package-registry
 fallback supplies missing local wheels.
 
 The readiness command validates frozen project inputs and the original
@@ -317,7 +317,7 @@ GitHub Enterprise Server is outside this prepared profile. References bind
 the caller commit and accept neither an explicit ref nor an expression.
 This is checked locally; no hosted run or service configuration is inferred.
 
-After `make environment`, run `make prepare-test-inputs` before tests on a clean checkout. It acquires the pinned native archives, CodeQL input, strace fixture and unsupported-patch interpreter, then runs the real strict dependency audit. The prepared test workflow uses this order. Acquisition uses the original HTTPS URLs and verifies the retained artifact digests.
+After `make environment`, run `make prepare-test-inputs` before tests on a clean checkout. It acquires the pinned native archives, CodeQL input, strace fixture and unsupported-patch interpreter, then runs the real strict dependency audit. The prepared test workflow uses this order. Acquisition uses the original HTTPS URLs and verifies the retained artefact digests.
 
 `make produce-audit` invokes the existing dependency command with explicit
 `--produce-audit`. Only the actual trusted tooling installation can produce;
@@ -358,10 +358,10 @@ The POSIX publication tests use the pinned Ubuntu strace 6.8 fixture on Linux am
 
 The retained dependency-refusal cache was constructed from the original103-producer graph. It cannot qualify the106-producer profile until its actual native input preparation and complete readback are migrated. A qualified cache avoids copying that environment on every run. Each use verifies the interpreter, complete installed versions and original METADATA digests. Exclusive locks protect intentional producer changes, and each case restores and rechecks the complete graph. An incomplete or changed cache remains a failure; the tests preserve it for inspection.
 
-Run `make prepare-interpreter-fixture` for the genuine unsupported-patch case. It first runs `make prepare-test-wheels`, which prepares the verified packaging, coverage and PyYAML artifacts. Its independently pinned CPython 3.13.15 archive and copied executable exercise refusal below the reviewed `>=3.13.18,<3.14` range. The isolated environment contains only the two real producers needed for that early boundary: packaging and coverage, both installed from verified wheel bytes. The dependency guard refuses the actual interpreter before treating missing package producers as an availability problem.
+Run `make prepare-interpreter-fixture` for the genuine unsupported-patch case. It first runs `make prepare-test-wheels`, which prepares the verified packaging, coverage and PyYAML artefacts. Its independently pinned CPython 3.13.15 archive and copied executable exercise refusal below the reviewed `>=3.13.18,<3.14` range. The isolated environment contains only the two real producers needed for that early boundary: packaging and coverage, both installed from verified wheel bytes. The dependency guard refuses the actual interpreter before treating missing package producers as an availability problem.
 
 `make prepare-major-interpreter-fixture` prepares the independently pinned
-CPython 3.14.7 artifact and its genuine coverage wheel. The metadata and
+CPython 3.14.7 artefact and its genuine coverage wheel. The metadata and
 dependency tests exercise this actual unsupported major version as well as
 the older patch version. Each isolated interpreter has exactly packaging and
 coverage with the original producer metadata. `make prepare-test-inputs`
@@ -408,7 +408,7 @@ The target refuses symbolic links at the cache directory or output file,
 including dangling output links, before invoking the producer. The dedicated
 publication tests retain that boundary's existing acceptance scope.
 
-The sparse-tool availability fixture installs exactly packaging, coverage and PyYAML from the verified wheel cache. `make prepare-test-wheels` downloads a missing original artifact through its pinned HTTPS URL and checks every wheel digest, including existing cached files. Symbolic wheel paths and corrupt cached bytes are refused. This prepares an intentionally incomplete graph for refusal tests; it does not qualify that graph as the complete development environment.
+The sparse-tool availability fixture installs exactly packaging, coverage and PyYAML from the verified wheel cache. `make prepare-test-wheels` downloads a missing original artefact through its pinned HTTPS URL and checks every wheel digest, including existing cached files. Symbolic wheel paths and corrupt cached bytes are refused. This prepares an intentionally incomplete graph for refusal tests; it does not qualify that graph as the complete development environment.
 
 
 The dedicated tests/test_static_security.py boundary runs actual Make and the configured native scanner on clean source and a known assert finding, including inline/receivedINI suppression attempts. Its public finite-plan case uses genuine configuredBandit and17explicit harmless children solely for orchestration; this does not execute or qualify the other native tools.
@@ -468,7 +468,7 @@ It establishes neither historical reconstruction nor trusted audit admission
 or adoption of changed source bindings.
 
 The candidate includes every installed package record with ordered metadata,
-every declared licence-file selection and the selected source-artifact descriptors.
+every declared licence-file selection and the selected source-artefact descriptors.
 Its metadata_sha256 identifies UTF-8-encoded native Distribution.read_text
 output, including filesystem text-mode newline normalisation. Registry-response
 and declared licence-file hashes identify the original raw bytes.
@@ -506,7 +506,7 @@ make provenance-generate
 The first command captures each registry package's full version-metadata
 response from PyPI and copies each owner-source package's response record from
 PROVENANCE_ARTIFACTS, which it validates against PROVENANCE_OWNER_SOURCE,
-validates their selected source artifacts against the baseline, and records raw
+validates their selected source artefacts against the baseline, and records raw
 byte hashes in `inputs.json`. `make prepare-test-inputs` now includes this step.
 Generation and comparison remain offline. Existing complete snapshots are
 revalidated offline and retained; no command silently refreshes them.
@@ -659,7 +659,7 @@ provenance capture, with `vendor/provenance-inputs` as the snapshot.
 
 The repository tracks this input set under `vendor/environment-inputs`. Renaming a retained original for
 transport leaves its content unchanged. Availability of owner-approved source
-and artifacts in a hosted runner is a separate requirement from local test
+and artefacts in a hosted runner is a separate requirement from local test
 success; neither passing these tests nor providing the files approves owner work
 in progress or establishes current security or scientific admission.
 
@@ -686,10 +686,10 @@ installed validation/provenance scripts and does not add a preflight role.
 
 The independently frozen project identities cover requirements-dev.in,
 requirements-dev.txt, requirements-runtime.txt and dependency-provenance.json.
-Every selected package artifact is checked for its original size and SHA-256.
+Every selected package artefact is checked for its original size and SHA-256.
 The local package response files are `evidence-manifest-toolkit.json` and
 `rfc8785.json`. Their manifest and build-input paths are data beneath the
-artifact root; the separately supplied owner tree must match the manifest's
+artefact root; the separately supplied owner tree must match the manifest's
 actual files. Names and identities come from the frozen source selection,
 rather than an inferred distribution namespace or a guessed publisher URL.
 
@@ -699,7 +699,7 @@ disabled system site packages. Linked paths, overlap with either input tree,
 unrelated nonempty directories and incompatible existing environments refuse.
 The check does not execute the inspected destination interpreter.
 
-Reads share one cumulative byte budget across project files, artifacts,
+Reads share one cumulative byte budget across project files, artefacts,
 responses, manifests, source files, build inputs and any existing environment
 configuration. The same admitted owner manifest is checked against its source
 tree once per operation; its repeated references do not reset that budget.
@@ -708,7 +708,7 @@ All per-input and whole-operation ceilings remain fixed.
 `make environment` reaches the same check through `make prepare-uv`.
 Both stop before writes for an absent or corrupt selected wheel, including
 Common and the maintained RFC wheel. After readiness the existing bootstrap
-verifies the extracted uv binary, uses only the explicit artifact directory
+verifies the extracted uv binary, uses only the explicit artefact directory
 for hash-required installation, and runs the native dependency check.
 Readiness is not whole source, owner commit, vulnerability, installed graph,
 domain runtime or scientific acceptance.
@@ -719,7 +719,7 @@ trees on both successful reads and refusals. For a targeted run, supply
 SPIKE_LOG_TEST_LOCAL_INPUTS and SPIKE_LOG_TEST_OWNER_SOURCE as described under
 local source fixtures, plus SPIKE_LOG_TEST_ENVIRONMENT_SOURCE containing the
 four exact frozen project inputs. SPIKE_LOG_TEST_ARTIFACTS retains its existing
-artifact-root meaning. Missing required originals remain failures.
+artefact-root meaning. Missing required originals remain failures.
 
 
 ## Committed local producer qualification

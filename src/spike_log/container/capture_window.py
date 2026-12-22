@@ -71,7 +71,7 @@ class CaptureWindow:
         }
 
     def metadata_chunk(self, *, limits: Limits) -> Chunk:
-        """Encode the required first untimed chunk using the selected Common canonicalizer."""
+        """Encode the required first untimed chunk using the selected Common canonicaliser."""
         body = {
             "codec_version": CODEC_VERSION,
             "kind": "capture_window",
@@ -130,7 +130,7 @@ class _CaptureWindowCheck:
 
 
 def _claims_window(stream: object) -> bool:
-    """Recognize the logical codec profile only when it explicitly names this version."""
+    """Recognise the logical codec profile only when it explicitly names this version."""
     if not isinstance(stream, dict) or not isinstance(codec := stream.get("source_codec"), dict):
         raise ValueError("logical capture requires a declared stream codec")
     return codec.get("name") == CODEC_NAME and codec.get("version") == CODEC_VERSION

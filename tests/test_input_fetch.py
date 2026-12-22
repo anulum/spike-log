@@ -6,10 +6,10 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SPIKE-LOG — source and configuration provenance
 
-"""Acquire genuine pinned artifacts through the public command, the registry and Make.
+"""Acquire genuine pinned artefacts through the public command, the registry and Make.
 
 Every case runs the real public script as a child process over a small copy of the
-repository whose dependency provenance selects a few real artifacts. Registry cases need
+repository whose dependency provenance selects a few real artefacts. Registry cases need
 the network: a missing network is a failure here, never a skip.
 """
 
@@ -52,7 +52,7 @@ def _packages(*names: str) -> list[dict[str, Json]]:
 
 
 def _artifact(package: dict[str, Json]) -> dict[str, Json]:
-    """Return one package's selected artifact record."""
+    """Return one package's selected artefact record."""
     return cast(dict[str, Json], package["source_artifact"])
 
 
@@ -104,7 +104,7 @@ def _contents(directory: Path) -> dict[str, tuple[int, str]]:
 
 
 def _pins(packages: list[dict[str, Json]]) -> dict[str, tuple[int, str]]:
-    """Return the pinned length and digest of each selected artifact."""
+    """Return the pinned length and digest of each selected artefact."""
     return {
         cast(str, _artifact(p)["filename"]): (
             cast(int, _artifact(p)["bytes"]),
@@ -125,7 +125,7 @@ def _expected(packages: list[dict[str, Json]]) -> dict[str, tuple[int, str]]:
     Returns
     -------
     dict
-        The selected artifacts, then each local package's response record and the records it
+        The selected artefacts, then each local package's response record and the records it
         references, by flat name.
     """
     expected = _pins(packages)
@@ -331,7 +331,7 @@ def test_refused_origins_make_no_connection_and_no_directory(
 def test_malformed_provenance_is_refused(
     project: Path, tmp_path: Path, packages: dict[str, Json]
 ) -> None:
-    """A provenance without a nonempty list of artifact records selects nothing."""
+    """A provenance without a nonempty list of artefact records selects nothing."""
     (project / "dependency-provenance.json").write_text(json.dumps(packages))
     assert codes(fetch(project, tmp_path / "inputs"), 2) == ["policy_refusal"]
     assert not (tmp_path / "inputs").exists()
@@ -462,7 +462,7 @@ def test_declared_length_other_than_the_pin_is_refused(project: Path, tmp_path: 
 
 
 def test_other_bytes_remove_every_artifact_already_written(project: Path, tmp_path: Path) -> None:
-    """A digest mismatch after a verified artifact leaves neither of them."""
+    """A digest mismatch after a verified artefact leaves neither of them."""
     packages = _packages(*REGISTRY)
     digest = cast(str, _artifact(packages[1])["sha256"])
     _artifact(packages[1])["sha256"] = ("0" if digest[0] != "0" else "1") + digest[1:]

@@ -126,7 +126,7 @@ class SlicePlan:
             prior = channel.stream_id
 
     def canonical_bytes(self, *, limits: Limits) -> bytes:
-        """Render an immutable raw plan identity using the selected canonicalizer."""
+        """Render an immutable raw plan identity using the selected canonicaliser."""
         payload = {
             "operation": "spike-log-slice",
             "parent": dict(self.parent.to_mapping()),

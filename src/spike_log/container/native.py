@@ -184,7 +184,7 @@ def verify_native(
     scratch : Path
         Existing directory for the bounded index spool.
     limits : Limits
-        Common limits for acquiring and canonicalizing individual members.
+        Common limits for acquiring and canonicalising individual members.
     budget : WireLimits
         Wire, payload, index, chunk and total event bounds.
 

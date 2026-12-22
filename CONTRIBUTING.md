@@ -13,13 +13,13 @@ SPIKE-LOG — source and configuration provenance
 Bootstrap runs on CPython 3.13.18 on Linux x86-64. Select BASE_PYTHON,
 ENVIRONMENT_INPUTS and ENVIRONMENT_OWNER_SOURCE explicitly before creating or
 updating an environment. ENVIRONMENT_INPUTS is a flat directory containing
-every original artifact selected by the frozen development provenance,
+every original artefact selected by the frozen development provenance,
 the two local package responses and their original manifest/build inputs.
 The repository tracks those local files under vendor/environment-inputs.
 ENVIRONMENT_OWNER_SOURCE is a checkout of the Common source: the public
 evidence-manifest-toolkit repository at the commit that the vendored owner
 source manifest names. The CI workflow policy uses the same CPython patch
-version. A runner also needs the registry artifacts and that Common checkout
+version. A runner also needs the registry artefacts and that Common checkout
 before it can run the bootstrap.
 
 Assemble ENVIRONMENT_INPUTS first; it must not exist yet:
@@ -28,13 +28,13 @@ Assemble ENVIRONMENT_INPUTS first; it must not exist yet:
 make fetch-environment-inputs BASE_PYTHON="$BASE_PYTHON" ENVIRONMENT_INPUTS="$ENVIRONMENT_INPUTS"
 ```
 
-The command reads dependency-provenance.json as data. Each registry artifact
+The command reads dependency-provenance.json as data. Each registry artefact
 comes only over verified HTTPS from files.pythonhosted.org, with status 200,
 the pinned length and the pinned digest; no redirect is followed. Each local
 package's wheel, response record and referenced records are copied from
 vendor/environment-inputs, each under the pin of the record that names it, and
 only when Git tracks them as regular files. Every check completes before the
-directory is created, and any failure removes it. Exit 3 means an artifact was
+directory is created, and any failure removes it. Exit 3 means an artefact was
 unavailable, exit 2 a refusal or a mismatch. Every hosted job runs this command
 before its environment step. Its tests also use the network; without it they
 fail and are not skipped.
@@ -62,8 +62,8 @@ the exact frozen development input, development lock, runtime lock and
 dependency provenance. Missing, changed or unsafe operands refuse; neither
 command regenerates the locks or downloads a replacement.
 
-The readiness check reads source and artifact bytes only. It verifies the
-selected interpreter and destination, all selected artifact identities,
+The readiness check reads source and artefact bytes only. It verifies the
+selected interpreter and destination, all selected artefact identities,
 both local source responses, their owner manifest and build inputs, and the
 manifest's actual source files. The complete read budget is at most 128 MiB;
 ENVIRONMENT_INPUT_BYTES can reduce it. Repeated references to the identical
@@ -76,7 +76,7 @@ the same explicit roots, an environment destination and an optional reduced
 After readiness, the target extracts the exact uv executable from its selected
 wheel and verifies its digest. It installs the locked pip and Poetry builders,
 then the complete hash-required development graph with `--no-index` and
-`--find-links` pointing only at the selected artifact directory. It runs native
+`--find-links` pointing only at the selected artefact directory. It runs native
 `uv pip check` afterward. There is no registry fallback for local packages.
 Hardlink installation uses the configured shared uv cache; the cache and
 environment must share a filesystem. UV_CACHE_DIR selects the shared cache.
@@ -91,7 +91,7 @@ security acceptance, scientific qualification, or permission to publish.
 The metadata and dependency commands independently enforce their enrolled
 installation profile; a successful readiness report does not waive a mismatch.
 
-The lock includes the verified source builder required for REUSE. Native Actionlint and Gitleaks artifacts are named with their immutable publisher URLs and SHA-256 in `dependency-provenance.json`; place verified extractions at their recorded `.tool-cache` paths. CodeQL workflow preparation is for the separately authorised hosting lifecycle. Genuine local Python source security analysis uses Bandit. Do not interpret preparation as a hosted CodeQL result.
+The lock includes the verified source builder required for REUSE. Native Actionlint and Gitleaks artefacts are named with their immutable publisher URLs and SHA-256 in `dependency-provenance.json`; place verified extractions at their recorded `.tool-cache` paths. CodeQL workflow preparation is for the separately authorised hosting lifecycle. Genuine local Python source security analysis uses Bandit. Do not interpret preparation as a hosted CodeQL result.
 
 Run `make quality`, `make docs`, the guard commands in [VALIDATION.md](VALIDATION.md), and meaningful targeted tests for the changed public boundaries. The complete `make test` target belongs to authorised CI or the explicit pre-publication verification stage. Locally run targeted tests serially with low priority and project-local temporary storage. Every maintained Python module, test and helper requires native documentation and strict typing. New guard code requires meaningful 100% statement and branch coverage through public command/file/process behaviour. Missing tools remain failures; do not use skips, mocks or lowered thresholds to clear acceptance.
 
@@ -122,7 +122,7 @@ local tool cache; adopting a changed lock also requires the matching source
 provenance and tooling bindings.
 
 `dependency-provenance.json` records installed METADATA identities, declared
-licence-file hashes, selected source-artifact descriptors and original
+licence-file hashes, selected source-artefact descriptors and original
 registry-response hashes. `metadata_sha256` hashes the UTF-8 encoding of
 the text returned by native `Distribution.read_text("METADATA")`. The supported
 filesystem distribution uses text-mode newline normalisation. Registry-response

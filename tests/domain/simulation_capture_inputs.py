@@ -8,7 +8,7 @@
 
 """Assemble complete retained simulator captures from canonical source documents.
 
-Every document is written with the Common canonicalizer, and every reference is the
+Every document is written with the Common canonicaliser, and every reference is the
 raw identity of the exact bytes it names. An edit changes one document before its
 identity is computed, so every later document binds the changed bytes.
 """
@@ -104,7 +104,7 @@ def reference(data: bytes, media_type: str = _OCTETS) -> BlobRef:
 
 
 def canonical(value: object) -> bytes:
-    """Write one value with the Common canonicalizer."""
+    """Write one value with the Common canonicaliser."""
     return canonicalize_json(json.dumps(value).encode(), limits=LIMITS)
 
 
