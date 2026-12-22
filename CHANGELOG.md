@@ -11,6 +11,11 @@ SPIKE-LOG — source and configuration provenance
 
 ## [Unreleased]
 
+The source release 0.1.0 is archived on Zenodo. The README shows its DOI
+(10.5281/zenodo.25508438, all versions) and `CITATION.cff` carries the version, the
+release date and both DOIs. The documentation check accepts these two DOIs and
+the one badge, and still refuses every other DOI and badge.
+
 ## [0.1.0] - 2026-12-22
 
 The first archived source release. No package is published to a package index,

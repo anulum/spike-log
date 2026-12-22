@@ -9,6 +9,8 @@ SPIKE-LOG — source and configuration provenance
 -->
 # SPIKE-LOG
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25508438.svg)](https://doi.org/10.5281/zenodo.25508438)
+
 SPIKE-LOG is a record and replay container for event streams. It stores ordered canonical events in chunked `.slog` files with an index, an integrity chain and capture provenance, and binds each file to a detached evidence manifest.
 
 SPIKE-LOG is part of the **SC Neuromorphic Computing Systems** group (SC-NEUROMORPHIC-COMPUTING-SYSTEMS). The [group and project map](https://github.com/anulum/sc-neurocore/blob/main/docs/ecosystem.md) shows the whole programme and where this repository sits in it.
@@ -46,7 +48,7 @@ See [architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), [validation](VALIDAT
 
 ## Licence and citation
 
-AGPL-3.0-or-later; a commercial licence is available through [Anulum](https://www.anulum.li). See [NOTICE.md](NOTICE.md), [LICENSE](LICENSE) and [CITATION.cff](CITATION.cff). Version 0.1.0 is the first archived source release. No package is published to a package index, and no service is hosted.
+AGPL-3.0-or-later; a commercial licence is available through [Anulum](https://www.anulum.li). See [NOTICE.md](NOTICE.md), [LICENSE](LICENSE) and [CITATION.cff](CITATION.cff). Version 0.1.0 is the first source release, archived under [10.5281/zenodo.25508439](https://doi.org/10.5281/zenodo.25508439). No package is published to a package index, and no service is hosted.
 
 ## Text and data mining reservation
 

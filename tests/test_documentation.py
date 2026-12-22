@@ -135,6 +135,48 @@ def test_public_documentation_refusals(root: Path, case: str) -> None:
     payload(run_guard("documentation", root), 2)
 
 
+@pytest.mark.parametrize(
+    ("reference", "accepted"),
+    (
+        ("https://doi.org/10.5281/zenodo.25508438", True),
+        ("https://doi.org/10.5281/zenodo.25508439.", True),
+        ("https://doi.org/10.5281/zenodo.255084380", False),
+        ("https://doi.org/10.5281/zenodo.25508438.1", False),
+        ("https://doi.org/10.5281/zenodo.1", False),
+        (
+            "[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25508438.svg)](https://doi.org/10.5281/zenodo.25508438)",
+            True,
+        ),
+        (
+            "[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25508438.svg)](https://example.invalid/)",
+            False,
+        ),
+        ("[![Build](https://example.invalid/build.svg)](https://example.invalid/)", False),
+    ),
+    ids=(
+        "all-versions",
+        "this-version",
+        "longer-number",
+        "longer-suffix",
+        "other-record",
+        "badge",
+        "badge-to-another-target",
+        "other-badge",
+    ),
+)
+def test_only_the_archived_release_doi_is_a_release_claim(
+    root: Path, reference: str, accepted: bool
+) -> None:
+    """Accept the DOIs and the badge of the archived release and refuse every other one."""
+    path = root / "README.md"
+    path.write_text(path.read_text() + "\n" + reference + "\n")
+    report = payload(run_guard("documentation", root), 0 if accepted else 2)
+    reasons = report["reasons"]
+    assert isinstance(reasons, list)
+    codes = [reason["code"] for reason in reasons if isinstance(reason, dict)]
+    assert codes == ([] if accepted else ["documentation.fake-release"])
+
+
 def test_real_renderer_and_empty_roster(root: Path) -> None:
     """Complete renderer acceptance includes honest empty support state."""
     before = snapshots(root)

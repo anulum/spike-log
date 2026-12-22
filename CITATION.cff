@@ -15,3 +15,13 @@ authors:
     orcid: https://orcid.org/0009-0009-3560-0851
 license: AGPL-3.0-or-later
 url: https://anulum.li/
+version: 0.1.0
+date-released: "2026-12-22"
+doi: 10.5281/zenodo.25508438
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25508438
+    description: All versions of the archived source.
+  - type: doi
+    value: 10.5281/zenodo.25508439
+    description: The archived source of version 0.1.0.
