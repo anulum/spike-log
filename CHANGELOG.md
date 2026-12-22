@@ -28,6 +28,9 @@ SPIKE-LOG — source and configuration provenance
 
 - The payload API page describes `CONTAINER_SCHEMA_URI`, `CONTAINER_SCHEMA_SHA256`
   and `SchemaIssue`. A test holds the page to the exported names.
+- A native selection writes a `max_units` above 9007199254740991 as a decimal string,
+  because a JSON number of that size can lose digits. Smaller bounds are written as
+  before, and the reader still takes numbers.
 
 ### Fixed
 

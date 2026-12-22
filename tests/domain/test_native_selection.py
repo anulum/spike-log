@@ -148,8 +148,28 @@ def test_logical_selection_preserves_the_projection_and_wide_bound(tmp_path: Pat
         2,
     )
     wire = json.loads((tmp_path / "selection.json").read_bytes())
-    assert wire["streams"][0]["max_units"] == maximum
+    assert wire["streams"][0]["max_units"] == str(maximum)
     assert wire["streams"][0]["unit_ids"] == ["7", str(population[1])]
+
+
+@pytest.mark.parametrize(
+    ("bound", "written"),
+    [
+        (2, b'"max_units":2,'),
+        ((1 << 53) - 1, b'"max_units":9007199254740991,'),
+        (1 << 53, b'"max_units":"9007199254740992",'),
+        ((1 << 53) + 1, b'"max_units":"9007199254740993",'),
+    ],
+)
+def test_a_bound_is_a_number_only_where_binary64_holds_every_integer(
+    bound: int, written: bytes
+) -> None:
+    """Write an ordinary bound as before and a wider one in decimal, and read both back."""
+    earlier = LogicalSelection(0, (7,), bound)
+    selection = NativeSelection(_preamble({"declared_order": _ORDER}), (earlier,), _ORDER)
+    encoded = selection_bytes(selection, limits=_LIMITS)
+    assert written in encoded
+    assert decode_selection(encoded, limits=_LIMITS) == selection
 
 
 def test_selection_output_refuses_nonfinite_values_and_selected_byte_overflow() -> None:
@@ -201,6 +221,53 @@ def test_selection_output_refuses_nonfinite_values_and_selected_byte_overflow() 
         (
             {"streams": [{"kind": "logical", "stream_id": 0, "unit_ids": ["01"], "max_units": 2}]},
             "unit ID must be a canonical decimal string",
+        ),
+        (
+            {"streams": [{"kind": "logical", "stream_id": 0, "unit_ids": ["1"], "max_units": "2"}]},
+            "max_units must be an integer, or in decimal above 9007199254740991",
+        ),
+        (
+            {
+                "streams": [
+                    {
+                        "kind": "logical",
+                        "stream_id": 0,
+                        "unit_ids": ["1"],
+                        "max_units": "9007199254740991",
+                    }
+                ]
+            },
+            "max_units must be an integer, or in decimal above 9007199254740991",
+        ),
+        (
+            {
+                "streams": [
+                    {
+                        "kind": "logical",
+                        "stream_id": 0,
+                        "unit_ids": ["1"],
+                        "max_units": "09007199254740992",
+                    }
+                ]
+            },
+            "max_units must be an integer, or in decimal above 9007199254740991",
+        ),
+        (
+            {
+                "streams": [
+                    {
+                        "kind": "logical",
+                        "stream_id": 0,
+                        "unit_ids": ["1"],
+                        "max_units": "-9007199254740992",
+                    }
+                ]
+            },
+            "max_units must be an integer, or in decimal above 9007199254740991",
+        ),
+        (
+            {"streams": [{"kind": "logical", "stream_id": 0, "unit_ids": ["1"], "max_units": 2.5}]},
+            "max_units must be an integer$",
         ),
         (
             {

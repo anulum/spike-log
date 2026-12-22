@@ -268,7 +268,8 @@ The preamble contains `claims`, `source_ref`, `environment_ref` and
 `header`. Each DVS stream specifies `kind`, `stream_id`, `width`,
 `height` and `polarity`. Each logical stream specifies `kind`,
 `stream_id`, `unit_ids` and `max_units`. Logical unit identifiers
-and capture-window counts use exact decimal strings. Use null for an
+and capture-window counts use exact decimal strings. `max_units` is a
+number up to 9007199254740991 and a decimal string above it. Use null for an
 absent capture window or projection. This context comes from the
 existing source plan and source receipt.
 

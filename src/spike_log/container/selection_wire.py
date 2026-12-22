@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import cast
+from typing import Final, cast
 
 from evidence_manifest_toolkit import BlobRef, Limits, canonicalize_json
 
@@ -22,6 +22,12 @@ from .framing import Preamble
 from .native import DvsSelection, LogicalSelection, NativeSelection, NativeStream
 
 _PREAMBLE_FIELDS = ("claims", "source_ref", "environment_ref", "header")
+_LARGEST_NUMBER: Final = (1 << 53) - 1
+
+
+def _bound_value(value: int) -> int | str:
+    """Write a bound as a number, or in decimal where binary64 no longer holds every integer."""
+    return value if value <= _LARGEST_NUMBER else str(value)
 
 
 def _stream_mapping(stream: NativeStream) -> dict[str, object]:
@@ -38,7 +44,7 @@ def _stream_mapping(stream: NativeStream) -> dict[str, object]:
         "kind": "logical",
         "stream_id": stream.stream_id,
         "unit_ids": [str(unit) for unit in stream.unit_ids],
-        "max_units": stream.max_units,
+        "max_units": _bound_value(stream.max_units),
     }
 
 
@@ -107,6 +113,15 @@ def _integer(value: object, role: str) -> int:
     return value
 
 
+def _bound(value: object, role: str) -> int:
+    """Read a bound from its number, or from the decimal string that a wider one needs."""
+    if not isinstance(value, str):
+        return _integer(value, role)
+    if re.fullmatch(r"[1-9][0-9]*", value) and int(value) > _LARGEST_NUMBER:
+        return int(value)
+    raise ValueError(f"{role} must be an integer, or in decimal above {_LARGEST_NUMBER}")
+
+
 def _decimal(value: object, role: str) -> int:
     """Decode the selected wide signed or unsigned decimal field without rounding."""
     if not isinstance(value, str) or len(value) > 20 or not re.fullmatch(r"0|-?[1-9][0-9]*", value):
@@ -143,7 +158,7 @@ def _stream(value: object) -> NativeStream:
             return LogicalSelection(
                 _integer(row["stream_id"], "stream_id"),
                 tuple(_decimal(unit, "unit ID") for unit in _items(row["unit_ids"], "unit IDs")),
-                _integer(row["max_units"], "max_units"),
+                _bound(row["max_units"], "max_units"),
             )
         case _:
             raise ValueError(msg)
