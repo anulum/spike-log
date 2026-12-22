@@ -27,9 +27,9 @@ ACTIONS: Final = {
     "actions/download-artifact": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
     "actions/setup-python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
     "actions/upload-artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
-    "github/codeql-action": "1bd86f2fdb4b86187fa4059f16f31a3202acc9ea",
-    "github/codeql-action/init": "1bd86f2fdb4b86187fa4059f16f31a3202acc9ea",
-    "github/codeql-action/analyze": "1bd86f2fdb4b86187fa4059f16f31a3202acc9ea",
+    "github/codeql-action": "536ab0cf61cdc964bbc218ac93b5274e7c297b2c",
+    "github/codeql-action/init": "536ab0cf61cdc964bbc218ac93b5274e7c297b2c",
+    "github/codeql-action/analyze": "536ab0cf61cdc964bbc218ac93b5274e7c297b2c",
 }
 
 

@@ -60,7 +60,7 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
     "workflow_inputs_sha256": {
         "ci.yml": {"sha256": "64445a0ef5fe296928ae6f30370aaf2626703dfe06bc2d8c8f8f17500b45baaa"},
         "codeql.yml": {
-            "sha256": "f94403d6badf5413a84656198a55216925a8c80c161a720f72f29b35e214890d"
+            "sha256": "613a59c8cfc38199e5adabaa7275c0fd33a8b36d8fa37c0dffcb06a8c2075059"
         },
         "docs.yml": {"sha256": "da4abe97e4511f40d3e2eea3adce063ebb8a75e68e14a5eef403d80ee6c29cfa"},
         "pre-commit.yml": {
@@ -80,7 +80,7 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
             "sha256": "27a8d67d28e7c37496270963292e378b2f9afa3bafdf3f98948e101a0851c1aa"
         },
         "codeql.yml/analysis": {
-            "sha256": "727405e0f1908a4155170336405b98f0580c4c2aab534adde1546c30a64b6716"
+            "sha256": "1d30b25ef5820aebab97ff86f4a1e134b787c4b14693c9a91945d7f0d8b67a27"
         },
         "docs.yml/render": {
             "sha256": "98a7b6d5593d7692ac9939b9e69bd17f866e566f51b12d842f0dce963dbbe2ef"
@@ -269,8 +269,8 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
         "actions/download-artifact": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
         "actions/setup-python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
         "actions/upload-artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
-        "github/codeql-action/init": "1bd86f2fdb4b86187fa4059f16f31a3202acc9ea",
-        "github/codeql-action/analyze": "1bd86f2fdb4b86187fa4059f16f31a3202acc9ea",
+        "github/codeql-action/init": "536ab0cf61cdc964bbc218ac93b5274e7c297b2c",
+        "github/codeql-action/analyze": "536ab0cf61cdc964bbc218ac93b5274e7c297b2c",
     },
     "python_version": PYTHON_VERSION,
     "job_timeout_minutes": 20,

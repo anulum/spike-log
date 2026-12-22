@@ -11,6 +11,11 @@ SPIKE-LOG — source and configuration provenance
 
 ## [Unreleased]
 
+### Security
+
+- The CodeQL actions move from 4.39.4 to 4.39.7, which fixes GHSA-r4rr-x8p7-qv2x.
+  The workflow sets neither affected input.
+
 ### Changed
 
 - The payload API page describes `CONTAINER_SCHEMA_URI`, `CONTAINER_SCHEMA_SHA256`
