@@ -18,11 +18,11 @@
       "role": "gitleaks"
     },
     {
-      "artifact_sha256": "ea86393c6c812542ae5a3a7122bcc760873707a50b25cc47d2fd7cfd514b0cb0",
-      "artifact_url": "https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.1/codeql-bundle-python-linux64.tar.zst",
+      "artifact_sha256": "b64de518545115d428d2acce0f500bf9e34e29f29f92c782863cce59e4f290e8",
+      "artifact_url": "https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.7/codeql-bundle-python-linux64.tar.zst",
       "binary_relative_path": ".tool-cache/native/codeql/codeql/codeql",
-      "binary_sha256": "5010324098d11f9e2d34e0fcf53bb44e40e8e3ffc8aecefe695269b54edaa413",
-      "bytes": 111165259,
+      "binary_sha256": "4cc0b30cb027a9e162bb7b2ae71a8de688ba5cb71b06fa46e5903d538e5e119c",
+      "bytes": 111376644,
       "role": "codeql"
     }
   ],

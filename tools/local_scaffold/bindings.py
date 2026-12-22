@@ -39,7 +39,7 @@ SCHEMA_SHA256: Final = "2f1faa22f6feeec2e3c6d30ca4dd71cf40feee6884861d41c6d73409
 LICENCE_SHA256: Final = "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee"
 
 
-PROVENANCE_SHA256: Final = "f543e3f253370f0a8daa4f07080a8b6af80610cc8d6adaf18537150cdcd157d1"
+PROVENANCE_SHA256: Final = "3e8e690be6df4d26930bc635f4505bca5b7097a10be151423bc3ecdd102f8b05"
 
 
 LOCK_SHA256: Final = "28d161cb2e9c33e132641bcbd8ac3d365f9d9e3bd6c5930630a919866992aca7"
@@ -174,11 +174,11 @@ NATIVE_TOOLS: Final = [
     },
     {
         "role": "codeql",
-        "artifact_url": "https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.1/codeql-bundle-python-linux64.tar.zst",
-        "artifact_sha256": "ea86393c6c812542ae5a3a7122bcc760873707a50b25cc47d2fd7cfd514b0cb0",
-        "bytes": 111165259,
+        "artifact_url": "https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.7/codeql-bundle-python-linux64.tar.zst",
+        "artifact_sha256": "b64de518545115d428d2acce0f500bf9e34e29f29f92c782863cce59e4f290e8",
+        "bytes": 111376644,
         "binary_relative_path": ".tool-cache/native/codeql/codeql/codeql",
-        "binary_sha256": "5010324098d11f9e2d34e0fcf53bb44e40e8e3ffc8aecefe695269b54edaa413",
+        "binary_sha256": "4cc0b30cb027a9e162bb7b2ae71a8de688ba5cb71b06fa46e5903d538e5e119c",
     },
 ]
 

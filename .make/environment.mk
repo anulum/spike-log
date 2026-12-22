@@ -71,8 +71,8 @@ prepare-codeql:
 	test ! -L .tool-cache/native-artifacts/codeql-bundle-python-linux64.tar.zst
 	mkdir -p .tool-cache/native-artifacts
 	test ! -L .tool-cache/native-artifacts
-	curl --fail --silent --show-error --location --proto '=https' --max-time 90 --max-filesize 111165259 --output .tool-cache/native-artifacts/codeql-bundle-python-linux64.tar.zst https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.1/codeql-bundle-python-linux64.tar.zst
-	printf '%s  %s\n' ea86393c6c812542ae5a3a7122bcc760873707a50b25cc47d2fd7cfd514b0cb0 .tool-cache/native-artifacts/codeql-bundle-python-linux64.tar.zst | sha256sum --check --status
+	curl --fail --silent --show-error --location --proto '=https' --max-time 90 --max-filesize 111376644 --output .tool-cache/native-artifacts/codeql-bundle-python-linux64.tar.zst https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.7/codeql-bundle-python-linux64.tar.zst
+	printf '%s  %s\n' b64de518545115d428d2acce0f500bf9e34e29f29f92c782863cce59e4f290e8 .tool-cache/native-artifacts/codeql-bundle-python-linux64.tar.zst | sha256sum --check --status
 
 produce-audit:
 	$(PYTHON) tools/check_dependency_alignment.py --root . --produce-audit --json
