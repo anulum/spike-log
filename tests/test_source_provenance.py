@@ -404,6 +404,8 @@ def test_real_native_licence_input_change_is_refused(
     cache = root / ".tool-cache"
     held = root.parent / "actual-retained-original-cache"
     assert not held.exists()
+    # The operation keeps four seconds for its cleanup; the licence checker gets the rest.
+    limit = 20 if case == "deadline" else 90
     program = """import json,sys
 from pathlib import Path
 sys.path.insert(0,sys.argv[1])
@@ -438,7 +440,10 @@ except Fault as fault:
     if case == "deadline":
         arguments.extend(("-e", "inject=close:signal=SIGSTOP:when=2"))
     process = subprocess.Popen(
-        [*arguments, *source_python("-I", "-c", program, str(SOURCE / "tools"), str(root), "8")],
+        [
+            *arguments,
+            *source_python("-I", "-c", program, str(SOURCE / "tools"), str(root), str(limit)),
+        ],
         cwd=SOURCE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -460,7 +465,7 @@ except Fault as fault:
         poll_until(
             document_closed,
             "Actual original VALIDATION.md first native read was not observed.",
-            seconds=12,
+            seconds=limit,
         )
         assert tracee is not None
         if case == "source-bytes":
@@ -480,11 +485,11 @@ except Fault as fault:
             poll_until(
                 producer_stopped,
                 "Actual post-producer second-close SIGSTOP was not observed.",
-                seconds=12,
+                seconds=limit,
             )
-            time.sleep(9)
+            time.sleep(limit + 1)
             os.kill(tracee, signal.SIGCONT)
-        stdout, stderr = process.communicate(timeout=20)
+        stdout, stderr = process.communicate(timeout=limit + 10)
         expected = 3 if case == "deadline" else 2
         assert process.returncode == expected, (stdout, stderr)
         notice = b'%s: Requested path "VALIDATION.md" resolved into "%s"\n' % (

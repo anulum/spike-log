@@ -29,6 +29,11 @@ SPIKE-LOG — source and configuration provenance
 - The payload API page describes `CONTAINER_SCHEMA_URI`, `CONTAINER_SCHEMA_SHA256`
   and `SchemaIssue`. A test holds the page to the exported names.
 
+### Fixed
+
+- The licence change tests give the licence checker at least 16 seconds instead of
+  four, so a busy machine no longer fails them.
+
 ### Repository hygiene
 
 - The section for 0.1.0 lists its changes as categorised points.
