@@ -16,6 +16,12 @@ SPIKE-LOG — source and configuration provenance
 - The CodeQL actions move from 4.39.4 to 4.39.7, which fixes GHSA-r4rr-x8p7-qv2x.
   The workflow sets neither affected input.
 
+### Added
+
+- The README shows the DOI of the archived 0.1.0 release, 10.5281/zenodo.25508438
+  for all versions. `CITATION.cff` carries the version, the release date and both
+  DOIs, and the documentation check accepts only these two.
+
 ### Changed
 
 - The payload API page describes `CONTAINER_SCHEMA_URI`, `CONTAINER_SCHEMA_SHA256`
