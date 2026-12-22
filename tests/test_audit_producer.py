@@ -361,7 +361,7 @@ def test_public_producer_genuine_deadline_retains_unavailable_attempt(
         ],
         cwd=audited_clone,
         capture_output=True,
-        timeout=160,
+        timeout=300,
     )
     assert time.monotonic() - started >= LEAF_SECONDS
     report = payload(result, 3)

@@ -33,6 +33,8 @@ SPIKE-LOG — source and configuration provenance
 
 - The licence change tests give the licence checker at least 16 seconds instead of
   four, so a busy machine no longer fails them.
+- Two tests that watch system calls have wider time limits, so a busy machine no
+  longer fails them.
 
 ### Repository hygiene
 

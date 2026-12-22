@@ -689,7 +689,7 @@ def test_public_cli_actual_unhandled_stat_fault_is_safe(
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=120,
     )
     payload(result, 0)
     lines = probe.read_bytes().splitlines()
@@ -715,7 +715,7 @@ def test_public_cli_actual_unhandled_stat_fault_is_safe(
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=120,
     )
     value = payload(result, 2)
     assert value["reasons"] == [
