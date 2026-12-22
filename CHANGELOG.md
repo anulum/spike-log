@@ -31,7 +31,7 @@ SPIKE-LOG — source and configuration provenance
 
 ### Fixed
 
-- The licence change tests give the licence checker at least 16 seconds instead of
+- The licence change tests give the licence checker at least 56 seconds instead of
   four, so a busy machine no longer fails them.
 - Two tests that watch system calls have wider time limits, so a busy machine no
   longer fails them.

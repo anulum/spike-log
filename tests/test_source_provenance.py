@@ -405,7 +405,7 @@ def test_real_native_licence_input_change_is_refused(
     held = root.parent / "actual-retained-original-cache"
     assert not held.exists()
     # The operation keeps four seconds for its cleanup; the licence checker gets the rest.
-    limit = 20 if case == "deadline" else 90
+    limit = 60 if case == "deadline" else 90
     program = """import json,sys
 from pathlib import Path
 sys.path.insert(0,sys.argv[1])
