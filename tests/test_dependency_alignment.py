@@ -89,7 +89,7 @@ def test_actual_dependency_refusals(root: Path, case: str) -> None:
         path = root / "requirements-dev.in"
         text = path.read_text()
         path.write_text(
-            text.replace("ruff==0.16.10", "ruff==0")
+            text.replace("ruff==0.17.8", "ruff==0")
             if case == "direct-version"
             else text + "execnet==2.1.2\n"
         )
@@ -272,7 +272,7 @@ def test_only_reviewed_native_package_is_a_dependency_input(root: Path, case: st
     if case == "builder":
         config.write_text(text.replace("poetry-core==2.5.0", "poetry-core==2.4.0"))
     elif case == "dependency":
-        config.write_text(text.replace("evidence-manifest-toolkit==0.0.0.dev0", "unreviewed==1", 1))
+        config.write_text(text.replace("evidence-manifest-toolkit==0.1.0", "unreviewed==1", 1))
     elif case == "private-include":
         config.write_text(text.replace('path = "src/spike_log/py.typed"', 'path = "docs/internal"'))
     else:

@@ -110,9 +110,7 @@ def test_actual_trusted_local_wheel_failure_refuses_and_recovers(
 def test_genuine_local_distribution_absence_refuses(genuine_graph_python: Path) -> None:
     """Remove an actual owning distribution only in the complete native fixture and recover it."""
     prefix = genuine_graph_python.parents[1]
-    metadata = (
-        prefix / "lib/python3.13/site-packages/evidence_manifest_toolkit-0.0.0.dev0.dist-info"
-    )
+    metadata = prefix / "lib/python3.13/site-packages/evidence_manifest_toolkit-0.1.0.dist-info"
     retained = prefix / "original-common-dist-info"
     assert metadata.is_dir() and not retained.exists()
     program = """

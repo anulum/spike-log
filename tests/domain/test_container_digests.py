@@ -232,9 +232,10 @@ def test_common_header_canonicalization_and_ordered_chain_fold() -> None:
         (b'{"x":1,"x":2}', InputRefused),
         (b'{"x":NaN}', InputRefused),
         (b'{"x":"\xff"}', InputRefused),
-        (b'{"x":9007199254740993}', ValueError),
+        (b'{"x":9007199254740992}', ValueError),
+        (b'{"x":9007199254740993}', InputRefused),
         (b'{"x":100000000000000000000}', ValueError),
-        (b'{"x":1e-9999999999999999999}', ValueError),
+        (b'{"x":1e-9999999999999999999}', InputRefused),
         (b'{"x":1e9999999999999999999}', InputRefused),
     ],
 )
@@ -256,8 +257,9 @@ def test_original_common_json_refusals_remain_visible(raw: bytes, error: type[Ex
 def test_a_number_that_binary64_rounding_changes_is_refused(exact: bytes, lossy: bytes) -> None:
     """Of two distinct numbers that round to one binary64 value, only the exact one is hashed."""
     assert header_digest(b'{"x":' + exact + b"}", limits=LIMITS).startswith("sha256:")
-    with pytest.raises(ValueError, match="binary64"):
+    with pytest.raises(InputRefused) as refusal:
         header_digest(b'{"x":' + lossy + b"}", limits=LIMITS)
+    assert refusal.value.reason.code == "unsupported_canonical_number"
 
 
 @pytest.mark.parametrize(
@@ -336,7 +338,7 @@ def test_an_unsafe_integral_value_is_refused_in_its_own_and_its_canonical_spelli
 
 
 @pytest.mark.parametrize(
-    ("raw", "canonical"),
+    ("raw", "rounded"),
     [
         (b'{"x":1e-400}', b'{"x":0}'),
         (b'{"x":-1e-400}', b'{"x":0}'),
@@ -344,14 +346,16 @@ def test_an_unsafe_integral_value_is_refused_in_its_own_and_its_canonical_spelli
         (b'{"x":0.10000000000000000001}', b'{"x":0.1}'),
     ],
 )
-def test_a_lossy_header_is_refused_although_its_canonical_bytes_are_admitted(
-    raw: bytes, canonical: bytes
+def test_a_lossy_header_has_no_canonical_bytes_although_the_rounded_one_is_admitted(
+    raw: bytes, rounded: bytes
 ) -> None:
-    """The invariant runs one way: a lossy header is refused, while the bytes it canonicalises to are admitted."""
-    with pytest.raises(ValueError):
-        header_digest(raw, limits=LIMITS)
-    assert canonicalize_json(raw, limits=LIMITS) == canonical
-    assert header_digest(canonical, limits=LIMITS).startswith("sha256:")
+    """Toolkit gives a lossy header no canonical bytes, and the header with the rounded number stays admitted."""
+    for read in (canonicalize_json, header_digest):
+        with pytest.raises(InputRefused) as refusal:
+            read(raw, limits=LIMITS)
+        assert refusal.value.reason.code == "unsupported_canonical_number"
+    assert canonicalize_json(rounded, limits=LIMITS) == rounded
+    assert header_digest(rounded, limits=LIMITS).startswith("sha256:")
 
 
 @pytest.mark.parametrize("raw", [b"[]", b"null", bytearray(b"{}")])

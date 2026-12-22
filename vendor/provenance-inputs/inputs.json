@@ -1,12 +1,18 @@
 {
   "input_schema": "spike_log.dependency-source-inputs.v2",
-  "lock_sha256": "28d161cb2e9c33e132641bcbd8ac3d365f9d9e3bd6c5930630a919866992aca7",
+  "lock_sha256": "f9d3359d74c5cf1fe270bc69c0d11eb91453bfd3826009bc636ee4e40953c16f",
   "packages": [
     {
       "name": "arrow",
       "path": "registry/arrow.json",
       "sha256": "1cc4c79fbb745376d6e1dfe917913f8eaac5d51a1b4be713e63901dc251c9b04",
       "version": "1.4.0"
+    },
+    {
+      "name": "ast-serialize",
+      "path": "registry/ast-serialize.json",
+      "sha256": "9b0729d3fb981e4e2b4bb8c95faddafb64aac14fa31568f1b7c373c9a681cc34",
+      "version": "0.13.1"
     },
     {
       "name": "attrs",
@@ -17,14 +23,14 @@
     {
       "name": "babel",
       "path": "registry/babel.json",
-      "sha256": "c72603e0cf0564154f772ad24d9d7493784e3bd7f160188215cb76aab2f7d2e6",
-      "version": "2.18.0"
+      "sha256": "ffa6997c5fb9645478d6442abdb059b7d23bd62580ac25d569fffdb8193575b7",
+      "version": "2.19.0"
     },
     {
       "name": "backrefs",
       "path": "registry/backrefs.json",
-      "sha256": "c5e0ab6785abed342b6a6fcc5b2beddad8acb9da288d224d1bea69865d005534",
-      "version": "8.0"
+      "sha256": "22740537d660d8f4116542238d41a6c2a748241eeb8c8c39f629118677c207ee",
+      "version": "8.3.3"
     },
     {
       "name": "bandit",
@@ -41,14 +47,14 @@
     {
       "name": "cachecontrol",
       "path": "registry/cachecontrol.json",
-      "sha256": "03b391e940e2492a8b3e3736975ad77fea36e4df02e22786e8756d572d398a35",
-      "version": "0.14.4"
+      "sha256": "c9ccd3dc26722b857fddd497dd1ab11ab2770c0fc34c8546f782e8f93c2198e9",
+      "version": "0.15.0"
     },
     {
       "name": "certifi",
       "path": "registry/certifi.json",
-      "sha256": "546ce90e02c152f5ff565baca6bc2a8f43c355855f637756f49a0143e312bdb2",
-      "version": "2026.10.23"
+      "sha256": "6959a4fa5a31855d093cdd90f5724ea5403dbdcec1402b4b4f00a6825dfdd5f7",
+      "version": "2026.11.20"
     },
     {
       "name": "cfgv",
@@ -59,20 +65,20 @@
     {
       "name": "chardet",
       "path": "registry/chardet.json",
-      "sha256": "c4ecd2d0f75ee7af6d5317cb16d3680612663d1bb491a73ad6cd026c7c1ad2e6",
-      "version": "7.6.0"
+      "sha256": "7140489dbdcc577de995fae6e520153f70dfa7c1e90fd6a32e50d7451b29f826",
+      "version": "7.7.0"
     },
     {
       "name": "charset-normalizer",
       "path": "registry/charset-normalizer.json",
-      "sha256": "9fda300857ae6a0486b4cd2d2fec7817ed2d45657249a6dfc0c2bbd1a44267b6",
-      "version": "3.5.2"
+      "sha256": "d21167f429cd9fe4d65ee4cec6da2c12c46d827d6856d57e55957be0ee1a9fa8",
+      "version": "3.5.3"
     },
     {
       "name": "click",
       "path": "registry/click.json",
-      "sha256": "6fc33d0e534d89a788a0965bb5071ca0726a483747589201789b60babd602686",
-      "version": "8.5.0"
+      "sha256": "d6ec5ff9b41fc09d046eb431973dae2eec594dba3a853d03f369c4e3b2fde9b6",
+      "version": "8.5.1"
     },
     {
       "name": "colorama",
@@ -83,20 +89,20 @@
     {
       "name": "coverage",
       "path": "registry/coverage.json",
-      "sha256": "3bf7c3247fb635a039463cba600aa8724ba1a0195f11957d18952a578a61723e",
-      "version": "7.16.2"
+      "sha256": "1d817adae49101ef83eeedc24e2151d75f80820e07612def653b4ff52546a799",
+      "version": "7.18.0"
     },
     {
       "name": "cyclonedx-bom",
       "path": "registry/cyclonedx-bom.json",
-      "sha256": "6061bb951838e982842e378f5b36b074f73729f4997a15fccfc1ed1cf91b329e",
-      "version": "7.5.0"
+      "sha256": "f972af9c8c9704aa71be802887c28a34c0ecc1edacc93e1e6dfc9db50b8050c8",
+      "version": "9.0.2"
     },
     {
       "name": "cyclonedx-python-lib",
       "path": "registry/cyclonedx-python-lib.json",
-      "sha256": "83da238d990ceb1570d5c55298f569102c6627f306302855641c1202f96f7f0c",
-      "version": "11.12.0"
+      "sha256": "1b481daa32a3ab57089f76ad9644e37fe8b1e11072de28bd7813d1472a4fe107",
+      "version": "11.14.0"
     },
     {
       "name": "defusedxml",
@@ -107,14 +113,14 @@
     {
       "name": "distlib",
       "path": "registry/distlib.json",
-      "sha256": "e3871f969deaee5ebb4e1468fa700abcebbafd6f2df94fa3651fd1d8b50daf7f",
-      "version": "0.4.3"
+      "sha256": "4c9eff5ec0a43a273d7e914d40a6074fcea5ac7b7bfd30b157fee10b2de75361",
+      "version": "0.4.5"
     },
     {
       "name": "evidence-manifest-toolkit",
       "path": "local/evidence-manifest-toolkit.json",
-      "sha256": "3819f4ef681b1bf5b7da0dd2c21cc325d0b3a9fb9a8b169127f2f1dbe11cbbd4",
-      "version": "0.0.0.dev0"
+      "sha256": "9ba38c0f386139d8ea355b2860ede751da88dd0d4128fdf7b8038cf64ded7e6f",
+      "version": "0.1.0"
     },
     {
       "name": "execnet",
@@ -125,8 +131,8 @@
     {
       "name": "filelock",
       "path": "registry/filelock.json",
-      "sha256": "2572c0ee303ce6993c9a67c6172192c8ad53a18322d2d2870edbcc42fa4d2964",
-      "version": "4.3.0"
+      "sha256": "c114b530e504c3f1cfb9001e4d2ea2bb56ce1f2cbb86c1354de3a2a958ad8e56",
+      "version": "4.7.0"
     },
     {
       "name": "fqdn",
@@ -143,8 +149,8 @@
     {
       "name": "griffelib",
       "path": "registry/griffelib.json",
-      "sha256": "4f397441ecd2ac6b3a2988ebd5ae1cdd35e63d1a98d0cb4739e59efac2de3f7f",
-      "version": "2.3.0"
+      "sha256": "a3f7701c236e2a02566fecc9509e4fdf9e15a57431f1e08c9f8c1ec1b0597934",
+      "version": "2.5.0"
     },
     {
       "name": "identify",
@@ -155,14 +161,14 @@
     {
       "name": "idna",
       "path": "registry/idna.json",
-      "sha256": "e7cbd26e23ce60f6cb3a151d2adf3b1b087bb8f10ac2d9d6db70fdccbf3bb041",
-      "version": "3.20"
+      "sha256": "5531931c1b9ebfab9d48de08f225f47eb5a6140aebb6d5858536b352a9e4c0cf",
+      "version": "3.22"
     },
     {
       "name": "iniconfig",
       "path": "registry/iniconfig.json",
-      "sha256": "10a4699a386b2309a98d4c368b6696e80562cefebe20107610337447d7f13f65",
-      "version": "2.3.0"
+      "sha256": "ab4d5df71d2a4f01a0eb418d7809bb22dca3293991a369309f068c07c1471557",
+      "version": "2.3.1"
     },
     {
       "name": "isoduration",
@@ -179,8 +185,8 @@
     {
       "name": "jsonpointer",
       "path": "registry/jsonpointer.json",
-      "sha256": "b6a46debe5ee7244d539071a7957d50f1561445cece0f6d0367fd0e9cbde471a",
-      "version": "3.1.1"
+      "sha256": "48f03b8cb6aacec2fba07c5c0a94a162a6975e0b0a0840c86fed3852463f2ed2",
+      "version": "3.12"
     },
     {
       "name": "jsonschema",
@@ -203,8 +209,8 @@
     {
       "name": "librt",
       "path": "registry/librt.json",
-      "sha256": "15903fc6fea8431c709b032d2dc99d27da1ab61f2f06998a6bb73b07d9e71ef0",
-      "version": "0.16.0"
+      "sha256": "0bd1a3cdd5ecc99bfcd4d3fcd92956439e358377ed6a19a077625bc1fc5260cd",
+      "version": "0.17.0"
     },
     {
       "name": "license-expression",
@@ -215,26 +221,26 @@
     {
       "name": "lxml",
       "path": "registry/lxml.json",
-      "sha256": "1f03dafdc0bd6c308a1e69aff7caef27f6d7c586eadd34e02229703a8541fe61",
-      "version": "6.1.3"
+      "sha256": "c3bc3e6c46e7158a537f690e2048f87ccfa2d77e09c468b0907bad982d18ebb2",
+      "version": "6.2.1"
     },
     {
       "name": "markdown",
       "path": "registry/markdown.json",
-      "sha256": "d7b5b7a6203a6538d23b15e5eb9b41b03828377ce420ec7c18ecf106129b32d0",
-      "version": "3.11"
+      "sha256": "e7cff842623e41273bbadb18b4568d6dc6606090c1c47f2c3d5ccebf96166370",
+      "version": "3.11.4"
     },
     {
       "name": "markdown-it-py",
       "path": "registry/markdown-it-py.json",
-      "sha256": "62affba459c80b1279b5759735f7da3e9c7d24966086ff81ec0303c94512b966",
-      "version": "4.2.0"
+      "sha256": "3320a7c811e8789b51204233dfbf3446166fa2a22227c1f9b1847bc6dd37a630",
+      "version": "4.4.0"
     },
     {
       "name": "markupsafe",
       "path": "registry/markupsafe.json",
-      "sha256": "0de4f18187d0fc2318de8504c4178f2297bc7cfa7a55adfb6d013190aff8cff4",
-      "version": "3.0.3"
+      "sha256": "85cd5bce3f85e67ab0b921be9c9ba144a7cc01a2d02b85ad65b1f8dabeac4c57",
+      "version": "3.0.4"
     },
     {
       "name": "mdurl",
@@ -257,8 +263,8 @@
     {
       "name": "mkdocs-autorefs",
       "path": "registry/mkdocs-autorefs.json",
-      "sha256": "7fbb7bd6656d188b3652d5597120eac6008201e6efbc7746c61039ef340e2552",
-      "version": "1.4.4"
+      "sha256": "7e9bebabf6762a1adca8e47a82662c852901360b3c5e617bbef430f08d592ce1",
+      "version": "1.4.5"
     },
     {
       "name": "mkdocs-get-deps",
@@ -269,8 +275,8 @@
     {
       "name": "mkdocs-material",
       "path": "registry/mkdocs-material.json",
-      "sha256": "4e30872498bab5c28b5fccf5047d4711a21f0ebb5c8a0803a6b8bc893bf342c4",
-      "version": "9.7.7"
+      "sha256": "c340ffef9a77bbc063090d649fe8bce3576303c7a66eafb1b899422e8fff0822",
+      "version": "9.8.3"
     },
     {
       "name": "mkdocs-material-extensions",
@@ -281,38 +287,38 @@
     {
       "name": "mkdocstrings",
       "path": "registry/mkdocstrings.json",
-      "sha256": "208df8de053c1d04fc98330cb4bae05375a541b9c1eabf4f21e732abf0b5c1d7",
-      "version": "1.0.6"
+      "sha256": "8e745d75342ac2645781b9216338b43e50d61ab2618534f5fea3ed13234daafa",
+      "version": "1.0.8"
     },
     {
       "name": "mkdocstrings-python",
       "path": "registry/mkdocstrings-python.json",
-      "sha256": "f32a83774698683867eaab64b534953ae214a136c700ce30703eb22d79965af5",
-      "version": "2.0.9"
+      "sha256": "f19991821989d595c99c070b68b1194063355ba95268e19587b8f0a995d5eeb8",
+      "version": "2.0.12"
     },
     {
       "name": "msgpack",
       "path": "registry/msgpack.json",
-      "sha256": "f5ee786a4e5e8af2692c26c9e95d5cfc5970141c219cec9db2b96c96f791c1ba",
-      "version": "1.2.3"
+      "sha256": "6fb5984e62a21072b8f9a5a5bd2b9d6add981390b5dbed608d840d613f46e348",
+      "version": "1.2.4"
     },
     {
       "name": "mypy",
       "path": "registry/mypy.json",
-      "sha256": "de78b282abab90460b62a8b28349c64e8c7c75d1d4279c7e5b2526ceba2cd879",
-      "version": "1.20.2"
+      "sha256": "6079997a57df30b8da7102f1642432952cd30cd2ae235988410935f94f8dce57",
+      "version": "2.5.0"
     },
     {
       "name": "mypy-extensions",
       "path": "registry/mypy-extensions.json",
-      "sha256": "e9715bb5583e110c5bb663b8d2ee88ae736e8c37928218e1923714559c972fb1",
-      "version": "1.1.0"
+      "sha256": "3707b05b06d0b9379d3adf6aea8fa169bdf64a445a3188daaa53c279f0b65451",
+      "version": "1.2.0"
     },
     {
       "name": "nodeenv",
       "path": "registry/nodeenv.json",
-      "sha256": "9dab29ef20ed49a5f2dd3de8a77c428c83ff3f037b6b545d640ecd2023139f0a",
-      "version": "1.11.0"
+      "sha256": "8d869b95ada17e9634f7841a39237c6f83faf9968bba2efaa8f1d62efb943c2b",
+      "version": "1.12.0"
     },
     {
       "name": "packageurl-python",
@@ -323,8 +329,8 @@
     {
       "name": "packaging",
       "path": "registry/packaging.json",
-      "sha256": "4f190d2f0b312b3086058cee64ab4333bf3ce67fb78b4c2bdb43899049b29f4d",
-      "version": "26.3"
+      "sha256": "43555127cd40135ada16366b068cce77e01f3837e4c26113ca553b3847fad4a1",
+      "version": "26.4"
     },
     {
       "name": "paginate",
@@ -341,8 +347,8 @@
     {
       "name": "pip",
       "path": "registry/pip.json",
-      "sha256": "9cee103938ec9d9fb6201ecd0eb8a51b1893e01358f75c162d7c7cf6a9d8fa20",
-      "version": "26.3"
+      "sha256": "bba80d3b44d5680a8ed3b8a432778165efa7c5e5e8414a3c5512e0495ca023a6",
+      "version": "26.3.1"
     },
     {
       "name": "pip-api",
@@ -365,14 +371,14 @@
     {
       "name": "platformdirs",
       "path": "registry/platformdirs.json",
-      "sha256": "c044335077ef5a920041a0e9ce48eeea1400d5ec560bd2fc7572bc8b8553c9d2",
-      "version": "4.12.2"
+      "sha256": "87b4ea9d21e6a8061e42c4ffadbe843f672fb64ed22f78c17a690636011322d5",
+      "version": "4.16.0"
     },
     {
       "name": "pluggy",
       "path": "registry/pluggy.json",
-      "sha256": "597beede1e3bfb71dcf93f583c52f9b6ff64c7aca4c7cddcf365f0c6d5c0ade8",
-      "version": "1.6.0"
+      "sha256": "9e8f441bba8382eabf6febf386a5b9610cfe0c16b60b96e7b4b1831bd6d96361",
+      "version": "1.7.0"
     },
     {
       "name": "poetry-core",
@@ -383,44 +389,44 @@
     {
       "name": "pre-commit",
       "path": "registry/pre-commit.json",
-      "sha256": "7d347df0e1294dfaae59ca52c9b2e39653bbdfe3cb6823047dc816bcd2f2ccff",
-      "version": "4.6.2"
+      "sha256": "a5e4b8131676e044f10f61201fc3695d3b4d26fb329cb2f7cea4e377be16f76a",
+      "version": "4.7.0"
     },
     {
       "name": "py-serializable",
       "path": "registry/py-serializable.json",
-      "sha256": "ad5537b0e3138ef7158e8040e051907170b0f96ed70c75f00ed06b7b68286e0b",
-      "version": "2.1.0"
+      "sha256": "405e5986a166ae5df1cf66f6ed99b2de5e7da62facceb6144562a116995371aa",
+      "version": "2.2.0"
     },
     {
       "name": "pycryptodome",
       "path": "registry/pycryptodome.json",
-      "sha256": "76f24c96a6ac3fd76eacc3489d14e1037b3cc6052f62a89c4d73337ad041296f",
-      "version": "3.24.0"
+      "sha256": "dbae53262d0b1c95758f539a897c1ba92ca9f743c708204c44dec8f07c46777e",
+      "version": "4.8.0"
     },
     {
       "name": "pygments",
       "path": "registry/pygments.json",
-      "sha256": "330104a10adc8a587e3f98f4e207557125ca0c1d489e129334da5acb2b813a03",
-      "version": "2.21.0"
+      "sha256": "e53ef5c920dbe1aaffac800d6c698884ca10e5e9a775c23e5c0a00e8810a7a9c",
+      "version": "2.21.1"
     },
     {
       "name": "pymdown-extensions",
       "path": "registry/pymdown-extensions.json",
-      "sha256": "bbdf4a7ca2e88bb814c57de0e53c8b112fc042b941a0350c17f196c9babe5952",
-      "version": "12.1"
+      "sha256": "b1840e3fb4dd5efae26140f6c7c0c969fb4b855fcd458316c92c99de2f8f4d55",
+      "version": "14.0.1"
     },
     {
       "name": "pyparsing",
       "path": "registry/pyparsing.json",
-      "sha256": "b851d5414eca50b38263f56c00a1fbec80383a26a3ad8e41a204b72cdeee5751",
-      "version": "3.3.3"
+      "sha256": "b506b6a1ae84d61d3d9c2c62a18c6432b28a1f497d94f546e5bbad56f26e728f",
+      "version": "3.3.4"
     },
     {
       "name": "pytest",
       "path": "registry/pytest.json",
-      "sha256": "707efea7c8046e3aaaaac619aac85bc1e73c310a9fbff8028c53ac229ca02f2c",
-      "version": "9.1.1"
+      "sha256": "9bfb2ab87f53ac4e1770fb14b2431e5a4a1db5d8bd39189f441b92d8b59e94cc",
+      "version": "9.2.0"
     },
     {
       "name": "pytest-cov",
@@ -431,14 +437,14 @@
     {
       "name": "pytest-xdist",
       "path": "registry/pytest-xdist.json",
-      "sha256": "61f60b83ce3a389e5c62d7c15d1a9c339f6e44e2669afadbf0487124c93f07e0",
-      "version": "3.8.0"
+      "sha256": "f54fcfe9028bd6aa3999a170586835d35af2f615078d16edf4227f9b82ed7721",
+      "version": "3.9.0"
     },
     {
       "name": "python-dateutil",
       "path": "registry/python-dateutil.json",
-      "sha256": "7938916002e8d70c9d32cbaf43c467d163af3aadd8c3b358bda5babd1f7836ee",
-      "version": "2.9.0.post0"
+      "sha256": "b13eb57b123adf7f9268e59818dd21bd119d1c55e0f3a2bcceb7057e37c36436",
+      "version": "4.0.0"
     },
     {
       "name": "python-debian",
@@ -449,8 +455,8 @@
     {
       "name": "python-discovery",
       "path": "registry/python-discovery.json",
-      "sha256": "858a074e6b229889ff9df799d2dd77de851af1ea9876c53219635874c31712cd",
-      "version": "1.6.1"
+      "sha256": "f7ca3febe52a172239e4233d5935e4bfc32dc179ced35f9aec83cb6eace8da30",
+      "version": "1.9.15"
     },
     {
       "name": "python-magic",
@@ -461,8 +467,8 @@
     {
       "name": "pyyaml",
       "path": "registry/pyyaml.json",
-      "sha256": "c3f35597bc2f08cc990c2a5fe57bef6687b3a3d7c61d8b0ba4cc067777eb1def",
-      "version": "6.0.3"
+      "sha256": "11dea82ce4df2c17f2faed651462bc2a7e74a35f126c6f6144e36255acd53447",
+      "version": "6.0.5"
     },
     {
       "name": "pyyaml-env-tag",
@@ -485,8 +491,8 @@
     {
       "name": "reuse",
       "path": "registry/reuse.json",
-      "sha256": "67586be61eb0fdf344c6cf5c6244567b547fa8ba7a10d540b0d8d2d3523f7707",
-      "version": "6.2.0"
+      "sha256": "1a84287fb84759aa73c656278ac840145ab4a3a4a5a446bb23f26ec52afc99a1",
+      "version": "6.3.0"
     },
     {
       "name": "rfc3339-validator",
@@ -509,7 +515,7 @@
     {
       "name": "rfc8785",
       "path": "local/rfc8785.json",
-      "sha256": "64d0edc90ed0bc0802094ff79c3e61812157dbb845471a3b36d11c66332968e9",
+      "sha256": "a80b3db1263d378281aacefb856d74b3fc847642d8874db4f6b05da25cb2c79b",
       "version": "0.1.4+emt.1"
     },
     {
@@ -521,14 +527,14 @@
     {
       "name": "rpds-py",
       "path": "registry/rpds-py.json",
-      "sha256": "c791bb0eaf9f18668ca978bd500d8dd8e25cdf692cf5bc92229d1c2854e8d852",
-      "version": "2026.6.3"
+      "sha256": "93808b9ff27aabe26d9a4f03b28422d1d05c3fb8716d88f3826e7ddf4b0b258b",
+      "version": "2026.9.1"
     },
     {
       "name": "ruff",
       "path": "registry/ruff.json",
-      "sha256": "7328b62d6348a796fb66d49564b2f673627b210df01a24b9bcb5817e989f4303",
-      "version": "0.16.10"
+      "sha256": "3b7352428dc5f6c4a38ec2c8b96a30b020c3de4bd749cf5983fa8b35f8bafb9b",
+      "version": "0.17.8"
     },
     {
       "name": "six",
@@ -545,14 +551,14 @@
     {
       "name": "stevedore",
       "path": "registry/stevedore.json",
-      "sha256": "a3376442bf571cf4c83b6bfcec76b05558a6bf04b7ea06403a6d12f2e125cd52",
-      "version": "5.9.1"
+      "sha256": "14cf6cfc370a15cb407e3939acc873f41d424a5b32ced22b51ee3bc6eb192dd8",
+      "version": "5.10.0"
     },
     {
       "name": "tomli",
       "path": "registry/tomli.json",
-      "sha256": "bd88ef161fbda665bed19e902975ebde201a20c723964d9c8b17f5515f1854c0",
-      "version": "2.4.1"
+      "sha256": "db3dcc9ba38b7c7fe8021b68b66112b8df90840ca826acfa55b3698f76992eb1",
+      "version": "2.5.0"
     },
     {
       "name": "tomli-w",
@@ -563,26 +569,26 @@
     {
       "name": "tomlkit",
       "path": "registry/tomlkit.json",
-      "sha256": "d31095abcc6fe408231567cb59cee2715b17ac6ee54c79d23c049f53d2c050c0",
-      "version": "0.15.1"
+      "sha256": "dec36defa9111b00274150f8fb9467ef526f33a3d2c9a99d6f7a600d23c04ed6",
+      "version": "0.15.3"
     },
     {
       "name": "types-jsonschema",
       "path": "registry/types-jsonschema.json",
-      "sha256": "ff0d59ed8ce41f19601a81e770be21814ac384586400be5f721c92ab2d9c62f5",
-      "version": "4.26.0.20260518"
+      "sha256": "c35587c6bb89faf48ec522e1eb7c8c9857e30a5f14d5b094c3ec410908365f29",
+      "version": "4.26.0.20261220"
     },
     {
       "name": "types-markdown",
       "path": "registry/types-markdown.json",
-      "sha256": "f09672f69759ae9ba02c5acaf91f245260d3adb9fe938eb8e010a77318f6307d",
-      "version": "3.10.2.20260712"
+      "sha256": "f2a3368896f9d76a170eb7a6564f1dbdf18abd3b9a16f496190b3490237b113a",
+      "version": "3.11.4.20261217"
     },
     {
       "name": "types-pyyaml",
       "path": "registry/types-pyyaml.json",
-      "sha256": "0c1569852dece6294471cd2d6b478d39c674d1ff32413472b400b2d07b2c6e77",
-      "version": "6.0.12.20260906"
+      "sha256": "21eff81afcd5979d12f3517bbc518900c9f1d2d738a654e35a993e8e3e471a28",
+      "version": "6.0.12.20261220"
     },
     {
       "name": "typing-extensions",
@@ -593,8 +599,8 @@
     {
       "name": "tzdata",
       "path": "registry/tzdata.json",
-      "sha256": "09e4769272b45f018103a9ad940932650089144456b4e1481299efc03e5c7f46",
-      "version": "2026.4"
+      "sha256": "82888ae1ccdc2ed984ce983353520631122c4504e5af2dc40b8eddf8398206a0",
+      "version": "2026.6"
     },
     {
       "name": "uri-template",
@@ -605,26 +611,26 @@
     {
       "name": "urllib3",
       "path": "registry/urllib3.json",
-      "sha256": "5315e7401db3cacccd0c2ce5daf81f752a9cc3614b18c37f2b79930b7159ce2f",
-      "version": "2.8.0"
+      "sha256": "a73cff8456371554504cf24fa3ab7ccf44b0d0f0db6492f99c12ae0187a8fdf0",
+      "version": "2.8.1"
     },
     {
       "name": "uv",
       "path": "registry/uv.json",
-      "sha256": "ad3bf73bc52e87c59dee6b926f10144df71a7825408dae182d1f58e729829d35",
-      "version": "0.13.7"
+      "sha256": "5a9e3e9d3118ca6c0d54abf40477654e71a572ce89cbb2fa5e5c79f1c534e0b4",
+      "version": "0.14.0"
     },
     {
       "name": "virtualenv",
       "path": "registry/virtualenv.json",
-      "sha256": "01c1a932fbd2630c71fb49008d1f598a5339b34f4fb277fa0363e8306df0d2de",
-      "version": "21.15.6"
+      "sha256": "a87c63d3f96c9c42aac453774458cc0ebd412ee437d4daf949ea022a6e161603",
+      "version": "21.19.0"
     },
     {
       "name": "watchdog",
       "path": "registry/watchdog.json",
-      "sha256": "772c955b6938724fb05b4ed61ea87e0b7d0939fccea0ddf13ce5ae33f859bcf6",
-      "version": "6.0.0"
+      "sha256": "7dba1e686787aef594249f06dac1a2dbbae7bfdfe87279575440bed004b3b43f",
+      "version": "7.1.1"
     },
     {
       "name": "webcolors",
@@ -635,8 +641,8 @@
     {
       "name": "zizmor",
       "path": "registry/zizmor.json",
-      "sha256": "562163b8f4e0a3bae6195baaef698e68c6d52b684518e5a44f54290d6ff90640",
-      "version": "1.30.1"
+      "sha256": "0078528d79c947b078edde90dab2c237b4463b2e9514d158500ced985e33172d",
+      "version": "1.33.1"
     }
   ],
   "python": "3.13.18"

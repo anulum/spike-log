@@ -262,7 +262,9 @@ def nonfinite_constant(_: str) -> None:
     raise Fault("policy_refusal")
 
 
-def validate_value(value: object, location: str | None = None) -> Json:
+def validate_value(
+    value: object, location: str | None = None, max_string: int = MAX_STRING
+) -> Json:
     """Check finite scalar Unicode, type, depth, string and total-value limits.
 
     Parameters
@@ -271,6 +273,8 @@ def validate_value(value: object, location: str | None = None) -> Json:
         Decoded candidate traversed iteratively, including dictionary keys and values.
     location : str | None
         Optional lexical input location used for a safe diagnostic; received values are never echoed.
+    max_string : int
+        Inclusive maximum UTF-8 byte count of one text.
 
     Returns
     -------
@@ -294,7 +298,7 @@ def validate_value(value: object, location: str | None = None) -> Json:
                 raise Fault("input_unicode_invalid", location)
             if INVALID_CONTROL.search(item):
                 raise Fault("input_unicode_invalid", location)
-            if len(item.encode("utf-8")) > MAX_STRING:
+            if len(item.encode("utf-8")) > max_string:
                 raise Fault("resource_limit", location)
         elif isinstance(item, dict):
             if any(not isinstance(key, str) for key in item):
@@ -310,7 +314,7 @@ def validate_value(value: object, location: str | None = None) -> Json:
     return cast(Json, value)
 
 
-def parse_json(data: bytes, location: str | None = None) -> Json:
+def parse_json(data: bytes, location: str | None = None, max_string: int = MAX_STRING) -> Json:
     """Parse bounded strict JSON without remote references or parser extensions.
 
     Parameters
@@ -319,6 +323,8 @@ def parse_json(data: bytes, location: str | None = None) -> Json:
         Original JSON bytes checked for input/token/depth budgets before native parsing.
     location : str | None
         Optional lexical input location used for a safe diagnostic; received values are never echoed.
+    max_string : int
+        Inclusive maximum UTF-8 byte count of one text.
 
     Returns
     -------
@@ -350,10 +356,10 @@ def parse_json(data: bytes, location: str | None = None) -> Json:
         )
     except (ValueError, RecursionError) as error:
         raise Fault("policy_refusal", location) from error
-    return validate_value(value, location)
+    return validate_value(value, location, max_string)
 
 
-def json_object(root: Path, name: str) -> dict[str, Json]:
+def json_object(root: Path, name: str, max_string: int = MAX_STRING) -> dict[str, Json]:
     """Read a strict JSON object, retaining the fixed input's lexical location.
 
     Parameters
@@ -362,6 +368,8 @@ def json_object(root: Path, name: str) -> dict[str, Json]:
         Repository directory supplying bounded local inputs; it does not supply executable tool paths.
     name : str
         Relative strict JSON file whose top-level value must be an object.
+    max_string : int
+        Inclusive maximum UTF-8 byte count of one text.
 
     Returns
     -------
@@ -373,7 +381,7 @@ def json_object(root: Path, name: str) -> dict[str, Json]:
     Fault
         Raised for unsafe/unavailable bytes, invalid JSON or a non-object root.
     """
-    value = parse_json(read_bytes(root, name), name)
+    value = parse_json(read_bytes(root, name), name, max_string)
     if not isinstance(value, dict):
         raise Fault("policy_refusal", name)
     return value

@@ -28,11 +28,11 @@ def coverage_only_python(tmp_path_factory: pytest.TempPathFactory) -> Path:
     directory = tmp_path_factory.mktemp("provenance-coverage-only")
     environment = directory / "environment"
     wheel = SOURCE / (
-        ".tool-cache/wheelhouse/coverage-7.16.2-cp313-cp313-"
+        ".tool-cache/wheelhouse/coverage-7.18.0-cp313-cp313-"
         "manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl"
     )
     assert hashlib.sha256(wheel.read_bytes()).hexdigest() == (
-        "4358b9c8c0125b460407f3017c6cce8156e904b32772c5630d27112f52bdbfe5"
+        "c81ae6c62807cca4aa5df15912f77c2c35584ed5f2b0273953f99789a98d6247"
     )
     python = producer_environment(environment, [wheel])
     return python
@@ -74,13 +74,13 @@ def test_actual_missing_distribution_metadata(tmp_path: Path) -> None:
     environment = tmp_path / "record-environment"
     wheel_names = [
         (
-            "coverage-7.16.2-cp313-cp313-manylinux1_x86_64."
+            "coverage-7.18.0-cp313-cp313-manylinux1_x86_64."
             "manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
-            "4358b9c8c0125b460407f3017c6cce8156e904b32772c5630d27112f52bdbfe5",
+            "c81ae6c62807cca4aa5df15912f77c2c35584ed5f2b0273953f99789a98d6247",
         ),
         (
-            "packaging-26.3-py3-none-any.whl",
-            "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+            "packaging-26.4-py3-none-any.whl",
+            "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
         ),
     ]
     wheels = []

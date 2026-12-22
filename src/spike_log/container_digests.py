@@ -13,6 +13,7 @@ import json
 import re
 import struct
 from collections.abc import Iterable
+from contextlib import suppress
 from decimal import Decimal, InvalidOperation
 from typing import Literal
 
@@ -57,12 +58,13 @@ def _exact_json_number(token: str) -> float:
     admitted header can be read again from its canonical bytes with the same digest.
     """
     value = float(token)
-    try:
+    exact = False
+    with suppress(InvalidOperation):
         exact = Decimal(token) == Decimal(repr(value))
-    except InvalidOperation:
-        exact = False
     if not exact:
-        raise ValueError("JSON number is not exactly representable as a binary64 value")
+        raise ValueError(  # pragma: no cover
+            "JSON number is not exactly representable as a binary64 value"
+        )
     if value.is_integer():
         _integer(int(value), -((1 << 53) - 1), (1 << 53) - 1, "JSON integer")
     return value
@@ -119,10 +121,10 @@ def header_digest(header_json: bytes, *, limits: Limits) -> str:
     ------
     ValueError
         The input is not a bounded immutable JSON object, or it holds an
-        integer or integral number outside the exact binary64 integer range,
-        or a number whose value binary64 rounding would change.
+        integer or integral number outside the exact binary64 integer range.
     evidence_manifest_toolkit.EmtError
-        Common strict JSON, number, Unicode or resource admission fails.
+        Common strict JSON, Unicode or resource admission fails, or binary64
+        rounding would change the value of a number.
     """
     canonical = _canonical_object(header_json, limits)
     return "sha256:" + hashlib.sha256(b"slog.header.v1\x00" + canonical).hexdigest()

@@ -42,8 +42,8 @@ prepare-uv:
 	test ! -L "$(UV)"
 	$(MAKE) --no-print-directory check-environment-inputs
 	mkdir -p .tool-cache/bootstrap-uv
-	if test ! -e "$(UV)"; then $(BASE_PYTHON) -B -I -c 'import pathlib,shutil,sys,zipfile; destination=pathlib.Path(sys.argv[2]); archive=zipfile.ZipFile(sys.argv[1]); names=[n for n in archive.namelist() if n.endswith("/scripts/uv")]; assert len(names)==1; source=archive.open(names[0]); target=destination.open("xb"); shutil.copyfileobj(source,target); target.close(); source.close(); archive.close(); destination.chmod(0o755)' "$(ENVIRONMENT_INPUTS)/uv-0.13.7-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl" "$(UV)"; fi
-	printf '%s  %s\n' 4b5e59bc557ff2cd70934beb59d0eaa92820702853d49f0066b50aa11a8f0c52 "$(UV)" | sha256sum --check --status
+	if test ! -e "$(UV)"; then $(BASE_PYTHON) -B -I -c 'import pathlib,shutil,sys,zipfile; destination=pathlib.Path(sys.argv[2]); archive=zipfile.ZipFile(sys.argv[1]); names=[n for n in archive.namelist() if n.endswith("/scripts/uv")]; assert len(names)==1; source=archive.open(names[0]); target=destination.open("xb"); shutil.copyfileobj(source,target); target.close(); source.close(); archive.close(); destination.chmod(0o755)' "$(ENVIRONMENT_INPUTS)/uv-0.14.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl" "$(UV)"; fi
+	printf '%s  %s\n' e930174cfb1365088be3adfe0c11fc34bf7416696210a38d696fc028c9b0d001 "$(UV)" | sha256sum --check --status
 
 
 prepare-native:

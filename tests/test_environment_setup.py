@@ -38,13 +38,13 @@ def test_full_environment_preserves_graph_and_shared_metadata(genuine_graph_pyth
     site = directory / "lib/python3.13/site-packages"
     expected = json.loads((SOURCE / "dependency-provenance.json").read_text())["packages"]
     metadata = sorted(site.glob("*.dist-info/METADATA"))
-    assert len(metadata) == len(expected) == 106
+    assert len(metadata) == len(expected) == 107
     assert all(
         path.stat().st_nlink > 1
         for path in metadata
-        if path.parent.name != "packaging-26.3.dist-info"
+        if path.parent.name != "packaging-26.4.dist-info"
     )
-    mutable = site / "packaging-26.3.dist-info/METADATA"
+    mutable = site / "packaging-26.4.dist-info/METADATA"
     retained = directory / "original-packaging-METADATA"
     assert mutable.read_bytes() == retained.read_bytes()
     assert mutable.stat().st_nlink == 1 and retained.stat().st_nlink > 1
@@ -136,7 +136,7 @@ def test_cold_bootstrap_creates_the_complete_locked_environment(inputs: Environm
     assert b"Failed to hardlink" not in result.stderr
     assert b"-m pip install" not in result.stdout
     metadata = list((root / ".venv").glob("lib/python3.13/site-packages/*.dist-info/METADATA"))
-    assert len(metadata) == 106 and all(path.stat().st_nlink > 1 for path in metadata)
+    assert len(metadata) == 107 and all(path.stat().st_nlink > 1 for path in metadata)
     observed = subprocess.run(
         [
             str(root / ".venv/bin/python"),

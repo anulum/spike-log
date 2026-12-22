@@ -41,6 +41,15 @@
       "function_sha256": "3b5e0ea59b9a73a6ce5776b839cc35a25eb3bad03f4a3cb42237a5fa79c78c24",
       "justification": "Toolkit asks for an object by digest alone only to acquire the authority behind a signature, and a slice is sealed without a signer.",
       "invariant_test": "tests/domain/test_guard_invariants.py::test_sealing_a_slice_asks_the_source_only_by_full_reference"
+    },
+    {
+      "path": "src/spike_log/container_digests.py",
+      "function": "_exact_json_number",
+      "pragma": "pragma: no cover",
+      "statement": "raise ValueError( # pragma: no cover \"JSON number is not exactly representable as a binary64 value\" )",
+      "function_sha256": "b68962d086f98555305741510c34cfc33b28cb56f6c90856dec48cbb01ca8f58",
+      "justification": "Toolkit reads the same bytes first and refuses every number whose exact decimal value differs from the shortest spelling of its binary64 value.",
+      "invariant_test": "tests/domain/test_guard_invariants.py::test_toolkit_refuses_every_number_that_rounding_would_change"
     }
   ]
 }

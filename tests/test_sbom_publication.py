@@ -60,7 +60,7 @@ def test_make_sbom_records_actual_complete_graph(native_sbom_root: Path) -> None
         json.loads((SOURCE / "dependency-provenance.json").read_bytes()),
     )
     expected = {entry["name"]: entry["version"] for entry in provenance["packages"]}
-    assert len(components) == len(actual) == len(expected) == 106
+    assert len(components) == len(actual) == len(expected) == 107
     assert actual == expected
 
 

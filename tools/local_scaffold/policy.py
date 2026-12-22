@@ -43,6 +43,7 @@ from .limits import MAX_FILE as MAX_FILE
 from .limits import MAX_INPUT as MAX_INPUT
 from .limits import MAX_PATH as MAX_PATH
 from .limits import MAX_REPORT as MAX_REPORT
+from .limits import MAX_RESPONSE_STRING as MAX_RESPONSE_STRING
 from .limits import MAX_STRING as MAX_STRING
 from .limits import MAX_TREE as MAX_TREE
 from .limits import MAX_TREE_DEPTH as MAX_TREE_DEPTH

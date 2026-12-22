@@ -111,7 +111,7 @@ installation binding, freshness and the immutable historical source declaration.
 
 The secret-scanner tests exercise the actual Make target, the configured native role and early public preflight refusal. They cover clean source, a detectable non-credential input, inline and fingerprint suppression, an absent producer and received suppression files or dangling links. Run this boundary with `python -m pytest -q tests/test_secret_scan.py`; it does not invoke the complete infrastructure test target.
 
-Run `python -m pytest -q tests/test_sbom_publication.py` for the actual SBOM Make boundary. Its positive case requires the complete 106-package locked development producer and compares every component; cache-parent, output-file and dangling-output controls must refuse before unrelated data is changed or created. This is local tooling evidence and carries no release or deployment claim.
+Run `python -m pytest -q tests/test_sbom_publication.py` for the actual SBOM Make boundary. Its positive case requires the complete 107-package locked development producer and compares every component; cache-parent, output-file and dangling-output controls must refuse before unrelated data is changed or created. This is local tooling evidence and carries no release or deployment claim.
 
 The SBOM target uses reproducible generation. Run
 `.venv/bin/python -m pytest -q tests/test_sbom_reproducibility.py` for the

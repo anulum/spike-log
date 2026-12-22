@@ -62,7 +62,7 @@ def check_local_dependency(record: dict[str, Json], lock: str, report: Report) -
         report.add("dependency_alignment.missing-hash", "requirements-dev.txt")
         return
     try:
-        distribution = importlib.metadata.distribution(cast(str, name))
+        distribution = importlib.metadata.distribution(name)
     except importlib.metadata.PackageNotFoundError as error:
         raise Fault("dependency_alignment.wrong-producer", "dependency-provenance.json") from error
     wheel_members(

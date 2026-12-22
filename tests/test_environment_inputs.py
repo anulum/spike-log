@@ -412,11 +412,11 @@ def test_actual_prepare_uv_extracts_and_retains_the_selected_native_producer(
     assert first.returncode == 0, (first.stdout, first.stderr)
     executable = inputs.root / ".tool-cache/bootstrap-uv/uv"
     assert hashlib.sha256(executable.read_bytes()).hexdigest() == (
-        "4b5e59bc557ff2cd70934beb59d0eaa92820702853d49f0066b50aa11a8f0c52"
+        "e930174cfb1365088be3adfe0c11fc34bf7416696210a38d696fc028c9b0d001"
     )
     version = subprocess.run([str(executable), "--version"], capture_output=True, timeout=10)
     assert version.returncode == 0, (version.stdout, version.stderr)
-    assert version.stdout.startswith(b"uv 0.13.7")
+    assert version.stdout.startswith(b"uv 0.14.0")
     assert not inputs.environment.exists()
     after = snapshot(inputs.root)
     assert all(after[name] == value for name, value in before.items())

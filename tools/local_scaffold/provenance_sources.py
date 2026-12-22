@@ -16,12 +16,12 @@ from pathlib import Path
 from typing import cast
 
 from .inputs import Json, json_object, parse_json, read_bytes
-from .policy import EXPECTED_GRAPH, LOCK_SHA256
+from .policy import EXPECTED_GRAPH, LOCK_SHA256, MAX_RESPONSE_STRING
 from .reports import Fault
 
 type SourceResponses = dict[str, tuple[str, dict[str, Json]]]
 
-DIRECT_REQUIREMENTS_SHA256 = "475e8f7028ac119b3ca8faeb2edf3e341e1e0f35fa2121101b56423f25d6ed0e"
+DIRECT_REQUIREMENTS_SHA256 = "0b25cc510dd5b9d4f67514087b3ead5317a5c9b9ec2833618bd9c0a9490013e3"
 
 
 def check_direct_requirements(root: Path) -> None:
@@ -88,7 +88,7 @@ def load(directory: Path) -> SourceResponses:
         digest = hashlib.sha256(data).hexdigest()
         if digest != entry["sha256"]:
             raise Fault("source_identity_mismatch", entry["path"])
-        response = parse_json(data, entry["path"])
+        response = parse_json(data, entry["path"], MAX_RESPONSE_STRING)
         if not isinstance(response, dict):
             raise Fault("configuration_invalid", entry["path"], 4)
         if (

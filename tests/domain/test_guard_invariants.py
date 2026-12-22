@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SPIKE-LOG — source and configuration provenance
 
-"""Prove why no input reaches the four guards that are excluded from coverage.
+"""Prove why no input reaches the five guards that are excluded from coverage.
 
 Each guard is kept in case the locked Toolkit's behaviour changes. A test here shows the
 behaviour the guard relies on, so the exclusion ends when Toolkit stops guaranteeing it:
@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from decimal import Context, Decimal
 from pathlib import Path
 from typing import Literal, get_type_hints
 
@@ -24,7 +25,9 @@ import pytest
 from evidence_manifest_toolkit import (
     BlobRef,
     Digest,
+    InputRefused,
     VerificationReport,
+    canonicalize_json,
     reference_bytes,
 )
 from evidence_manifest_toolkit.offline import OfflineStore
@@ -40,6 +43,7 @@ from spike_log.container.reader import inspect_wire
 from spike_log.container.replay import open_timed_replay
 from spike_log.container.slice import write_slice
 from spike_log.container.slice_plan import SlicePlan
+from spike_log.container_digests import header_digest
 from spike_log.container_schema import CONTAINER_SCHEMA_ID
 from tests.domain.common_launch_inputs import LAUNCH_LIMITS, CommonLaunch, common_launch
 from tests.domain.signed_report_inputs import ordinary_report
@@ -240,3 +244,33 @@ def test_sealing_a_slice_asks_the_source_only_by_full_reference(tmp_path: Path) 
         assert source.digests == []
         source.resolve_digest(parent.digest, max_bytes=65536)
         assert source.digests == [parent.digest]
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        5e-324,
+        2.2250738585072014e-308,
+        1e-6,
+        0.1,
+        1.5,
+        1e15,
+        2251799813685248.5,
+        1.7976931348623157e308,
+    ],
+)
+def test_toolkit_refuses_every_number_that_rounding_would_change(value: float) -> None:
+    """Show that Toolkit takes a number's shortest spelling and refuses both decimals beside it.
+
+    The two neighbours round to the same binary64 value, so nothing but their exact decimal
+    value tells them apart. A number beyond the decimal range is refused the same way.
+    """
+    shortest = Decimal(repr(value))
+    beside = Context(prec=40, Emin=-9999, Emax=9999)
+    changed = [str(beside.next_plus(shortest)), str(beside.next_minus(shortest))]
+    assert [float(token) for token in changed] == [value, value]
+    assert canonicalize_json(f"[{value!r}]".encode(), limits=LAUNCH_LIMITS)
+    for token in (*changed, "1e-9999999999999999999"):
+        with pytest.raises(InputRefused) as refusal:
+            header_digest(f'{{"x":{token}}}'.encode(), limits=LAUNCH_LIMITS)
+        assert refusal.value.reason.code == "unsupported_canonical_number"

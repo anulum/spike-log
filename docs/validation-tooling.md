@@ -356,7 +356,7 @@ correspondence, not signatures, remote attestation or physical custody.
 
 The POSIX publication tests use the pinned Ubuntu strace 6.8 fixture on Linux amd64. `make prepare-test-fixtures` prepares that fixture independently. Preparation verifies the package, executable and original third-party copyright; `dpkg-deb` extracts into the repository cache without installing a host package. The fixture traces only its own child processes and exercises real syscall errors and interruption boundaries. A missing fixture is unavailable, and cannot yield a passing test result.
 
-The retained dependency-refusal cache was constructed from the original 103-producer graph. It cannot qualify the 106-producer profile until its actual native input preparation and complete readback are migrated. A qualified cache avoids copying that environment on every run. Each use verifies the interpreter, complete installed versions and original METADATA digests. Exclusive locks protect intentional producer changes, and each case restores and rechecks the complete graph. An incomplete or changed cache remains a failure; the tests preserve it for inspection.
+The retained dependency-refusal cache was constructed from the original 103-producer graph. It cannot qualify the 107-producer profile until its actual native input preparation and complete readback are migrated. A qualified cache avoids copying that environment on every run. Each use verifies the interpreter, complete installed versions and original METADATA digests. Exclusive locks protect intentional producer changes, and each case restores and rechecks the complete graph. An incomplete or changed cache remains a failure; the tests preserve it for inspection.
 
 Run `make prepare-interpreter-fixture` for the genuine unsupported-patch case. It first runs `make prepare-test-wheels`, which prepares the verified packaging, coverage and PyYAML artefacts. Its independently pinned CPython 3.13.15 archive and copied executable exercise refusal below the reviewed `>=3.13.18,<3.14` range. The isolated environment contains only the two real producers needed for that early boundary: packaging and coverage, both installed from verified wheel bytes. The dependency guard refuses the actual interpreter before treating missing package producers as an availability problem.
 
@@ -486,6 +486,9 @@ and the two owner-source response records. Missing or changed bytes fail; no
 skip or substitute fixture. Its registry responses are third-party metadata
 under `LicenseRef-PyPI-Metadata`, and the inventory and source-provenance
 checks admit each one only by the digest the provenance pins.
+A registry response added there has an ownership note, `<file>.json.license`. The
+source check accepts one text for it, which names the publisher as the owner of the
+content and `LicenseRef-PyPI-Metadata` as the licence.
 
 ::: local_scaffold.provenance_sources
 
@@ -522,7 +525,9 @@ used by the focused identity tests. It is metadata test data and is not installe
 into the development environment. `make prepare-test-inputs` includes this step.
 
 Capture mode accepts a repository-relative `--inputs` directory. Each response
-uses the existing input cap of 1 MiB and a socket timeout of 10 seconds. The parent runs
+uses the existing input cap of 1 MiB and a socket timeout of 10 seconds. One text in a
+response, such as a package description, may have 256 KiB; other inputs keep the limit
+of 64 KiB for one text. The parent runs
 the fixed installed capture worker through the existing bounded process runner.
 Its default budget of 120 seconds includes worker startup, repository and installed
 source validation, response acquisition, publication, complete snapshot readback
@@ -644,7 +649,7 @@ The input directory preserves these original bytes under portable leaf names:
 
 | Leaf | Required original |
 | --- | --- |
-| `evidence_manifest_toolkit-0.0.0.dev0-py3-none-any.whl` | Common wheel, SHA-256 `4aaeeaaa866d71b0f8aa9bd5e6d4deba075eba4641906e78a5af9b1b50d0d27b` |
+| `evidence_manifest_toolkit-0.1.0-py3-none-any.whl` | Common wheel, SHA-256 `b3af6f043791c6217dd9cb1fd068280daa6f755dd9c3e8d8defdc4027ce8052b` |
 | `rfc8785-0.1.4+emt.1-py3-none-any.whl` | Maintained fork wheel, SHA-256 `e04761706fcbbb5f0afd5fa74a7e6ea7484ce97f073adb5372ab8ee93230c48e` |
 | `owner-source-inputs.json` | Complete original source manifest, with paths relative to the separately selected owner tree |
 | `common-build-producer.json` | Original Common build producer profile |
@@ -724,10 +729,10 @@ artefact-root meaning. Missing required originals remain failures.
 
 ## Committed local producer qualification
 
-The current environment contains 106 producers. The native advisory query contains
-the exact 104 registry packages; Common and the maintained RFC wheel remain
+The current environment contains 107 producers. The native advisory query contains
+the exact 105 registry packages; Common and the maintained RFC wheel remain
 separately bound local sources, with independent source security review. The
-current receipt binds every one of the 106 installed metadata bodies and the
+current receipt binds every one of the 107 installed metadata bodies and the
 registry graph. A local package is never assigned a fabricated registry clean row.
 
 Supply the complete flat original input directory at

@@ -26,7 +26,7 @@ PROJECT: Final = {
     "scripts": {"spike-log": "spike_log.cli.main:main"},
     "license": "AGPL-3.0-or-later",
     "license-files": ["LICENSE", "LICENSES/*.txt", "NOTICE.md"],
-    "dependencies": ["evidence-manifest-toolkit==0.0.0.dev0"],
+    "dependencies": ["evidence-manifest-toolkit==0.1.0"],
     "authors": [{"name": "Miroslav Šotek", "email": "protoscience@anulum.li"}],
 }
 POETRY: Final = {

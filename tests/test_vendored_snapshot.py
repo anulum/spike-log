@@ -18,6 +18,7 @@ from typing import cast
 import pytest
 
 from local_scaffold.inputs import Json
+from local_scaffold.limits import MAX_RESPONSE_STRING, MAX_STRING
 from local_scaffold.provenance_sources import load
 from local_scaffold.reports import Fault
 from tests.conftest import SOURCE, payload, run_guard
@@ -93,6 +94,77 @@ def test_gates_refuse_an_unpinned_snapshot_response(root: Path, gate: str, case:
     assert (code, SNAPSHOT + "/" + name) in [
         (reason["code"], reason["location"]) for reason in reasons
     ]
+
+
+def test_snapshot_loads_every_response_of_the_registry() -> None:
+    """The tracked snapshot loads, although one package description exceeds the general limit."""
+    sources = load(SOURCE / SNAPSHOT)
+    descriptions = [
+        cast(dict[str, Json], response["info"])["description"]
+        for _, response in sources.values()
+        if "info" in response
+    ]
+    longest = max(len(text.encode()) for text in descriptions if isinstance(text, str))
+    assert MAX_STRING < longest <= MAX_RESPONSE_STRING
+
+
+@pytest.mark.parametrize("excess", [0, 1])
+def test_response_texts_have_their_own_limit(tmp_path: Path, excess: int) -> None:
+    """A registry text of the exact limit loads and one more byte is refused.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Directory for a genuine copy of the snapshot.
+    excess : int
+        Bytes by which the description exceeds the limit.
+    """
+    snapshot = tmp_path / "provenance-inputs"
+    shutil.copytree(SOURCE / SNAPSHOT, snapshot)
+    response = json.loads((snapshot / REGISTRY).read_bytes())
+    response["info"]["description"] = "a" * (MAX_RESPONSE_STRING + excess)
+    data = json.dumps(response).encode()
+    (snapshot / REGISTRY).write_bytes(data)
+    index = json.loads((snapshot / "inputs.json").read_bytes())
+    for entry in index["packages"]:
+        if entry["path"] == REGISTRY:
+            entry["sha256"] = hashlib.sha256(data).hexdigest()
+    (snapshot / "inputs.json").write_text(json.dumps(index, sort_keys=True, indent=2) + "\n")
+    if excess:
+        with pytest.raises(Fault) as raised:
+            load(snapshot)
+        assert (raised.value.code, raised.value.location) == ("resource_limit", REGISTRY)
+    else:
+        assert load(snapshot)["packaging"][1] == response
+
+
+@pytest.mark.parametrize("case", ["complete", "own-licence", "no-publisher", "no-response"])
+def test_ownership_note_of_a_response_names_its_publisher(root: Path, case: str) -> None:
+    """The note beside a registry response passes only with its publisher and their licence.
+
+    Parameters
+    ----------
+    root : Path
+        Genuine isolated copy of the repository, whose snapshot has such a note.
+    case : str
+        The complete note, a note with the licence of this repository, a note without the
+        publisher, or a note beside no response.
+    """
+    note = SNAPSHOT + "/registry/ast-serialize.json.license"
+    text = (root / note).read_text(encoding="utf-8")
+    if case == "own-licence":
+        text = text.replace("LicenseRef-PyPI-Metadata", "AGPL-3.0-or-later")
+    elif case == "no-publisher":
+        text = "".join(line for line in text.splitlines(True) if "respective projects" not in line)
+    elif case == "no-response":
+        note = SNAPSHOT + "/registry/unlisted.json.license"
+    (root / note).write_text(text, encoding="utf-8")
+    report = payload(run_guard("source_provenance", root), 0 if case == "complete" else 2)
+    found = [
+        (reason["code"], reason["location"])
+        for reason in cast(list[dict[str, Json]], report["reasons"])
+    ]
+    assert (("source_provenance.wrong-notice", note) in found) == (case != "complete")
 
 
 def test_first_version_snapshot_refuses_local_source_records(tmp_path: Path) -> None:

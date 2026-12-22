@@ -39,7 +39,7 @@ def test_real_fresh_producer_and_offline_admission(audited_clone: Path) -> None:
     receipt = json.loads(receipt_bytes)
     assert receipt["generation"] == head["generation"]
     assert receipt["outcome"] == "clean" and receipt["native_exit"] == 0
-    assert receipt["component_count"] == 104
+    assert receipt["component_count"] == 105
     assert (
         datetime.fromisoformat(receipt["started_at"])
         <= datetime.fromisoformat(receipt["produced_at"])
@@ -50,7 +50,7 @@ def test_real_fresh_producer_and_offline_admission(audited_clone: Path) -> None:
         assert hashlib.sha256(data).hexdigest() == receipt[name]
     actual_audit = (audited_clone / ".tool-cache/security/pip-audit.json").read_bytes()
     assert hashlib.sha256(actual_audit).hexdigest() == receipt["audit_sha256"]
-    assert len(json.loads(actual_audit)["dependencies"]) == 104
+    assert len(json.loads(actual_audit)["dependencies"]) == 105
     before = snapshots(audited_clone)
     first = clone_dependency(audited_clone)
     second = clone_dependency(audited_clone)
@@ -171,7 +171,7 @@ def test_public_producer_native_startup_failures_retain_attempt(
     prior_receipt = json.loads(
         (store / "objects" / (prior["receipt_sha256"] + ".json")).read_bytes()
     )
-    assert prior_receipt["outcome"] == "clean" and prior_receipt["component_count"] == 104
+    assert prior_receipt["outcome"] == "clean" and prior_receipt["component_count"] == 105
     original_objects = {p.name: p.read_bytes() for p in (store / "objects").iterdir()}
     original_audit = (audited_clone / ".tool-cache/security/pip-audit.json").read_bytes()
     old_caches = {p.name for p in store.glob("http-*")}
@@ -383,10 +383,10 @@ def test_public_producer_genuine_deadline_retains_unavailable_attempt(
         assert receipt["component_count"] == 0 and receipt["audit_sha256"] is None
     else:
         assert receipt["native_exit"] == 0 and receipt["produced_at"] is not None
-        assert receipt["component_count"] == 104
+        assert receipt["component_count"] == 105
         assert receipt["audit_sha256"] == receipt["stdout_sha256"]
         actual_audit = (store / "objects" / (receipt["audit_sha256"] + ".json")).read_bytes()
-        assert len(json.loads(actual_audit)["dependencies"]) == 104
+        assert len(json.loads(actual_audit)["dependencies"]) == 105
     assert (audited_clone / ".tool-cache/security/pip-audit.json").read_bytes() == original_audit
     for name, data in objects.items():
         assert (store / "objects" / name).read_bytes() == data

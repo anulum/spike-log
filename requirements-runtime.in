@@ -6,4 +6,4 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SPIKE-LOG — source and configuration provenance
 
-evidence-manifest-toolkit==0.0.0.dev0
+evidence-manifest-toolkit==0.1.0

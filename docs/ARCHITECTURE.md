@@ -96,7 +96,7 @@ admission as the latest success.
 
 Source capture validates metadata, baseline and direct-input identity before
 creating its chosen directory. The destination parent must already exist.
-The fixed baseline determines 104 registry package/version URLs and two closed
+The fixed baseline determines 105 registry package/version URLs and two closed
 local wheel/source branches. Local packages require independently supplied
 original artefacts and owner inputs; no publisher URL or registry fallback is
 invented for them. Received responses select neither executable programs nor

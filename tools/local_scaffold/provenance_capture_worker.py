@@ -28,7 +28,7 @@ from .inputs import (
     require_byte_budget,
     root_directory,
 )
-from .policy import MAX_INPUT, PROVENANCE_SHA256
+from .policy import MAX_INPUT, MAX_RESPONSE_STRING, PROVENANCE_SHA256
 from .reports import DiagnosticLimit, Fault, Report
 
 
@@ -105,7 +105,7 @@ def capture_once(
         require_byte_budget(len(data), MAX_INPUT)
         path = package + ".json"
         publish(directory, path, data)
-        value = json_object(directory, path)
+        value = json_object(directory, path, MAX_RESPONSE_STRING)
         digest = hashlib.sha256(data).hexdigest()
         current: SourceResponses = {package: (digest, value)}
         package_record(record, current, artifacts=artifacts, owner=owner)

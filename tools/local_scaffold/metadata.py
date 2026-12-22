@@ -140,7 +140,7 @@ def check(root: Path, report: Report) -> dict[str, Json] | None:
         (
             "wrong-profile",
             metadata.get("domain_runtime_dependencies"),
-            ["evidence-manifest-toolkit==0.0.0.dev0"],
+            ["evidence-manifest-toolkit==0.1.0"],
         ),
     ]
     for condition, actual, expected in checks:

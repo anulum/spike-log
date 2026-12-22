@@ -19,11 +19,11 @@ checkout before anything is installed.
 
 The owner source is the public
 [evidence-manifest-toolkit](https://github.com/anulum/evidence-manifest-toolkit)
-repository at commit `da9e904b0075bbc72f4b595bff6b60cf9b427455`.
+repository at commit `c1dfccd230295001b080e770456ef3399d05f258`.
 
 | File | Content |
 | --- | --- |
-| `evidence_manifest_toolkit-0.0.0.dev0-py3-none-any.whl` | First-party wheel built from the owner source |
+| `evidence_manifest_toolkit-0.1.0-py3-none-any.whl` | First-party wheel built from the owner source |
 | `rfc8785-0.1.4+emt.1-py3-none-any.whl` | Maintained wheel, Apache-2.0, from the owner source's vendored build |
 | `owner-source-inputs.json` | Every file of the owner commit: path, byte count and SHA-256 |
 | `common-wheel-source-identity.json` | The wheel's product files, each equal to its owner source file |
@@ -35,7 +35,7 @@ repository at commit `da9e904b0075bbc72f4b595bff6b60cf9b427455`.
 
 The first-party wheel and its sdist were built from `git archive` of the
 owner commit with the owner source's pinned backend, `poetry-core` 2.5.0,
-under CPython 3.13.18 and `SOURCE_DATE_EPOCH=1793779662`. The same
+under CPython 3.13.18 and `SOURCE_DATE_EPOCH=1797954326`. The same
 procedure rebuilds the wheel from the sdist byte for byte.
 
 The owner commit, the vendored manifest and the records derived from it

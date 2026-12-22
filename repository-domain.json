@@ -2,7 +2,7 @@
   "capabilities": [],
   "claims": [],
   "domain_runtime_dependencies": [
-    "evidence-manifest-toolkit==0.0.0.dev0"
+    "evidence-manifest-toolkit==0.1.0"
   ],
   "evidence_maturity": "architecture_only",
   "lifecycle": "public_repository",
@@ -16,7 +16,7 @@
   "tooling_python": {
     "actual_version": "3.13.18",
     "design_baseline": "3.13",
-    "development_lock_sha256": "28d161cb2e9c33e132641bcbd8ac3d365f9d9e3bd6c5930630a919866992aca7",
+    "development_lock_sha256": "f9d3359d74c5cf1fe270bc69c0d11eb91453bfd3826009bc636ee4e40953c16f",
     "supported_range": ">=3.13.18,<3.14"
   },
   "validation_profile": {

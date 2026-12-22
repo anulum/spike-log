@@ -104,7 +104,7 @@
     },
     "domain_runtime_dependencies": {
       "const": [
-        "evidence-manifest-toolkit==0.0.0.dev0"
+        "evidence-manifest-toolkit==0.1.0"
       ]
     }
   }

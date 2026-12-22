@@ -21,6 +21,19 @@ SNAPSHOT = "vendor/provenance-inputs/"
 SECTIONS = ("registry", "local")
 """Snapshot subdirectories: original registry responses, and owner-source response records."""
 
+RESPONSE_NOTE = """SPDX-License-Identifier: LicenseRef-PyPI-Metadata
+Commercial license available
+© Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+© Code 2020–2026 Miroslav Šotek. All rights reserved.
+ORCID: 0009-0009-3560-0851
+Contact: www.anulum.li | protoscience@anulum.li
+SPIKE-LOG — selection and storage of this record; its content belongs to its publisher
+SPDX-FileCopyrightText: 1996-2026 Miroslav Šotek <protoscience@anulum.li> (concepts)
+SPDX-FileCopyrightText: 2020-2026 Miroslav Šotek <protoscience@anulum.li> (code)
+SPDX-FileCopyrightText: The respective projects, as published on the Python Package Index
+"""
+"""The one ownership note that a registry response may carry: its publisher and their licence."""
+
 
 def is_snapshot_response(name: str) -> bool:
     """Return whether a tracked filename is one response of the vendored provenance snapshot.
@@ -42,6 +55,24 @@ def is_snapshot_response(name: str) -> bool:
         and len(parts) == 2
         and parts[0] in SECTIONS
         and parts[1].endswith(".json")
+    )
+
+
+def is_response_note(name: str) -> bool:
+    """Return whether a tracked filename is the ownership note of a registry response.
+
+    Parameters
+    ----------
+    name : str
+        Tracked repository-relative filename.
+
+    Returns
+    -------
+    bool
+        ``True`` only for ``vendor/provenance-inputs/registry/<file>.json.license``.
+    """
+    return name.startswith(SNAPSHOT + "registry/") and is_snapshot_response(
+        name.removesuffix(".license")
     )
 
 

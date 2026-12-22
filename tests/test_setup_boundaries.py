@@ -69,9 +69,9 @@ from tests.conftest import SOURCE
         for name in (
             ".tool-cache",
             ".tool-cache/wheelhouse",
-            ".tool-cache/wheelhouse/packaging-26.3-py3-none-any.whl",
-            ".tool-cache/wheelhouse/coverage-7.16.2-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
-            ".tool-cache/wheelhouse/pyyaml-6.0.3-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+            ".tool-cache/wheelhouse/packaging-26.4-py3-none-any.whl",
+            ".tool-cache/wheelhouse/coverage-7.18.0-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+            ".tool-cache/wheelhouse/pyyaml-6.0.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
         )
     ]
     + [
@@ -107,7 +107,7 @@ from tests.conftest import SOURCE
             ".tool-cache/native-fixtures/cpython-3.14.7/guard-environment-uv/bin/python",
             ".tool-cache/native-fixtures/cpython-3.14.7/installer-cache",
             ".tool-cache/wheelhouse",
-            ".tool-cache/wheelhouse/coverage-7.16.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+            ".tool-cache/wheelhouse/coverage-7.18.0-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
         )
     ],
 )

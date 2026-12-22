@@ -100,7 +100,7 @@ def test_locks_and_provenance_pin_the_vendored_wheels() -> None:
     )
     packages = cast(list[dict[str, Json]], provenance["packages"])
     for name, filename in (
-        ("evidence-manifest-toolkit", "evidence_manifest_toolkit-0.0.0.dev0-py3-none-any.whl"),
+        ("evidence-manifest-toolkit", "evidence_manifest_toolkit-0.1.0-py3-none-any.whl"),
         ("rfc8785", "rfc8785-0.1.4+emt.1-py3-none-any.whl"),
     ):
         digest = hashlib.sha256((VENDORED / filename).read_bytes()).hexdigest()
@@ -112,6 +112,19 @@ def test_locks_and_provenance_pin_the_vendored_wheels() -> None:
             assert "--hash=sha256:" + digest in (SOURCE / lock).read_text(encoding="utf-8")
     lock_digest = hashlib.sha256((SOURCE / "requirements-dev.txt").read_bytes()).hexdigest()
     assert provenance["lock_sha256"] == lock_digest
+
+
+def test_notes_state_the_build_that_the_records_carry() -> None:
+    """The notes name the owner commit, build time and wheels of the vendored records."""
+    notes = (VENDORED / "README.md").read_text(encoding="utf-8")
+    build = cast(
+        dict[str, Json], json.loads((VENDORED / "common-build-producer.json").read_bytes())
+    )
+    assert re.findall(r"commit `([0-9a-f]{40})`", notes) == [build["commit"]]
+    assert re.findall(r"`SOURCE_DATE_EPOCH=(\d+)`", notes) == [str(build["source_date_epoch"])]
+    assert set(re.findall(r"`([\w.+-]+\.whl)`", notes)) == {
+        path.name for path in VENDORED.glob("*.whl")
+    }
 
 
 @pytest.mark.parametrize(

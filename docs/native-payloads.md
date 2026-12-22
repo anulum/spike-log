@@ -135,8 +135,8 @@ Original numeric integer tokens outside the exact safe JSON interval
 Integral values must be in the safe interval regardless of token spelling, so
 `9007199254740992.0`, `1e20` and `1e+21` are refused like `9007199254740992`.
 Every admitted header can be read again from its canonical bytes with the same
-digest. The converse does not hold: a header refused as lossy, such as
-`{"x":1e-400}`, canonicalises to `{"x":0}`, which is admitted.
+digest. A number that rounding would change, such as `1e-400`, has no canonical
+bytes: the Toolkit refuses it as `unsupported_canonical_number`.
 Native wide counts and ticks still use their schema-defined decimal strings.
 Canonical DVS columns require exactly 15 bytes per event. A metadata payload's
 actual positive length is hashed; null bounds are never replaced with 0.

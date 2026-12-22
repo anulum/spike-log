@@ -31,9 +31,28 @@ SPIKE-LOG — source and configuration provenance
 - A native selection writes a `max_units` above 9007199254740991 as a decimal string,
   because a JSON number of that size can lose digits. Smaller bounds are written as
   before, and the reader still takes numbers.
+- The runtime dependency `evidence-manifest-toolkit` moves from 0.0.0.dev0 to 0.1.0. With
+  it, `pycryptodome` moves from 3.24.0 to 4.8.0 and `rpds-py` from 2026.6.3 to 2026.9.1.
+- The toolkit now refuses a JSON number that binary64 rounding would change. Digests and
+  schema validation therefore raise its `InputRefused` with the code
+  `unsupported_canonical_number` instead of `ValueError`, and a selection that states
+  such a number is refused.
+- The development lock moves 57 further packages to their newest compatible releases and
+  gains `ast-serialize`, which mypy requires. The test preparation fetches the
+  locked `pyyaml` wheel, 6.0.5 instead of 6.0.3.
+- A registry response added to the vendored snapshot has an ownership note beside it. The
+  source check accepts one text for that note, which names the publisher and
+  `LicenseRef-PyPI-Metadata`.
 
 ### Fixed
 
+- Signature checks accept four valid Ed25519 encodings, those with the y coordinates 3
+  and 4, which the former signature provider refused.
+- The notes on the vendored toolkit wheel state the build time that its records carry.
+  A test compares both.
+- The provenance tools read registry responses with texts of up to 256 KiB. The package
+  description of `watchdog` 7.1.1 exceeds the former limit of 64 KiB, which stopped
+  `make prepare-provenance-inputs`. Other inputs keep the former limit.
 - The licence change tests give the licence checker at least 56 seconds instead of
   four, so a busy machine no longer fails them.
 - Two tests that watch system calls have wider time limits, so a busy machine no

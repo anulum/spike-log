@@ -143,10 +143,10 @@ def validate_container_schema(container_json: bytes, *, limits: Limits) -> tuple
     ------
     ValueError
         The input is not a bounded immutable JSON object, or contains an
-        integer or integral number outside the exact binary64 integer range,
-        or a number whose value binary64 rounding would change.
+        integer or integral number outside the exact binary64 integer range.
     evidence_manifest_toolkit.EmtError
-        Common strict JSON parsing, Unicode or resource admission fails.
+        Common strict JSON parsing, Unicode or resource admission fails, or
+        binary64 rounding would change the value of a number.
     """
     canonical = _canonical_object(container_json, limits)
     document: object = json.loads(canonical)

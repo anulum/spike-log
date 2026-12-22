@@ -23,6 +23,9 @@ MAX_VALUES: Final = 100_000
 MAX_STRING: Final = 65_536
 
 
+MAX_RESPONSE_STRING: Final = 262_144
+
+
 MAX_ENTRIES: Final = 4_096
 
 

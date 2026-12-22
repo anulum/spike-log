@@ -1,30 +1,30 @@
 {
   "build_inputs": [
     {
-      "bytes": 1409,
+      "bytes": 1399,
       "path": "common-build-producer.json",
-      "sha256": "02711963cb0aca5be6a7a8543921b24e62724aeb1d1661503512f9116154adbe"
+      "sha256": "1db43ae504080008f44f66519e9c6669858cc6efb79317d60fb7c518ca534613"
     },
     {
-      "bytes": 47182,
+      "bytes": 49815,
       "path": "common-wheel-source-identity.json",
-      "sha256": "ebb6bc502432f0157ef7a1e2320fcc6cd3517bc2b1ac883069bf1f899081ee0a"
+      "sha256": "41c7903442f51c6215e353dbe8f5ec8dcb9734d7c3fc40121bd69ee4c0da31e4"
     },
     {
       "bytes": 710,
       "path": "common-sdist-rebuild-identity.json",
-      "sha256": "ae02f066474a967000f687b61395a801c30520f2e492061884e0372b7598b370"
+      "sha256": "c68c93cdf497fc8dd056f44c906412fa4f51fd2c995f2f1778bfcf2e8692ee66"
     }
   ],
   "owner_manifest": {
-    "bytes": 122086,
+    "bytes": 132597,
     "path": "owner-source-inputs.json",
-    "sha256": "efc91c106ec282d3b9cf52292c2bfd56a6692431c776242d7e6f36e0b296ffd6"
+    "sha256": "a3bd878e075d303c611efbb37895c6a67ab5554668b955ff269232e88c8422b8"
   },
   "source_kind": "first_party_wheel",
   "wheel": {
-    "bytes": 474310,
-    "path": "evidence_manifest_toolkit-0.0.0.dev0-py3-none-any.whl",
-    "sha256": "4aaeeaaa866d71b0f8aa9bd5e6d4deba075eba4641906e78a5af9b1b50d0d27b"
+    "bytes": 489578,
+    "path": "evidence_manifest_toolkit-0.1.0-py3-none-any.whl",
+    "sha256": "b3af6f043791c6217dd9cb1fd068280daa6f755dd9c3e8d8defdc4027ce8052b"
   }
 }

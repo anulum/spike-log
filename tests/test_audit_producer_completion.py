@@ -60,7 +60,7 @@ def completed_audit_output(trace: bytes, process: int) -> bytes | None:
     Returns
     -------
     bytes or None
-        Complete original JSON for all 104 components, or None before it was emitted.
+        Complete original JSON for all 105 components, or None before it was emitted.
     """
     pattern = re.compile(
         rb"^" + str(process).encode() + rb'\s+write\(1, ("(?:[^"\\]|\\.)*"), (\d+)\)\s+=\s+(\d+)',
@@ -78,7 +78,7 @@ def completed_audit_output(trace: bytes, process: int) -> bytes | None:
     except json.JSONDecodeError:
         return None
     assert set(value) == {"dependencies", "fixes"}
-    assert len(value["dependencies"]) == 104
+    assert len(value["dependencies"]) == 105
     return original
 
 
@@ -166,13 +166,13 @@ def test_real_audit_completion_never_admits_a_failed_attempt(
     assert hashlib.sha256(receipt_bytes).hexdigest() == head["receipt_sha256"]
     receipt = json.loads(receipt_bytes)
     assert receipt["generation"] == head["generation"]
-    assert receipt["outcome"] == "refused" and receipt["component_count"] == 104
+    assert receipt["outcome"] == "refused" and receipt["component_count"] == 105
     assert receipt["native_exit"] == (-15 if mode == "complete-output-interruption" else 0)
     assert receipt["produced_at"] is not None
     assert receipt["audit_sha256"] == receipt["stdout_sha256"]
     original_output = (store / "objects" / (receipt["stdout_sha256"] + ".json")).read_bytes()
     assert hashlib.sha256(original_output).hexdigest() == receipt["stdout_sha256"]
-    assert len(json.loads(original_output)["dependencies"]) == 104
+    assert len(json.loads(original_output)["dependencies"]) == 105
 
 
 def native_audit_identity(process: int, root: Path) -> str:
@@ -344,5 +344,5 @@ def test_real_corrupted_audit_pipe_preserves_diagnostic_exhaustion(
     assert hashlib.sha256(delivered).hexdigest() == receipt["stdout_sha256"]
     assert delivered == prefix + original + suffix
     assert len(json.loads(delivered)["dependencies"]) == 301
-    assert len(json.loads(original)["dependencies"]) == 104
+    assert len(json.loads(original)["dependencies"]) == 105
     assert not (Path("/proc") / str(process)).exists()
