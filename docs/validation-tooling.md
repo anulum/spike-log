@@ -128,7 +128,7 @@ event-stream runtime.
 
 ## Other validation operations
 
-Public guard commands are documented in `VALIDATION.md` in the source root. Each leaf emits the exact seven-field local diagnostic report. The aggregate requires18roles including actual production Bandit scanning. Received INI configuration and inline nosec comments cannot suppress required source findings. Inventory has separate generation and verification operations; preflight never generates or recursively invokes itself. The process API accepts explicitly trusted argument lists and qualifies only orchestration when tested with finite child programs.
+Public guard commands are documented in `VALIDATION.md` in the source root. Each leaf emits the exact seven-field local diagnostic report. The aggregate requires 18 roles including actual production Bandit scanning. Received INI configuration and inline nosec comments cannot suppress required source findings. Inventory has separate generation and verification operations; preflight never generates or recursively invokes itself. The process API accepts explicitly trusted argument lists and qualifies only orchestration when tested with finite child programs.
 
 `make quality` and the native documentation role enforce the full Ruff `D`
 rules with the NumPy convention. `make test` defaults to serial execution
@@ -334,7 +334,7 @@ The ordinary dependency consumer is offline and read-only. Preflight does not
 implicitly produce admission as a repair. Its complete test role can execute
 explicit network-backed owning tests and is not a network-free operation.
 The dependency guard compares received audit bytes with the independent latest clean local
-receipt, enforce the original24hour lifetime and5minute future allowance, and
+receipt, enforce the original 24-hour lifetime and 5-minute future allowance, and
 check every component and vulnerability. Source, graph, interpreter or
 installation changes invalidate admission. A copied foreign store is not
 automatically trusted locally. Missing, pending, interrupted and expired
@@ -356,7 +356,7 @@ correspondence, not signatures, remote attestation or physical custody.
 
 The POSIX publication tests use the pinned Ubuntu strace 6.8 fixture on Linux amd64. `make prepare-test-fixtures` prepares that fixture independently. Preparation verifies the package, executable and original third-party copyright; `dpkg-deb` extracts into the repository cache without installing a host package. The fixture traces only its own child processes and exercises real syscall errors and interruption boundaries. A missing fixture is unavailable, and cannot yield a passing test result.
 
-The retained dependency-refusal cache was constructed from the original103-producer graph. It cannot qualify the106-producer profile until its actual native input preparation and complete readback are migrated. A qualified cache avoids copying that environment on every run. Each use verifies the interpreter, complete installed versions and original METADATA digests. Exclusive locks protect intentional producer changes, and each case restores and rechecks the complete graph. An incomplete or changed cache remains a failure; the tests preserve it for inspection.
+The retained dependency-refusal cache was constructed from the original 103-producer graph. It cannot qualify the 106-producer profile until its actual native input preparation and complete readback are migrated. A qualified cache avoids copying that environment on every run. Each use verifies the interpreter, complete installed versions and original METADATA digests. Exclusive locks protect intentional producer changes, and each case restores and rechecks the complete graph. An incomplete or changed cache remains a failure; the tests preserve it for inspection.
 
 Run `make prepare-interpreter-fixture` for the genuine unsupported-patch case. It first runs `make prepare-test-wheels`, which prepares the verified packaging, coverage and PyYAML artefacts. Its independently pinned CPython 3.13.15 archive and copied executable exercise refusal below the reviewed `>=3.13.18,<3.14` range. The isolated environment contains only the two real producers needed for that early boundary: packaging and coverage, both installed from verified wheel bytes. The dependency guard refuses the actual interpreter before treating missing package producers as an availability problem.
 
@@ -411,7 +411,7 @@ publication tests retain that boundary's existing acceptance scope.
 The sparse-tool availability fixture installs exactly packaging, coverage and PyYAML from the verified wheel cache. `make prepare-test-wheels` downloads a missing original artefact through its pinned HTTPS URL and checks every wheel digest, including existing cached files. Symbolic wheel paths and corrupt cached bytes are refused. This prepares an intentionally incomplete graph for refusal tests; it does not qualify that graph as the complete development environment.
 
 
-The dedicated tests/test_static_security.py boundary runs actual Make and the configured native scanner on clean source and a known assert finding, including inline/receivedINI suppression attempts. Its public finite-plan case uses genuine configuredBandit and17explicit harmless children solely for orchestration; this does not execute or qualify the other native tools.
+The dedicated tests/test_static_security.py boundary runs actual Make and the configured native scanner on clean source and a known assert finding, including inline/received INI suppression attempts. Its public finite-plan case uses genuine configured Bandit and 17 explicit harmless children solely for orchestration; this does not execute or qualify the other native tools.
 
 
 Current native Python collection covers tools, tests and the enrolled src/spike_log namespace. The exact empty py.typed marker is data and has its own ownership notice. Python outside those roots, hidden source path components and uppercase Python extensions refuse as scan_incomplete; adding another runtime, example root or language requires native gate enrollment in the same change. Required Ruff lint, format and documentation checks ignore received Git exclusions: a received ignore rule cannot hide maintained source from those native roles, Make quality or the corresponding hooks.

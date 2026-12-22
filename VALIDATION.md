@@ -81,12 +81,16 @@ does not grant domain, certification, publication or hardware acceptance.
 The source-analysis and static-security Make targets run actual production
 Bandit scanning. The configured python_security role has the same all-finding
 policy, ignores inline nosec comments and uses a fixed empty INI source.
-Preflight requires18roles; older17role reports cannot satisfy the complete
+Preflight requires 18 roles; older 17-role reports cannot satisfy the complete
 current plan. Its seven-field wire shape is unchanged. The three standalone provenance modes
 do not add aggregate roles or imply that every role ran.
 
-The complete preflight Make target includes the full test suite and belongs
-to authorised CI or explicit pre-publication validation. Ordinary local work
+Preflight gives each role 120 seconds and the complete run 600. The role
+`infrastructure_tests_coverage` starts the complete test suite, which needs
+longer, so on the complete checkout it reports `tool_timeout` and preflight exits
+with 3. Only `make test` or the hosted shards give the result of the suite. The
+complete preflight Make target belongs to authorised CI or explicit
+pre-publication validation. Ordinary local work
 uses the relevant commands and serial targeted tests. Both the Make test
 command and configured test role measure all maintained Python under
 <code>tools</code> and <code>tests</code>, with branches and the unchanged 100%
@@ -107,7 +111,7 @@ installation binding, freshness and the immutable historical source declaration.
 
 The secret-scanner tests exercise the actual Make target, the configured native role and early public preflight refusal. They cover clean source, a detectable non-credential input, inline and fingerprint suppression, an absent producer and received suppression files or dangling links. Run this boundary with `python -m pytest -q tests/test_secret_scan.py`; it does not invoke the complete infrastructure test target.
 
-Run `python -m pytest -q tests/test_sbom_publication.py` for the actual SBOM Make boundary. Its positive case requires the complete106locked development producer and compares every component; cache-parent, output-file and dangling-output controls must refuse before unrelated data is changed or created. This is local tooling evidence and carries no release or deployment claim.
+Run `python -m pytest -q tests/test_sbom_publication.py` for the actual SBOM Make boundary. Its positive case requires the complete 106-package locked development producer and compares every component; cache-parent, output-file and dangling-output controls must refuse before unrelated data is changed or created. This is local tooling evidence and carries no release or deployment claim.
 
 The SBOM target uses reproducible generation. Run
 `.venv/bin/python -m pytest -q tests/test_sbom_reproducibility.py` for the

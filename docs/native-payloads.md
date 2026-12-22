@@ -72,8 +72,8 @@ integer widths; actual wire fields retain their format bounds.
 
 ## Logical source records
 
-A timed record contains one signed64 tick followed by one unsigned64
-source-scoped logical-unit ID, little-endian, exactly16bytes. The earlier plan
+A timed record contains one signed 64-bit tick followed by one unsigned 64-bit
+source-scoped logical-unit ID, little-endian, exactly 16 bytes. The earlier plan
 distinguishes neurons from binary output channels. Unit IDs are never DVS pixel
 coordinates, and matching integers from different populations do not establish
 a shared identity.
