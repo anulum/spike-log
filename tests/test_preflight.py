@@ -125,7 +125,7 @@ def test_original_async_execution_call_remains_compatible(root: Path) -> None:
         execute(
             [sys.executable, "-I", "-c", "import sys;print('owned-output');sys.exit(7)"],
             root,
-            time.monotonic() + 2,
+            time.monotonic() + CHILD_SECONDS,
             0.2,
             observation,
         )
@@ -248,13 +248,14 @@ def test_shared_budget_is_finite_configuration(root: Path, duration: float) -> N
 def test_group_reaping_preserves_unrelated_process(root: Path) -> None:
     """Real timed-out grandchildren are reaped while an unrelated sentinel lives."""
     sentinel = subprocess.Popen(
-        [sys.executable, "-c", "import time;time.sleep(30)"], start_new_session=True
+        [sys.executable, "-c", "import time;time.sleep(600)"], start_new_session=True
     )
     pidfile = root / "grandchild.pid"
-    code = "import subprocess,sys,time,pathlib;child=subprocess.Popen([sys.executable,'-c','import time;time.sleep(30)']);pathlib.Path(sys.argv[1]).write_text(str(child.pid));time.sleep(30)"
+    # The limit leaves a busy machine time to start both processes; the three sleep far longer.
+    code = "import subprocess,sys,time,pathlib;child=subprocess.Popen([sys.executable,'-c','import time;time.sleep(600)']);pathlib.Path(sys.argv[1]).write_text(str(child.pid));time.sleep(600)"
     try:
         with pytest.raises(Fault) as error:
-            run_process([sys.executable, "-I", "-c", code, str(pidfile)], root, 2)
+            run_process([sys.executable, "-I", "-c", code, str(pidfile)], root, 10)
         assert error.value.exit_code == 3
         assert sentinel.poll() is None
         assert not Path("/proc/" + pidfile.read_text()).exists()

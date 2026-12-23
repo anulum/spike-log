@@ -145,7 +145,7 @@ from local_scaffold.audit_context import context
 from local_scaffold.reports import Fault,Report
 ready,resume,output=map(Path,sys.argv[2:])
 ready.write_bytes(b'actual-context-api-imported\\n')
-deadline=time.monotonic()+10
+deadline=time.monotonic()+120
 while not resume.exists():
     assert time.monotonic()<deadline
     time.sleep(0.001)
@@ -171,7 +171,7 @@ sys.exit(report.emit(True))
             command, cwd=audited_clone, stdout=subprocess.PIPE, stderr=subprocess.PIPE
         ) as process:
             try:
-                deadline = monotonic() + 10
+                deadline = monotonic() + CHILD_SECONDS
                 while not ready.exists():
                     assert process.poll() is None
                     assert monotonic() < deadline

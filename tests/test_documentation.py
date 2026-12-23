@@ -471,7 +471,7 @@ def test_actual_documentation_interruption_cleans_owned_output(root: Path) -> No
         stderr=subprocess.PIPE,
     )
     try:
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + CHILD_SECONDS
         while not list((root / ".tool-cache").glob("docs-*")):
             assert process.poll() is None, "Renderer exited before the interruption boundary."
             assert time.monotonic() < deadline
