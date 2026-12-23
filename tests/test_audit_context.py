@@ -20,6 +20,7 @@ from local_scaffold.audit_context import policy_digest
 from local_scaffold.inputs import Json
 from local_scaffold.reports import Fault
 from tests.conftest import (
+    CHILD_SECONDS,
     SOURCE,
     adverse_audit_receipt,
     clone_dependency,
@@ -195,7 +196,7 @@ sys.exit(report.emit(True))
                         assert changed != original
                         metadata.write_bytes(changed)
                 resume.write_bytes(b"invoke-actual-context\n")
-                stdout, stderr = process.communicate(timeout=30)
+                stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
                 record = payload(
                     subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr),
                     0 if transition == "unchanged" else 2,
@@ -245,7 +246,7 @@ sys.exit(report.emit(True))
                     assert not output.exists()
             finally:
                 process.terminate()
-                process.wait(timeout=5)
+                process.wait(timeout=CHILD_SECONDS)
                 if held.exists():
                     if metadata.exists():
                         metadata.rename(tmp_path / "actual-adverse-METADATA.preserved")
@@ -279,7 +280,7 @@ sys.exit(report.emit(True))
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     record = payload(result, 2)
     assert record["reasons"] == [

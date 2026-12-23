@@ -25,7 +25,7 @@ from coverage import CoverageData
 
 from local_scaffold.provenance_capture import capture
 from local_scaffold.reports import Fault, Report
-from tests.conftest import SOURCE, payload
+from tests.conftest import CHILD_SECONDS, SOURCE, payload
 from tests.test_provenance_local import INPUTS, OWNER
 from tests.test_provenance_reproduction import invoke, reproduction_root, source_cohort
 
@@ -102,7 +102,7 @@ def test_actual_make_budget_forwarding(repository_scratch: Callable[[str], Path]
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 2
     value = json.loads(result.stdout.splitlines()[-1])
@@ -157,14 +157,20 @@ def test_genuine_missing_worker_is_unavailable(
         *arguments,
     ]
     payload(
-        subprocess.run(command, cwd=SOURCE, env=environment, capture_output=True, timeout=30), 0
+        subprocess.run(
+            command, cwd=SOURCE, env=environment, capture_output=True, timeout=CHILD_SECONDS
+        ),
+        0,
     )
     worker = reproduction_root / "tools/local_scaffold/provenance_capture_worker.py"
     before = worker.read_bytes()
     retained = tmp_path / "retained-worker.py"
     worker.rename(retained)
     result = payload(
-        subprocess.run(command, cwd=SOURCE, env=environment, capture_output=True, timeout=30), 3
+        subprocess.run(
+            command, cwd=SOURCE, env=environment, capture_output=True, timeout=CHILD_SECONDS
+        ),
+        3,
     )
     assert cast(list[dict[str, object]], result["reasons"])[0]["code"] == "tool_unavailable"
     assert retained.read_bytes() == before
@@ -175,7 +181,7 @@ def test_genuine_missing_worker_is_unavailable(
         cwd=SOURCE,
         env=environment,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert combined.returncode == 0, (combined.stdout, combined.stderr)
     actual = CoverageData(basename=str(measured / "data"))

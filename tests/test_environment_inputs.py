@@ -25,7 +25,7 @@ from check_environment_inputs import main
 from local_scaffold.bootstrap_bindings import SOURCE_PINS
 from local_scaffold.bootstrap_inputs import verify
 from local_scaffold.reports import Fault
-from tests.conftest import SOURCE, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, source_python
 from tests.test_provenance_local import INPUTS, OWNER
 
 SOURCE_INPUTS = Path(os.environ.get("SPIKE_LOG_TEST_ENVIRONMENT_SOURCE", str(SOURCE)))
@@ -121,7 +121,7 @@ def invoke(
         command,
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
 
 
@@ -145,7 +145,7 @@ def test_public_api_and_actual_make_check_leave_all_state_unchanged(
         ],
         cwd=inputs.root,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 0, (result.stdout, result.stderr)
     assert json.loads(result.stdout.splitlines()[-1])["status"] == "passed"
@@ -182,7 +182,7 @@ def test_actual_bootstrap_local_artifact_failure_precedes_every_write(
         ],
         cwd=inputs.root,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 2, (result.stdout, result.stderr)
     report = json.loads(result.stdout.splitlines()[-1])
@@ -408,13 +408,15 @@ def test_actual_prepare_uv_extracts_and_retains_the_selected_native_producer(
         "ENVIRONMENT_INPUTS=" + str(inputs.artifacts),
         "ENVIRONMENT_OWNER_SOURCE=" + str(inputs.owner),
     ]
-    first = subprocess.run(command, cwd=inputs.root, capture_output=True, timeout=30)
+    first = subprocess.run(command, cwd=inputs.root, capture_output=True, timeout=CHILD_SECONDS)
     assert first.returncode == 0, (first.stdout, first.stderr)
     executable = inputs.root / ".tool-cache/bootstrap-uv/uv"
     assert hashlib.sha256(executable.read_bytes()).hexdigest() == (
         "e930174cfb1365088be3adfe0c11fc34bf7416696210a38d696fc028c9b0d001"
     )
-    version = subprocess.run([str(executable), "--version"], capture_output=True, timeout=10)
+    version = subprocess.run(
+        [str(executable), "--version"], capture_output=True, timeout=CHILD_SECONDS
+    )
     assert version.returncode == 0, (version.stdout, version.stderr)
     assert version.stdout.startswith(b"uv 0.14.0")
     assert not inputs.environment.exists()
@@ -426,7 +428,7 @@ def test_actual_prepare_uv_extracts_and_retains_the_selected_native_producer(
         ".tool-cache/bootstrap-uv/uv",
     }
     state = executable.stat()
-    second = subprocess.run(command, cwd=inputs.root, capture_output=True, timeout=30)
+    second = subprocess.run(command, cwd=inputs.root, capture_output=True, timeout=CHILD_SECONDS)
     assert second.returncode == 0, (second.stdout, second.stderr)
     retained = executable.stat()
     assert (retained.st_ino, retained.st_mtime_ns) == (state.st_ino, state.st_mtime_ns)

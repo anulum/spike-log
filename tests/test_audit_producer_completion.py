@@ -22,7 +22,14 @@ from pathlib import Path
 import pytest
 
 from local_scaffold.limits import MAX_CAPTURE
-from tests.conftest import close_descriptor, payload, source_python, stop
+from tests.conftest import (
+    CHILD_SECONDS,
+    close_descriptor,
+    payload,
+    source_python,
+    stop,
+    traced_calls,
+)
 from tests.test_atomic_publication import actual_strace as actual_strace
 
 
@@ -128,8 +135,8 @@ def test_real_audit_completion_never_admits_a_failed_attempt(
     ) as child:
         try:
             while child.poll() is None:
-                assert time.monotonic() - started < 90
-                original_trace = trace.read_bytes()
+                assert time.monotonic() - started < CHILD_SECONDS
+                original_trace = b"\n".join(traced_calls(trace))
                 if process is None:
                     process = audit_process(original_trace)
                 if process is not None and not acted:
@@ -145,7 +152,7 @@ def test_real_audit_completion_never_admits_a_failed_attempt(
                         os.kill(process, signal.SIGTERM)
                         acted = True
                 time.sleep(0.01)
-            stdout, stderr = child.communicate(timeout=5)
+            stdout, stderr = child.communicate(timeout=CHILD_SECONDS)
         finally:
             stop(child, group=True, timeout=None)
     assert acted and process is not None
@@ -284,8 +291,8 @@ def test_real_corrupted_audit_pipe_preserves_diagnostic_exhaustion(
     ):
         try:
             while child.poll() is None:
-                assert time.monotonic() - started < 90
-                raw = trace.read_bytes()
+                assert time.monotonic() - started < CHILD_SECONDS
+                raw = b"\n".join(traced_calls(trace))
                 if process is None:
                     process = audit_process(raw)
                     if process is not None:
@@ -312,7 +319,7 @@ def test_real_corrupted_audit_pipe_preserves_diagnostic_exhaustion(
                             configuration.rename(held)
                         acted = True
                 time.sleep(0.01)
-            child.wait(timeout=5)
+            child.wait(timeout=CHILD_SECONDS)
         finally:
             close_descriptor(writer)
             stop(child, group=True, timeout=None)

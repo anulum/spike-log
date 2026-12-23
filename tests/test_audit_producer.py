@@ -16,7 +16,15 @@ from pathlib import Path
 
 import pytest
 
-from tests.conftest import SOURCE, clone_dependency, payload, run_guard, snapshots, source_python
+from tests.conftest import (
+    SOURCE,
+    clone_dependency,
+    payload,
+    run_guard,
+    snapshots,
+    source_python,
+    traced_calls,
+)
 from tests.test_atomic_publication import actual_strace as actual_strace
 
 
@@ -177,7 +185,7 @@ def test_public_producer_native_startup_failures_retain_attempt(
     old_caches = {p.name for p in store.glob("http-*")}
     source_before = snapshots(audited_clone)
     syscall = fault.partition(":")[0]
-    lines = baseline_trace.read_bytes().splitlines()
+    lines = traced_calls(baseline_trace)
     marker = b'"http-' if case == "cache-mkdir" else b"prctl(PR_SET_CHILD_SUBREAPER, 1)"
     matched = next(line for line in lines if marker in line)
     parent = matched.split(maxsplit=1)[0]
@@ -367,7 +375,7 @@ def test_public_producer_genuine_deadline_retains_unavailable_attempt(
     report = payload(result, 3)
     assert report["scope"] == "audit_produce" and "tool_timeout" in str(report["reasons"])
     assert "unexpected_fault" not in str(report["reasons"])
-    delayed = [line for line in trace.read_bytes().splitlines() if b"DELAYED" in line]
+    delayed = [line for line in traced_calls(trace) if b"DELAYED" in line]
     assert len(delayed) == 1 and marker in delayed[0]
     head_bytes = (store / "HEAD.json").read_bytes()
     assert head_bytes != before

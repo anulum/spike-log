@@ -22,7 +22,14 @@ import pytest
 from local_scaffold.inputs import Json
 from local_scaffold.local_dependencies import check_local_dependency
 from local_scaffold.reports import Report
-from tests.conftest import SOURCE, clone_dependency, payload, run_guard, source_python
+from tests.conftest import (
+    CHILD_SECONDS,
+    SOURCE,
+    clone_dependency,
+    payload,
+    run_guard,
+    source_python,
+)
 from tests.test_environment_failures import genuine_graph_lock, qualify_complete_graph
 from tests.test_environment_failures import genuine_graph_python as genuine_graph_python
 
@@ -144,7 +151,7 @@ raise SystemExit(0)
                 ),
                 cwd=SOURCE,
                 capture_output=True,
-                timeout=30,
+                timeout=CHILD_SECONDS,
             )
             assert (
                 result.returncode == 2

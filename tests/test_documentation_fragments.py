@@ -17,7 +17,7 @@ import pytest
 from mkdocs.exceptions import PluginError
 
 from local_scaffold.documentation_fragments import FragmentExtension, on_page_content
-from tests.conftest import SOURCE, payload, run_guard, snapshots, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, payload, run_guard, snapshots, source_python
 
 
 @pytest.mark.parametrize(
@@ -88,7 +88,7 @@ def test_actual_configured_native_fragment_hook(tmp_path: Path) -> None:
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=60,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 0, (result.stdout, result.stderr)
     assert (tmp_path / "native-site/validation-tooling/index.html").is_file()

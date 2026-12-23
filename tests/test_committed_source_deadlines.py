@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 
 from local_scaffold.limits import MAX_CAPTURE
-from tests.conftest import SOURCE, source_python, stop
+from tests.conftest import CHILD_SECONDS, SOURCE, source_python, stop, traced_calls
 from tests.test_atomic_publication import actual_strace as actual_strace
 from tests.test_provenance_local import MANIFEST, OWNER
 
@@ -62,12 +62,12 @@ def actual_cleanup_calls(
         "trace=execve,epoll_ctl,exit_group",
         *source_python("-B", "-c", _PROGRAM, str(SOURCE / "tools"), str(OWNER), str(MANIFEST)),
     ]
-    result = subprocess.run(command, cwd=SOURCE, capture_output=True, timeout=30)
+    result = subprocess.run(command, cwd=SOURCE, capture_output=True, timeout=CHILD_SECONDS)
     assert result.returncode == 0 and json.loads(result.stdout) == {"completed": True}, (
         result.stdout,
         result.stderr,
     )
-    lines = trace.read_bytes().splitlines()
+    lines = traced_calls(trace)
     parent = lines[0].split()[0]
     commands = [
         index
@@ -149,7 +149,7 @@ def test_original_native_tree_and_adverse_pipe_are_separate(
             "HEAD",
         ],
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=True,
     ).stdout
     (tmp_path / "authentic-native-tree.bin").write_bytes(baseline)
@@ -180,9 +180,9 @@ def test_original_native_tree_and_adverse_pipe_are_separate(
     ) as child:
         try:
             while child.poll() is None:
-                assert time.monotonic() - started < 45
+                assert time.monotonic() - started < CHILD_SECONDS
                 if trace.exists():
-                    original_trace = trace.read_bytes()
+                    original_trace = b"\n".join(traced_calls(trace))
                     if target is None:
                         executions = [
                             line
@@ -224,7 +224,7 @@ def test_original_native_tree_and_adverse_pipe_are_separate(
                         finally:
                             os.close(descriptor)
                 time.sleep(0.01)
-            stdout, stderr = child.communicate(timeout=5)
+            stdout, stderr = child.communicate(timeout=CHILD_SECONDS)
         finally:
             stop(child, group=True, timeout=None)
     assert target is not None and wrote and genuine == baseline
@@ -234,5 +234,5 @@ def test_original_native_tree_and_adverse_pipe_are_separate(
     }, (stdout, stderr)
     assert any(
         line.split()[0] == str(target).encode() and b"exit_group(0)" in line
-        for line in trace.read_bytes().splitlines()
+        for line in traced_calls(trace)
     )

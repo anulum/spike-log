@@ -13,7 +13,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from tests.conftest import SOURCE
+from tests.conftest import CHILD_SECONDS, SOURCE
 
 
 def producer_environment(directory: Path, wheels: Sequence[Path]) -> Path:
@@ -33,7 +33,7 @@ def producer_environment(directory: Path, wheels: Sequence[Path]) -> Path:
     """
     uv = SOURCE / ".venv/bin/uv"
     cache = subprocess.run(
-        [str(uv), "cache", "dir"], capture_output=True, text=True, timeout=10, check=True
+        [str(uv), "cache", "dir"], capture_output=True, text=True, timeout=CHILD_SECONDS, check=True
     ).stdout.strip()
     directory.parent.mkdir(parents=True, exist_ok=True)
     assert Path(cache).stat().st_dev == directory.parent.stat().st_dev
@@ -50,7 +50,7 @@ def producer_environment(directory: Path, wheels: Sequence[Path]) -> Path:
             str(directory),
         ],
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     python = directory / "bin/python"
@@ -71,7 +71,7 @@ def producer_environment(directory: Path, wheels: Sequence[Path]) -> Path:
             *map(str, wheels),
         ],
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     return python

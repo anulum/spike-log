@@ -17,7 +17,7 @@ from typing import Literal
 import pytest
 
 from local_scaffold.reports import Fault, Report, validate_child
-from tests.conftest import SOURCE, payload, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, payload, source_python
 
 type OperationScope = Literal[
     "local_scaffold",
@@ -64,7 +64,7 @@ raise SystemExit(report.emit(True))
     result = subprocess.run(
         source_python("-I", "-c", program, str(SOURCE / "tools"), gate, scope, str(code)),
         capture_output=True,
-        timeout=20,
+        timeout=CHILD_SECONDS,
     )
     admitted = validate_child(payload(result, code), gate, code, expected_scope=scope)
     assert admitted["scope"] == scope and admitted["exit_code"] == code
@@ -110,7 +110,7 @@ def test_actual_inventory_generation_report_is_consumable(tmp_path: Path) -> Non
                 "--json",
             ),
             capture_output=True,
-            timeout=30,
+            timeout=CHILD_SECONDS,
         )
         admitted = validate_child(
             payload(result, 0), "repository_inventory", 0, expected_scope="inventory_generate"
@@ -146,7 +146,7 @@ def test_actual_provenance_mode_reports_preserve_scope(
     ]
     if mode == "generate":
         arguments.extend(["--output", ".tool-cache/prospective.json"])
-    result = subprocess.run(source_python(*arguments), capture_output=True, timeout=30)
+    result = subprocess.run(source_python(*arguments), capture_output=True, timeout=CHILD_SECONDS)
     admitted = validate_child(
         payload(result, 3), "provenance_reproduction", 3, expected_scope=scope
     )
@@ -167,7 +167,7 @@ raise SystemExit(2)
     result = subprocess.run(
         source_python("-I", "-c", program, str(SOURCE / "tools"), gate, scope),
         capture_output=True,
-        timeout=20,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 2 and not result.stderr
     value = json.loads(result.stdout)

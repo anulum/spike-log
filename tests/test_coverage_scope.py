@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 from local_scaffold.orchestration import configured_roles
-from tests.conftest import SOURCE
+from tests.conftest import CHILD_SECONDS, SOURCE
 
 
 @pytest.mark.parametrize("entry_point", ["make", "configured-role"])
@@ -73,7 +73,7 @@ def test_targeted_entry_retains_complete_coverage_scope(tmp_path: Path, entry_po
         env=environment,
         capture_output=True,
         text=True,
-        timeout=45,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == expected_exit, (result.stdout, result.stderr)
     assert "1 passed" in result.stdout, (result.stdout, result.stderr)

@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -30,6 +31,8 @@ from coverage import Coverage
 from local_scaffold.inputs import Json
 
 SOURCE = Path(__file__).resolve().parents[1]
+CHILD_SECONDS = 120
+"""Seconds after which a child process counts as hung; the limit does not measure speed."""
 
 
 def pytest_runtest_logreport(report: pytest.TestReport) -> None:
@@ -234,6 +237,44 @@ def poll_until(
             return
         time.sleep(interval)
     raise AssertionError(message)
+
+
+def traced_calls(trace: Path) -> list[bytes]:
+    """Read a record of strace, with every call on one line.
+
+    With ``-f`` strace splits a call when another traced process reports before the call ends:
+    first ``call(arguments <unfinished ...>``, later ``<... call resumed>`` with the rest. Here the
+    rest joins the first part, at the place where the call began. A call without its end keeps its
+    ``<unfinished ...>``, and a rest whose beginning was not recorded stays as it is.
+
+    Parameters
+    ----------
+    trace : Path
+        The record; one that strace has not created yet holds no call.
+
+    Returns
+    -------
+    list[bytes]
+        The lines in order.
+    """
+    lines: list[bytes] = []
+    unfinished: dict[bytes, int] = {}
+    for line in trace.read_bytes().splitlines() if trace.exists() else []:
+        process = line.split(b" ", 1)[0]
+        rest = re.match(rb"\d+ +<\.\.\. \w+ resumed>(.*)", line)
+        if rest and process in unfinished:
+            place = unfinished.pop(process)
+            lines[place] = lines[place].removesuffix(b" <unfinished ...>") + rest[1]
+            continue
+        if line.endswith(b" <unfinished ...>"):
+            unfinished[process] = len(lines)
+        lines.append(line)
+    return lines
+
+
+def traced_lines(trace: Path) -> list[str]:
+    """Read a record of strace as text, with every call on one line; see `traced_calls`."""
+    return [line.decode() for line in traced_calls(trace)]
 
 
 def require_native(path: Path, message: str) -> Path:

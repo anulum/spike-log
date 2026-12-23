@@ -20,6 +20,7 @@ from pathlib import Path
 import pytest
 
 from tests.conftest import (
+    CHILD_SECONDS,
     SOURCE,
     payload,
     poll_until,
@@ -28,6 +29,7 @@ from tests.conftest import (
     snapshots,
     source_python,
     stop,
+    traced_lines,
 )
 from tests.test_atomic_publication import actual_strace as actual_strace
 
@@ -258,7 +260,7 @@ def test_late_received_template_and_config_changes_cannot_execute(
 
         def configuration_captured() -> bool:
             """Act once the renderer's captured configuration is complete."""
-            lines = trace.read_text().splitlines() if trace.exists() else []
+            lines = traced_lines(trace)
             captured_files = list(cache.glob("renderer-*/mkdocs.yml"))
             assert len(captured_files) <= 1
             complete = [
@@ -286,10 +288,10 @@ def test_late_received_template_and_config_changes_cannot_execute(
         poll_until(
             configuration_captured,
             "Actual complete captured renderer configuration was not observed.",
-            seconds=25,
+            seconds=CHILD_SECONDS,
         )
         before = snapshots(root)
-        stdout, stderr = process.communicate(timeout=30)
+        stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
         assert stderr.startswith(notice), stderr
         received = stderr.removeprefix(notice)
         payload(subprocess.CompletedProcess(process.args, process.returncode, stdout, received), 0)
@@ -330,7 +332,7 @@ def test_real_renderer_excludes_private_documents_and_assets(root: Path, tmp_pat
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert rendered.returncode == 0, rendered.stderr.decode()
     assert not (output / "internal").exists()
@@ -475,7 +477,7 @@ def test_actual_documentation_interruption_cleans_owned_output(root: Path) -> No
             assert time.monotonic() < deadline
             time.sleep(0.01)
         os.kill(process.pid, signal.SIGTERM)
-        stdout, stderr = process.communicate(timeout=15)
+        stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
     finally:
         stop(process)
     value = payload(
@@ -511,7 +513,7 @@ def test_actual_event_loop_startup_interruption_has_no_resource_warnings(
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     value = payload(result, 3)
     assert value["reasons"] == [
@@ -565,7 +567,7 @@ def test_actual_renderer_success_with_missing_output_is_refused(
         def index_closed() -> bool:
             """Change the rendered output once the renderer closes its written index."""
             nonlocal renderer_pid
-            lines = trace.read_text().splitlines() if trace.exists() else []
+            lines = traced_lines(trace)
             closes = [
                 line
                 for line in lines
@@ -593,8 +595,10 @@ def test_actual_renderer_success_with_missing_output_is_refused(
                 (directory / "internal").symlink_to(directory / "absent-private-target")
             return True
 
-        poll_until(index_closed, "Actual renderer index close was not observed.", seconds=25)
-        stdout, stderr = process.communicate(timeout=15)
+        poll_until(
+            index_closed, "Actual renderer index close was not observed.", seconds=CHILD_SECONDS
+        )
+        stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
         value = payload(
             subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr), 2
         )
@@ -610,7 +614,7 @@ def test_actual_renderer_success_with_missing_output_is_refused(
                 "detail": "Required local infrastructure condition failed: " + code + ".",
             }
         ]
-        native_lines = trace.read_text().splitlines()
+        native_lines = traced_lines(trace)
         assert any(
             line.startswith(str(renderer_pid) + " ")
             and "execve(" in line
@@ -670,7 +674,7 @@ def test_real_cache_link_after_configuration_read_is_refused(
 
         def configuration_read() -> bool:
             """Replace the tool cache with a link once the renderer has read its configuration."""
-            lines = trace.read_text().splitlines() if trace.exists() else []
+            lines = traced_lines(trace)
             if not any(
                 "close(" in line and str(configuration) in line and "= 0" in line for line in lines
             ):
@@ -683,9 +687,9 @@ def test_real_cache_link_after_configuration_read_is_refused(
         poll_until(
             configuration_read,
             "Actual original renderer configuration read was not observed.",
-            seconds=25,
+            seconds=CHILD_SECONDS,
         )
-        stdout, stderr = process.communicate(timeout=25)
+        stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
         value = payload(
             subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr), 2
         )

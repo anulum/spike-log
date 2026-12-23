@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 from local_scaffold.bootstrap_bindings import PYTHON_VERSION
-from tests.conftest import SOURCE
+from tests.conftest import CHILD_SECONDS, SOURCE
 from tests.producer_environments import producer_environment
 from tests.test_environment_failures import actual_unsupported_python as actual_unsupported_python
 from tests.test_environment_failures import genuine_graph_python as genuine_graph_python
@@ -53,7 +53,7 @@ def test_full_environment_preserves_graph_and_shared_metadata(genuine_graph_pyth
         [str(genuine_graph_python), "-I", "-c", "import sys;print(sys.prefix)"],
         capture_output=True,
         text=True,
-        timeout=10,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     assert Path(observed.stdout.strip()) == directory
@@ -92,7 +92,7 @@ def test_sparse_environment_installs_only_selected_shared_producers(tmp_path: Pa
             " for d in importlib.metadata.distributions()]}))",
         ],
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     actual = json.loads(result.stdout)
@@ -148,7 +148,7 @@ def test_cold_bootstrap_creates_the_complete_locked_environment(inputs: Environm
             "for d in importlib.metadata.distributions()}}))",
         ],
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     actual = json.loads(observed.stdout)
@@ -201,7 +201,7 @@ def test_fixture_make_retains_exact_interpreter_and_shared_packages(
         ],
         capture_output=True,
         text=True,
-        timeout=10,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     assert observed.stdout.strip() == version

@@ -13,7 +13,15 @@ from pathlib import Path
 
 import pytest
 
-from tests.conftest import SOURCE, closed_stdout, payload, run_guard, snapshots, source_python
+from tests.conftest import (
+    CHILD_SECONDS,
+    SOURCE,
+    closed_stdout,
+    payload,
+    run_guard,
+    snapshots,
+    source_python,
+)
 
 INPUTS = {
     "repository_metadata": "repository-domain.json",
@@ -95,7 +103,7 @@ assert callable(namespace['main'])
         source_python("-c", program, str(SOURCE / "tools"), str(root)),
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 0 and result.stdout == result.stderr == b""
     assert snapshots(root) == before
@@ -115,7 +123,7 @@ sys.exit(namespace['main'](arguments=['--root',sys.argv[3],'--json','--private-s
         source_python("-c", program, str(SOURCE / "tools"), filename, str(root)),
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     report = payload(result, 4)
     assert report["gate"] == gate
@@ -135,7 +143,7 @@ sys.exit(main('unsupported_guard',['--root',sys.argv[2],'--json']))
         source_python("-c", program, str(SOURCE / "tools"), str(root)),
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     report = payload(result, 4)
     assert report["gate"] == "unsupported_guard"

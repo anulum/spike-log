@@ -25,7 +25,7 @@ from local_scaffold.limits import MAX_CAPTURE, MAX_REPORT
 from local_scaffold.orchestration import Role, run_plan
 from local_scaffold.processes import ProcessObservation, execute, run_process
 from local_scaffold.reports import Fault, Report, validate_child
-from tests.conftest import SOURCE, payload, run_guard, snapshots, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, payload, run_guard, snapshots, source_python
 from tests.test_atomic_publication import actual_strace as actual_strace
 
 ROLES = (
@@ -260,7 +260,7 @@ def test_group_reaping_preserves_unrelated_process(root: Path) -> None:
         assert not Path("/proc/" + pidfile.read_text()).exists()
     finally:
         sentinel.terminate()
-        sentinel.wait(timeout=5)
+        sentinel.wait(timeout=CHILD_SECONDS)
 
 
 @pytest.fixture
@@ -343,7 +343,7 @@ except Fault as fault:
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=20,
+        timeout=CHILD_SECONDS,
     )
     elapsed = time.monotonic() - started
     assert not result.stderr, result.stderr
@@ -415,7 +415,7 @@ raise RuntimeError('Suppressed SIGKILL unexpectedly accepted.')
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=15,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 3 and not result.stderr, (result.stdout, result.stderr)
     assert json.loads(result.stdout) == {
@@ -474,7 +474,7 @@ def test_real_interruption_retains_every_outcome(root: Path) -> None:
     result = subprocess.run(
         source_python("-c", parent, str(SOURCE / "tools"), str(root), program),
         capture_output=True,
-        timeout=15,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     record = payload(result, 3)
@@ -702,7 +702,7 @@ sys.exit(code)
         source_python("-I", "-c", program, str(SOURCE / "tools"), str(root)),
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     value = payload(result, 3)
     checks = value["checks"]

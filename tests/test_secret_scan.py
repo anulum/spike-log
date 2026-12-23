@@ -20,7 +20,7 @@ import pytest
 from local_scaffold.dependencies import native_tool
 from local_scaffold.orchestration import configured_roles
 from local_scaffold.processes import run_process
-from tests.conftest import payload, run_guard, snapshots
+from tests.conftest import CHILD_SECONDS, payload, run_guard, snapshots
 
 
 @pytest.fixture
@@ -40,7 +40,7 @@ def test_make_secret_scan_accepts_owned_source(native_secret_root: Path) -> None
         ["make", "--no-print-directory", "secret-scan"],
         cwd=native_secret_root,
         capture_output=True,
-        timeout=20,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 0, (result.stdout, result.stderr)
     assert snapshots(native_secret_root) == before
@@ -56,7 +56,7 @@ def test_make_secret_scan_refuses_inline_allow(native_secret_root: Path) -> None
         ["make", "--no-print-directory", "secret-scan"],
         cwd=native_secret_root,
         capture_output=True,
-        timeout=20,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 2
     assert b"secret-scan] Error 1\n" in result.stderr
@@ -91,7 +91,7 @@ def test_make_secret_scan_refuses_repository_ignore(native_secret_root: Path) ->
         ],
         cwd=native_secret_root,
         capture_output=True,
-        timeout=20,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 1
     findings = cast(list[dict[str, object]], json.loads(output.read_bytes()))
@@ -105,7 +105,7 @@ def test_make_secret_scan_refuses_repository_ignore(native_secret_root: Path) ->
         ["make", "--no-print-directory", "secret-scan"],
         cwd=native_secret_root,
         capture_output=True,
-        timeout=20,
+        timeout=CHILD_SECONDS,
     )
     assert required.returncode == 2
     assert b"secret-scan] Error 1\n" in required.stderr
@@ -120,7 +120,7 @@ def test_make_secret_scan_refuses_missing_producer(root: Path) -> None:
         ["make", "--no-print-directory", "secret-scan"],
         cwd=root,
         capture_output=True,
-        timeout=20,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 2
     assert b"secret-scan] Error 127\n" in result.stderr

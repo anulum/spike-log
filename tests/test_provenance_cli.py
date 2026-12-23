@@ -18,7 +18,7 @@ from typing import cast
 import pytest
 
 from local_scaffold.inputs import Json
-from tests.conftest import SOURCE, payload, run_guard, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, payload, run_guard, source_python, traced_lines
 from tests.test_atomic_publication import actual_strace as actual_strace
 from tests.test_provenance_local import INPUTS, OWNER
 from tests.test_provenance_reproduction import invoke, reproduction_root, source_cohort
@@ -67,7 +67,7 @@ def test_invalid_cli_options(arguments: list[str]) -> None:
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=10,
+        timeout=CHILD_SECONDS,
     )
     assert payload(result, 4)["status"] == "invalid"
 
@@ -104,7 +104,7 @@ def test_cli_help(tmp_path: Path, filename: str, help_option: str, json_requeste
         source_python(str(SOURCE / "tools" / filename), *arguments, help_option),
         cwd=SOURCE,
         capture_output=True,
-        timeout=10,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 0 and not result.stderr
     assert result.stdout.startswith(b"usage:")
@@ -143,7 +143,10 @@ def test_public_api_unencodable_root(mode: str) -> None:
     )
     result = payload(
         subprocess.run(
-            source_python("-c", program, mode), cwd=SOURCE, capture_output=True, timeout=30
+            source_python("-c", program, mode),
+            cwd=SOURCE,
+            capture_output=True,
+            timeout=CHILD_SECONDS,
         ),
         2,
     )
@@ -200,12 +203,14 @@ raise SystemExit(result)
             "-c", program, str(SOURCE / "tools"), str(reproduction_root), str(trace), str(marker)
         ),
     ]
-    result = payload(subprocess.run(command, cwd=SOURCE, capture_output=True, timeout=30), 3)
+    result = payload(
+        subprocess.run(command, cwd=SOURCE, capture_output=True, timeout=CHILD_SECONDS), 3
+    )
     assert [row["code"] for row in cast(list[dict[str, Json]], result["reasons"])] == [
         "interrupted"
     ]
     assert not (reproduction_root / ".tool-cache/inputs/inputs.json").exists()
-    lines = trace.read_text().splitlines()
+    lines = traced_lines(trace)
     stopped = {line.split()[0] for line in lines if "--- stopped by SIGSTOP ---" in line}
     assert len(stopped) == 1 and stopped != {marker.read_text()}
     assert any(line.split()[0] in stopped and "+++ killed by SIGKILL" in line for line in lines)

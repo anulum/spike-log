@@ -29,7 +29,7 @@ from local_scaffold.inputs import (
     yaml_object,
 )
 from local_scaffold.reports import Fault
-from tests.conftest import SOURCE, payload, run_guard, snapshots, source_python, stop
+from tests.conftest import CHILD_SECONDS, SOURCE, payload, run_guard, snapshots, source_python, stop
 from tests.test_atomic_publication import actual_strace as actual_strace
 
 
@@ -219,7 +219,7 @@ print(json.dumps(result),flush=True)
         start_new_session=True,
     )
     try:
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + CHILD_SECONDS
         while True:
             observed = trace.read_text() if trace.exists() else ""
             if marker.exists() and "--- stopped by SIGSTOP ---" in observed:
@@ -240,7 +240,7 @@ print(json.dumps(result),flush=True)
             current = (Path("/proc") / str(pid) / "stat").read_text().rsplit(") ", 1)[1].split()
             assert current[19] == identity[19] and int(current[1]) == process.pid
             os.kill(pid, signal.SIGCONT)
-            stdout, stderr = process.communicate(timeout=15)
+            stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
             assert process.returncode == 0 and not stderr, (stdout, stderr)
             result = json.loads(stdout)
             assert result["descriptors_before"] == result["descriptors_after"]
@@ -261,6 +261,6 @@ print(json.dumps(result),flush=True)
                     for line in native.splitlines()
                 )
     finally:
-        stop(process, group=True, timeout=3)
+        stop(process, group=True, timeout=CHILD_SECONDS)
     assert (inside / "received.json").read_bytes() == b"original-owned-source\n"
     assert (outside / "received.json").read_bytes() == b"outside-owned-sentinel\n"

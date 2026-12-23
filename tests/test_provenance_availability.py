@@ -18,7 +18,7 @@ from typing import cast
 import pytest
 
 from local_scaffold.inputs import Json
-from tests.conftest import SOURCE, payload, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, payload, source_python
 from tests.producer_environments import producer_environment
 
 
@@ -60,7 +60,7 @@ def test_actual_missing_package_is_unavailable(
             source_python(*arguments, executable=str(coverage_only_python)),
             cwd=SOURCE,
             capture_output=True,
-            timeout=10,
+            timeout=CHILD_SECONDS,
         ),
         3,
     )
@@ -128,7 +128,7 @@ raise SystemExit(result)
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 2 and not result.stderr, (result.stdout, result.stderr)
     import json

@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 from local_scaffold.reports import validate_child
-from tests.conftest import SOURCE, payload, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, payload, source_python
 from tests.producer_environments import producer_environment
 
 
@@ -47,7 +47,7 @@ def partial_tool_python(tmp_path_factory: pytest.TempPathFactory) -> Path:
             "import hashlib,importlib.metadata,json;print(json.dumps([{'name':d.metadata['Name'].lower(),'version':d.version,'metadata_sha256':hashlib.sha256(d.read_text('METADATA').encode()).hexdigest()} for d in importlib.metadata.distributions()]))",
         ],
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     actual = json.loads(observed.stdout)
@@ -150,6 +150,6 @@ raise AssertionError('Unavailable kernel observation passed')
         source_python("-c", program, str(SOURCE / "tools"), str(root)),
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 3 and result.stdout == b"tool_unavailable\n" and not result.stderr

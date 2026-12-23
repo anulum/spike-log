@@ -34,7 +34,7 @@ from spike_log.container.manifest import CONTAINER_MEDIA_TYPE
 from spike_log.container.schedule import DeliveryRequest, ReplayMode
 from spike_log.container.slice_plan import LogicalChannels, SlicePlan
 from spike_log.container_schema import CONTAINER_SCHEMA_ID
-from tests.conftest import SOURCE, poll_until, source_python, stop
+from tests.conftest import CHILD_SECONDS, SOURCE, poll_until, source_python, stop
 from tests.domain.common_launch_inputs import LAUNCH_LIMITS, CommonLaunch, common_launch
 from tests.domain.simulation_capture_inputs import (
     CommandFiles,
@@ -547,7 +547,7 @@ def test_an_interrupted_timed_replay_reports_its_acknowledged_prefix(tmp_path: P
             interval=0.05,
         )
         process.send_signal(signal.SIGINT)
-        stdout, stderr = process.communicate(timeout=60)
+        stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
     finally:
         stop(process)
     assert process.returncode == 5 and not stdout

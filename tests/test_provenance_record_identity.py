@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 from local_scaffold.reports import validate_child
-from tests.conftest import SOURCE, payload, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, payload, source_python
 from tests.test_provenance_reproduction import reproduction_root as reproduction_root
 from tests.test_provenance_reproduction import source_cohort as source_cohort
 
@@ -83,7 +83,7 @@ print(json.dumps({'record':result,'actual_version':distribution.version}))
             provider,
         ),
         capture_output=True,
-        timeout=20,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == (0 if native_case == "installed" else 2), (
         result.stdout,
@@ -135,7 +135,7 @@ raise SystemExit(main(sys.argv[3:]))
             "--json",
         ),
         capture_output=True,
-        timeout=20,
+        timeout=CHILD_SECONDS,
     )
     response = validate_child(
         payload(result, 2), "provenance_reproduction", 2, expected_scope="provenance_candidate"
@@ -162,7 +162,7 @@ def test_actual_metadata_fixture_preparation(
         ["make", "--no-print-directory", "prepare-provenance-identity-fixture"],
         cwd=root,
         capture_output=True,
-        timeout=100,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 0, (result.stdout, result.stderr)
     assert not result.stderr

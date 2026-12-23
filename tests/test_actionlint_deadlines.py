@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from local_scaffold.dependencies import native_tool
-from tests.conftest import SOURCE, snapshots, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, snapshots, source_python, traced_lines
 from tests.test_atomic_publication import actual_strace as actual_strace
 
 
@@ -58,7 +58,7 @@ raise AssertionError('Actual delayed cleanup exceeded the inclusive deadline')
         "inject=" + fault,
         *source_python("-B", "-c", program, str(SOURCE / "tools"), str(root)),
     ]
-    result = subprocess.run(argv, cwd=SOURCE, capture_output=True, timeout=30)
+    result = subprocess.run(argv, cwd=SOURCE, capture_output=True, timeout=CHILD_SECONDS)
     assert result.returncode == 3 and result.stdout == b"tool_timeout\n", (
         result.stdout,
         result.stderr,
@@ -67,7 +67,7 @@ raise AssertionError('Actual delayed cleanup exceeded the inclusive deadline')
     raw = trace.read_bytes()
     assert b"DELAYED" in raw and b"exit_group(0)" in raw
     if stage == "view-cleanup":
-        lines = raw.decode().splitlines()
+        lines = traced_lines(trace)
         producer = str(native_tool("actionlint"))
         executions = [line for line in lines if "execve(" in line and producer in line]
         assert len(executions) == 1
@@ -105,9 +105,9 @@ sys.exit(main())
     ]
     workflows = SOURCE / ".github/workflows"
     before = {path.name: path.read_bytes() for path in workflows.iterdir()}
-    result = subprocess.run(argv, cwd=SOURCE, capture_output=True, timeout=15)
+    result = subprocess.run(argv, cwd=SOURCE, capture_output=True, timeout=CHILD_SECONDS)
     assert result.returncode == 3 and not result.stdout and result.stderr == b"interrupted\n"
-    lines = trace.read_text().splitlines()
+    lines = traced_lines(trace)
     opens = [line for line in lines if "openat(" in line]
     assert len(opens) == 1
     assert f'<{producer.parent}>, "{producer.name}"' in opens[0]

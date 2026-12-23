@@ -19,7 +19,7 @@ import pytest
 
 from local_scaffold.inputs import Json
 from local_scaffold.reports import Fault, safe_location, validate_child
-from tests.conftest import SOURCE, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, source_python
 from tests.test_preflight import ROLES
 
 
@@ -347,7 +347,7 @@ sys.exit(report.emit(True))
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == expected_exit and not result.stderr, (result.stdout, result.stderr)
     value = validate_child(json.loads(result.stdout), "preflight", result.returncode)

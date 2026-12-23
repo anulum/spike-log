@@ -21,7 +21,7 @@ from local_scaffold.actionlint_view import actionlint_view
 from local_scaffold.dependencies import native_tool
 from local_scaffold.inputs import Json
 from local_scaffold.reports import Fault
-from tests.conftest import SOURCE, change, snapshots, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, change, snapshots, source_python
 
 
 def independent_yaml(path: Path) -> dict[str, Json]:
@@ -178,7 +178,7 @@ def test_changed_originals_cannot_qualify_view(root: Path, change_kind: str) -> 
                 ],
                 cwd=directory,
                 capture_output=True,
-                timeout=10,
+                timeout=CHILD_SECONDS,
                 check=False,
             )
             assert result.returncode == 0
@@ -218,7 +218,7 @@ def test_actual_view_drift_cannot_qualify_native(root: Path, kind: str) -> None:
                     [str(native_tool("actionlint")), *[str(p) for p in original_files]],
                     cwd=directory,
                     capture_output=True,
-                    timeout=10,
+                    timeout=CHILD_SECONDS,
                     check=False,
                 )
                 assert result.returncode == (1 if kind == "invalid-native" else 0)

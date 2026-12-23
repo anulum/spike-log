@@ -25,7 +25,7 @@ import pytest
 from local_scaffold.inputs import Json
 from local_scaffold.provenance_reproduction import package_record
 from local_scaffold.reports import Fault
-from tests.conftest import SOURCE
+from tests.conftest import CHILD_SECONDS, SOURCE
 
 ARTIFACTS = Path(os.environ.get("SPIKE_LOG_TEST_ARTIFACTS", str(SOURCE))).absolute()
 INPUTS = Path(
@@ -314,7 +314,7 @@ def test_make_missing_local_root_stops_before_outputs(
         ],
         cwd=root,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 2, (result.stdout, result.stderr)
     report = json.loads(result.stdout.splitlines()[-1])

@@ -16,7 +16,7 @@ import pytest
 
 from local_scaffold.orchestration import configured_roles
 from local_scaffold.processes import run_process
-from tests.conftest import SOURCE, payload, run_guard, snapshots, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, payload, run_guard, snapshots, source_python
 from tests.test_atomic_publication import actual_strace as actual_strace
 
 
@@ -121,7 +121,7 @@ def test_received_git_ignore_cannot_suppress_native_quality(
         ["make", "--no-print-directory", "quality", "PYTHON=" + sys.executable],
         cwd=root,
         capture_output=True,
-        timeout=45,
+        timeout=CHILD_SECONDS,
     )
     assert made.returncode == 2, (made.stdout, made.stderr)
     assert target.name.encode() in made.stdout, (made.stdout, made.stderr)
@@ -169,7 +169,7 @@ def test_paired_interface_check_does_not_follow_received_link(
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     payload(result, 2)
     calls = [line for line in trace.read_text().splitlines() if '"' + str(interface) + '"' in line]

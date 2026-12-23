@@ -22,7 +22,7 @@ from typing import cast
 import pytest
 
 from local_scaffold.inputs import Json
-from tests.conftest import SOURCE, payload, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, payload, source_python
 from tests.test_provenance_local import INPUTS, OWNER
 
 
@@ -81,7 +81,7 @@ def invoke(root: Path, inputs: Path, *arguments: str) -> subprocess.CompletedPro
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
 
 
@@ -170,7 +170,7 @@ def test_actual_make_generation_and_comparison(source_cohort: Path) -> None:
             ],
             cwd=SOURCE,
             capture_output=True,
-            timeout=30,
+            timeout=CHILD_SECONDS,
         )
         assert result.returncode == 0, (result.stdout, result.stderr)
         assert not result.stderr

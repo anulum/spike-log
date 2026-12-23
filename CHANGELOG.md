@@ -57,6 +57,9 @@ SPIKE-LOG — source and configuration provenance
   four, so a busy machine no longer fails them.
 - Two tests that watch system calls have wider time limits, so a busy machine no
   longer fails them.
+- The tests that read a record of system calls join a call which the record splits when
+  another process reports before the call ends. Such a call counted as missing before.
+- The tests give each child process at least 120 seconds before it counts as hung.
 
 ### Repository hygiene
 

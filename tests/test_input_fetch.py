@@ -30,7 +30,7 @@ import pytest
 
 from local_scaffold.bootstrap_bindings import MAX_ARTIFACT_BYTES
 from local_scaffold.inputs import Json
-from tests.conftest import SOURCE, payload, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, payload, source_python
 
 VENDORED = "vendor/environment-inputs"
 WHEEL = VENDORED + "/rfc8785-0.1.4+emt.1-py3-none-any.whl"
@@ -181,7 +181,7 @@ def test_text_report_names_the_gate_and_status(project: Path, tmp_path: Path) ->
         source_python(SCRIPT, "--root", str(project), "--artifacts", str(destination)),
         cwd=SOURCE,
         capture_output=True,
-        timeout=60,
+        timeout=CHILD_SECONDS,
     )
     assert (result.returncode, result.stdout, result.stderr) == (
         0,
@@ -263,7 +263,7 @@ def test_missing_artifacts_selection_is_invalid(project: Path) -> None:
         source_python(SCRIPT, "--root", str(project), "--json"),
         cwd=SOURCE,
         capture_output=True,
-        timeout=60,
+        timeout=CHILD_SECONDS,
     )
     assert codes(result, 4) == ["configuration_invalid"]
 

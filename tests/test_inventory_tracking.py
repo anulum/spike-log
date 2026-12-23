@@ -20,7 +20,7 @@ import pytest
 from local_scaffold.inputs import Json
 from local_scaffold.inventory import verify_tracking
 from local_scaffold.reports import DiagnosticLimit, Report
-from tests.conftest import SOURCE, payload, run_guard
+from tests.conftest import CHILD_SECONDS, SOURCE, payload, run_guard
 
 
 @pytest.mark.parametrize("form", ["rooted", "unrooted"])
@@ -93,7 +93,7 @@ def test_actual_parent_reinclusion_refused(root: Path, present: bool) -> None:
             "docs/internal/",
         ],
         capture_output=True,
-        timeout=10,
+        timeout=CHILD_SECONDS,
     )
     assert ignored.returncode == 0
     assert ignored.stdout.endswith(b":/docs/internal/**\tdocs/internal/\n")

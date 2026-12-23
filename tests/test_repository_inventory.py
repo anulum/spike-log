@@ -17,7 +17,15 @@ from pathlib import Path
 
 import pytest
 
-from tests.conftest import SOURCE, change, payload, run_guard, snapshots, source_python
+from tests.conftest import (
+    CHILD_SECONDS,
+    SOURCE,
+    change,
+    payload,
+    run_guard,
+    snapshots,
+    source_python,
+)
 
 REQUIRED_PATHS = """.editorconfig .gitattributes .github/CODEOWNERS .github/FUNDING.yml .github/ISSUE_TEMPLATE/bug_report.yml .github/ISSUE_TEMPLATE/config.yml .github/ISSUE_TEMPLATE/feature_request.yml .github/dependabot.yml .github/pull_request_template.md .github/workflows/ci.yml .github/workflows/codeql.yml .github/workflows/docs.yml .github/workflows/pre-commit.yml .github/workflows/sbom.yml .github/workflows/scorecard.yml .github/workflows/security-audit.yml .gitignore .pre-commit-config.yaml .zenodo.json ARCHITECTURE.md CHANGELOG.md CITATION.cff CODE_OF_CONDUCT.md CONTRIBUTING.md CONTRIBUTORS.md GOVERNANCE.md LICENSE LICENSES Makefile NOTICE.md README.md REUSE.toml ROADMAP.md SECURITY.md SUPPORT.md VALIDATION.md docs/ARCHITECTURE.md docs/THREAT_MODEL.md docs/adr/0001-repository-boundary.md pyproject.toml requirements-dev.txt tests tools/preflight.py repository-domain.json schemas/repository-domain.schema.json capability-inventory.json mkdocs.yml tools/check_repository_metadata.py tools/check_source_provenance.py tools/check_workflow_policy.py tools/check_dependency_alignment.py tools/check_documentation.py tools/check_repository_inventory.py docs/assets/anulum_logo_company.jpg docs/assets/anulum_logo.png docs/assets/fortis_studio_logo.jpg repository-domain.json.license schemas/repository-domain.schema.json.license capability-inventory.json.license .zenodo.json.license requirements-dev.in dependency-provenance.json dependency-provenance.json.license docs/index.md docs/validation-tooling.md tests/test_repository_metadata.py tests/test_source_provenance.py tests/test_workflow_policy.py tests/test_dependency_alignment.py tests/test_documentation.py tests/test_repository_inventory.py tests/test_preflight.py workflow-policy.json workflow-policy.json.license .make/quality.mk .make/environment.mk .make/fixtures.mk tools/reproduce_dependency_provenance.py""".split()
 
@@ -101,7 +109,7 @@ def test_real_tree_faults(root: Path, case: str) -> None:
         indexed = subprocess.run(
             ["git", "-C", str(root), "ls-files", "--cached", "-z"],
             capture_output=True,
-            timeout=10,
+            timeout=CHILD_SECONDS,
             check=True,
         )
         assert indexed.stdout == b"docs/internal/private.txt\0"
@@ -278,14 +286,14 @@ def test_actual_public_Git_index_is_accepted(root: Path) -> None:
     subprocess.run(
         ["git", "-C", str(root), "add", "--", "README.md", "tools/check_repository_metadata.py"],
         capture_output=True,
-        timeout=10,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     before = snapshots(root)
     indexed = subprocess.run(
         ["git", "-C", str(root), "ls-files", "--cached", "-z"],
         capture_output=True,
-        timeout=10,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     assert indexed.stdout == b"README.md\0tools/check_repository_metadata.py\0"
@@ -294,7 +302,7 @@ def test_actual_public_Git_index_is_accepted(root: Path) -> None:
     after = subprocess.run(
         ["git", "-C", str(root), "ls-files", "--cached", "-z"],
         capture_output=True,
-        timeout=10,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     assert after.stdout == indexed.stdout
@@ -319,7 +327,7 @@ def test_private_working_identifiers_stay_outside_public_projection(
     ignored = subprocess.run(
         ["git", "-C", str(root), "check-ignore", "--quiet", "--no-index", "--", name],
         capture_output=True,
-        timeout=10,
+        timeout=CHILD_SECONDS,
     )
     assert ignored.returncode == (1 if public else 0)
     before = snapshots(root)

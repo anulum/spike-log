@@ -23,6 +23,7 @@ from typing import cast
 import pytest
 
 from tests.conftest import (
+    CHILD_SECONDS,
     SOURCE,
     payload,
     poll_until,
@@ -31,6 +32,7 @@ from tests.conftest import (
     snapshots,
     source_python,
     stop,
+    traced_lines,
 )
 from tests.producer_environments import producer_environment
 from tests.test_atomic_publication import actual_strace as actual_strace
@@ -133,7 +135,7 @@ sys.exit(report.emit(True))
         source_python("-c", program, str(SOURCE / "tools"), str(root)),
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=False,
     )
     record = payload(result, 3)
@@ -277,7 +279,7 @@ def qualify_complete_graph(python: Path) -> None:
             "import email.parser,hashlib,importlib.metadata,json;observed=[]\nfor d in importlib.metadata.distributions():\n raw=d.read_text('METADATA');assert raw is not None\n headers=email.parser.HeaderParser().parsestr(raw.partition('\\n\\n')[0],headersonly=True)\n observed.append({'name':headers['Name'],'version':headers['Version'],'metadata_sha256':hashlib.sha256(raw.encode()).hexdigest()})\nprint(json.dumps(observed,sort_keys=True))",
         ],
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     from packaging.utils import canonicalize_name
@@ -432,7 +434,7 @@ def test_actual_producer_metadata_disappears_after_graph_read(
 
             def metadata_read() -> bool:
                 """Report the producer's first native read of its METADATA."""
-                lines = trace.read_text().splitlines() if trace.exists() else []
+                lines = traced_lines(trace)
                 observed = any("close(" in line and str(metadata) in line for line in lines)
                 assert observed or process.poll() is None, lines
                 return observed
@@ -440,10 +442,10 @@ def test_actual_producer_metadata_disappears_after_graph_read(
             poll_until(
                 metadata_read,
                 "Actual producer METADATA first native read was not observed.",
-                seconds=10,
+                seconds=CHILD_SECONDS,
             )
             metadata.rename(held)
-            stdout, stderr = process.communicate(timeout=30)
+            stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
             record = payload(
                 subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr), 2
             )
@@ -457,7 +459,7 @@ def test_actual_producer_metadata_disappears_after_graph_read(
                 not isinstance(reason, dict) or reason["code"] != "unexpected_fault"
                 for reason in reasons
             )
-            lines = trace.read_text().splitlines()
+            lines = traced_lines(trace)
             opens = [line for line in lines if "openat(" in line and str(metadata) in line]
             assert len(opens) == 2, lines
             assert "O_RDONLY" in opens[0] and "ENOENT" not in opens[0]
@@ -518,7 +520,7 @@ def actual_unsupported_python(request: pytest.FixtureRequest) -> Path:
             "import hashlib,importlib.metadata,json,platform;print(json.dumps({'version':platform.python_version(),'producers':[{'name':d.metadata['Name'],'version':d.version,'metadata_sha256':hashlib.sha256(d.read_text('METADATA').encode()).hexdigest()} for d in importlib.metadata.distributions()]}))",
         ],
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     value = json.loads(observed.stdout)
@@ -624,7 +626,7 @@ except Fault as fault:
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 0 and not result.stderr
     assert json.loads(result.stdout) == {"source_identity_verified": True}
@@ -650,7 +652,7 @@ except Fault as fault:
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 2 and not result.stderr, (result.stdout, result.stderr)
     assert json.loads(result.stdout) == {"code": "source_identity_mismatch", "exit_code": 2}

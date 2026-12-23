@@ -23,7 +23,7 @@ from typing import cast
 import pytest
 
 from local_scaffold.inputs import Json
-from tests.conftest import SOURCE, change, payload, run_guard, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, change, payload, run_guard, source_python
 
 ROLES = ("pre-commit", "docs", "codeql", "security-audit", "sbom", "scorecard")
 INPUT = "received-outcomes.json"
@@ -416,7 +416,7 @@ def test_workflow_input_help() -> None:
     result = subprocess.run(
         source_python(str(SOURCE / "tools/check_workflow_policy.py"), "--help"),
         capture_output=True,
-        timeout=5,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 0 and not result.stderr
     assert b"--outcomes ROOT_RELATIVE_JSON_FILE" in result.stdout

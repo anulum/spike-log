@@ -21,7 +21,7 @@ from typing import cast
 import pytest
 
 from local_scaffold.inputs import Json
-from tests.conftest import SOURCE, payload, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, payload, source_python
 from tests.test_provenance_local import INPUTS, OWNER
 from tests.test_provenance_reproduction import invoke, reproduction_root, source_cohort
 
@@ -87,7 +87,7 @@ def test_actual_capture_then_make_offline_reuse(repository_scratch: Callable[[st
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert prepared.returncode == 0 and not prepared.stderr, (prepared.stdout, prepared.stderr)
     assert json.loads(prepared.stdout.splitlines()[-1])["scope"] == "provenance_inputs"

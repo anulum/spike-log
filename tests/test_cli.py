@@ -14,7 +14,7 @@ import subprocess
 from pathlib import Path
 
 from local_scaffold.reports import validate_child
-from tests.conftest import SOURCE, payload, snapshots, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, payload, snapshots, source_python
 from tests.test_atomic_publication import actual_strace as actual_strace
 from tests.test_environment_failures import missing_tool_python as missing_tool_python
 
@@ -34,7 +34,7 @@ def test_public_metadata_import_failure_preserves_native_unavailability(
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     report = validate_child(payload(result, 3), "repository_metadata", result.returncode)
     assert report["reasons"] == [
@@ -68,7 +68,7 @@ def test_public_preflight_cleanup_denial_preserves_completed_prefix(
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     report = validate_child(payload(result, 3), "preflight", result.returncode)
     assert report["checks"][0] == {
@@ -161,7 +161,7 @@ finally:
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     report = validate_child(payload(result, 3), "preflight", result.returncode)
     assert report["checks"][0] == {
@@ -237,7 +237,7 @@ finally:
         ],
         cwd=SOURCE,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     report = validate_child(payload(result, 3), "source_provenance", result.returncode)
     reasons = report["reasons"]

@@ -19,6 +19,7 @@ import pytest
 from local_scaffold.orchestration import Role, configured_roles, run_plan
 from local_scaffold.processes import run_process
 from local_scaffold.reports import Report, validate_child
+from tests.conftest import CHILD_SECONDS
 
 
 @pytest.mark.parametrize("kind", ["clean", "finding", "inline", "ini", "both"])
@@ -44,7 +45,7 @@ def test_configured_static_security_checks_received_source(root: Path, kind: str
         ["make", "--no-print-directory", "source-analysis", "PYTHON=" + sys.executable],
         cwd=root,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert made.returncode == (0 if kind == "clean" else 2), (made.stdout, made.stderr)
     findings = json.loads((root / ".tool-cache/bandit.json").read_bytes())["results"]
@@ -101,7 +102,7 @@ def test_static_security_output_links_refuse(root: Path, tmp_path: Path, kind: s
         ["make", "--no-print-directory", "source-analysis", "PYTHON=" + sys.executable],
         cwd=root,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode != 0, (
         result.stdout,

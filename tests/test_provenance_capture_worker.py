@@ -22,7 +22,7 @@ from local_scaffold.policy import PROVENANCE_SHA256
 from local_scaffold.provenance_capture_worker import _registry_response
 from local_scaffold.provenance_local import LOCAL_KINDS, require_local_kind
 from local_scaffold.reports import Fault, validate_child
-from tests.conftest import SOURCE, payload, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, payload, source_python, traced_lines
 from tests.test_atomic_publication import actual_strace as actual_strace
 from tests.test_provenance_availability import coverage_only_python
 from tests.test_provenance_local import INPUTS, OWNER
@@ -78,7 +78,7 @@ def test_native_worker_api_and_closed_scope(reproduction_root: Path) -> None:
             ),
             cwd=SOURCE,
             capture_output=True,
-            timeout=30,
+            timeout=CHILD_SECONDS,
         ),
         0,
     )
@@ -146,7 +146,7 @@ def test_native_worker_input_refusals(
             ),
             cwd=SOURCE,
             capture_output=True,
-            timeout=30,
+            timeout=CHILD_SECONDS,
         ),
         expected,
     )
@@ -171,7 +171,7 @@ def test_native_worker_missing_dependency(coverage_only_python: Path, tmp_path: 
             ),
             cwd=SOURCE,
             capture_output=True,
-            timeout=30,
+            timeout=CHILD_SECONDS,
         ),
         3,
     )
@@ -208,13 +208,12 @@ def test_native_worker_unavailable_transport(
             ],
             cwd=SOURCE,
             capture_output=True,
-            timeout=30,
+            timeout=CHILD_SECONDS,
         ),
         3,
     )
     assert any(
-        "ENETUNREACH (Network is unreachable) (INJECTED)" in line
-        for line in trace.read_text().splitlines()
+        "ENETUNREACH (Network is unreachable) (INJECTED)" in line for line in traced_lines(trace)
     )
     assert [row["code"] for row in cast(list[dict[str, object]], result["reasons"])] == [
         "tool_unavailable"
@@ -239,7 +238,7 @@ def test_native_worker_user_interruption(reproduction_root: Path) -> None:
             source_python("-c", program, str(reproduction_root), ".tool-cache/inputs", *ROOTS),
             cwd=SOURCE,
             capture_output=True,
-            timeout=30,
+            timeout=CHILD_SECONDS,
         ),
         3,
     )
@@ -257,7 +256,9 @@ def test_native_worker_unencodable_root() -> None:
         "raise SystemExit(main(chr(0xD800),'inputs'))"
     )
     result = payload(
-        subprocess.run(source_python("-c", program), cwd=SOURCE, capture_output=True, timeout=30),
+        subprocess.run(
+            source_python("-c", program), cwd=SOURCE, capture_output=True, timeout=CHILD_SECONDS
+        ),
         2,
     )
     assert [row["code"] for row in cast(list[dict[str, object]], result["reasons"])] == [
@@ -279,7 +280,7 @@ def test_worker_bounded_diagnostics(reproduction_root: Path) -> None:
             ),
             cwd=SOURCE,
             capture_output=True,
-            timeout=30,
+            timeout=CHILD_SECONDS,
         ),
         2,
     )

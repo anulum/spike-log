@@ -23,6 +23,7 @@ from local_scaffold.limits import MAX_CAPTURE
 from local_scaffold.provenance import analyse_reuse
 from local_scaffold.reports import Fault
 from tests.conftest import (
+    CHILD_SECONDS,
     SOURCE,
     change,
     payload,
@@ -31,6 +32,8 @@ from tests.conftest import (
     snapshots,
     source_python,
     stop,
+    traced_calls,
+    traced_lines,
 )
 from tests.test_atomic_publication import actual_strace as actual_strace
 
@@ -194,7 +197,7 @@ def test_actual_REUSE_respects_authorised_tmp_and_parent_Git_isolation(
     original_parent = subprocess.run(
         ["git", "-C", str(directory), "rev-parse", "--show-toplevel"],
         capture_output=True,
-        timeout=10,
+        timeout=CHILD_SECONDS,
         check=True,
     )
     assert Path(os.fsdecode(original_parent.stdout.strip())) == root
@@ -239,7 +242,7 @@ sys.exit(result.exit_code)
         cwd=SOURCE,
         env=child_environment,
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 1 and not result.stderr, (result.stdout, result.stderr)
     record = json.loads(result.stdout)
@@ -247,7 +250,7 @@ sys.exit(result.exit_code)
     assert any(file["path"] == name for file in record["files"])
     for key in ("missing_copyright_info", "missing_licensing_info"):
         assert any(path.endswith("/" + name) for path in record["non_compliant"][key])
-    calls = trace.read_bytes().splitlines()
+    calls = traced_calls(trace)
     created = [
         line
         for line in calls
@@ -304,13 +307,13 @@ sys.exit(result.exit_code)
             "TEMP": str(directory),
         },
         capture_output=True,
-        timeout=30,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 0 and not result.stderr, (result.stdout, result.stderr)
     record = json.loads(result.stdout)
     assert any(file["path"] == "git" for file in record["files"])
     selected = b'execve("' + os.fsencode(received) + b'"'
-    assert not any(selected in line for line in trace.read_bytes().splitlines())
+    assert not any(selected in line for line in traced_calls(trace))
     assert received.read_bytes() == original_binary
     assert snapshots(root) == before
     assert not list(directory.iterdir())
@@ -454,7 +457,7 @@ except Fault as fault:
         def document_closed() -> bool:
             """Record the tracee once it closes its first read of the document."""
             nonlocal tracee
-            lines = trace.read_text().splitlines() if trace.exists() else []
+            lines = traced_lines(trace)
             closes = [line for line in lines if "close(" in line and str(document) in line]
             if not closes:
                 assert process.poll() is None, lines
@@ -477,7 +480,7 @@ except Fault as fault:
 
             def producer_stopped() -> bool:
                 """Report the kernel's SIGSTOP of the producer after its second close."""
-                lines = trace.read_text().splitlines()
+                lines = traced_lines(trace)
                 stopped = any("SIGSTOP" in line and "SI_KERNEL" in line for line in lines)
                 assert stopped or process.poll() is None, lines
                 return stopped
@@ -505,7 +508,7 @@ except Fault as fault:
             }[case],
             "exit_code": expected,
         }
-        lines = trace.read_text().splitlines()
+        lines = traced_lines(trace)
         opens = [line for line in lines if "openat(" in line and str(document) in line]
         assert len(opens) == 2 and all("O_RDONLY" in line for line in opens), lines
         assert "DELAYED" in opens[1], opens
