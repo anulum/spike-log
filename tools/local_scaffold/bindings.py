@@ -39,10 +39,10 @@ SCHEMA_SHA256: Final = "f48d79ac3ea0a1fd6acff70cc0f4f53151d42e6040117b5762fc4193
 LICENCE_SHA256: Final = "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee"
 
 
-PROVENANCE_SHA256: Final = "8007e5dc946a57feee95ed3088256d8765d14439c9979dc82afc34536080c4b7"
+PROVENANCE_SHA256: Final = "f878ecdc367eada69c406140ac8ac13a9bcca34bae16cd79355c237be46f1b64"
 
 
-LOCK_SHA256: Final = "f9d3359d74c5cf1fe270bc69c0d11eb91453bfd3826009bc636ee4e40953c16f"
+LOCK_SHA256: Final = "3e76eabcfbf35a09fc166f561c1fe2bc6c7e6d300d4481ee3aa4fe44d368245d"
 
 
 EXPECTED_GRAPH: Final = {
@@ -76,7 +76,7 @@ EXPECTED_GRAPH: Final = {
     "iniconfig": "2.3.1",
     "isoduration": "20.11.0",
     "jinja2": "3.1.6",
-    "jsonpointer": "3.12",
+    "jsonpointer": "3.13",
     "jsonschema": "4.26.0",
     "jsonschema-specifications": "2025.9.1",
     "lark": "1.3.1",
@@ -141,9 +141,9 @@ EXPECTED_GRAPH: Final = {
     "tomli": "2.5.0",
     "tomli-w": "1.2.0",
     "tomlkit": "0.15.3",
-    "types-jsonschema": "4.26.0.20261220",
-    "types-markdown": "3.11.4.20261217",
-    "types-pyyaml": "6.0.12.20261220",
+    "types-jsonschema": "4.26.0.20261223",
+    "types-markdown": "3.11.4.20261223",
+    "types-pyyaml": "6.0.12.20261223",
     "typing-extensions": "4.16.0",
     "tzdata": "2026.6",
     "uri-template": "1.3.0",

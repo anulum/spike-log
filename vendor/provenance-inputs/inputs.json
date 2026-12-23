@@ -1,6 +1,6 @@
 {
   "input_schema": "spike_log.dependency-source-inputs.v2",
-  "lock_sha256": "f9d3359d74c5cf1fe270bc69c0d11eb91453bfd3826009bc636ee4e40953c16f",
+  "lock_sha256": "3e76eabcfbf35a09fc166f561c1fe2bc6c7e6d300d4481ee3aa4fe44d368245d",
   "packages": [
     {
       "name": "arrow",
@@ -185,8 +185,8 @@
     {
       "name": "jsonpointer",
       "path": "registry/jsonpointer.json",
-      "sha256": "48f03b8cb6aacec2fba07c5c0a94a162a6975e0b0a0840c86fed3852463f2ed2",
-      "version": "3.12"
+      "sha256": "0321133e50f479e6c7e1f06fa9191f66f8a77f676aee6dd7ea47667ce4b124d9",
+      "version": "3.13"
     },
     {
       "name": "jsonschema",
@@ -575,20 +575,20 @@
     {
       "name": "types-jsonschema",
       "path": "registry/types-jsonschema.json",
-      "sha256": "c35587c6bb89faf48ec522e1eb7c8c9857e30a5f14d5b094c3ec410908365f29",
-      "version": "4.26.0.20261220"
+      "sha256": "c823583884c74aa4adabbd04d29a4f2721cc74a1173726ed94678b8e874a3afc",
+      "version": "4.26.0.20261223"
     },
     {
       "name": "types-markdown",
       "path": "registry/types-markdown.json",
-      "sha256": "f2a3368896f9d76a170eb7a6564f1dbdf18abd3b9a16f496190b3490237b113a",
-      "version": "3.11.4.20261217"
+      "sha256": "4785c9adfee78aff453289e5bc0d5ff432ce927c425947c41b0021fd7e538e21",
+      "version": "3.11.4.20261223"
     },
     {
       "name": "types-pyyaml",
       "path": "registry/types-pyyaml.json",
-      "sha256": "21eff81afcd5979d12f3517bbc518900c9f1d2d738a654e35a993e8e3e471a28",
-      "version": "6.0.12.20261220"
+      "sha256": "a39934053bf9aac7050ceaa13236110d4f2eed5f56288689215db337aff3e9c6",
+      "version": "6.0.12.20261223"
     },
     {
       "name": "typing-extensions",
