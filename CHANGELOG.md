@@ -59,7 +59,8 @@ SPIKE-LOG — source and configuration provenance
   longer fails them.
 - The tests that read a record of system calls join a call which the record splits when
   another process reports before the call ends. Such a call counted as missing before.
-- The tests give each child process at least 120 seconds before it counts as hung.
+- The tests give a child process 120 seconds before it counts as hung. The test that an
+  interrupted call ends before its own deadline keeps that deadline above its limit.
 - The test of a timed-out process group gives the group ten seconds to start instead of two.
 
 ### Repository hygiene

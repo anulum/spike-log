@@ -21,7 +21,7 @@ from local_scaffold.orchestration import Role, run_plan, verify
 from local_scaffold.policy import ROLES
 from local_scaffold.processes import ProcessObservation, ProcessResult, run_process
 from local_scaffold.reports import Fault, Report, validate_child
-from tests.conftest import CHILD_SECONDS, SOURCE, source_python
+from tests.conftest import SOURCE, source_python
 from tests.test_atomic_publication import actual_strace as actual_strace
 
 
@@ -209,7 +209,7 @@ INTERRUPTED_PROGRAM = (
     "signal.signal(signal.SIGTERM, interrupted)\n"
     "try:\n"
     "    result = run_process([sys.executable, '-I', '-c', " + repr(CHILD) + ", sys.argv[2]],"
-    " Path(sys.argv[1]), 60)\n"
+    " Path(sys.argv[1]), 120)\n"
     "except KeyboardInterrupt:\n"
     "    print('interrupted', signal.getsignal(signal.SIGTERM) is interrupted,"
     " signal.getsignal(signal.SIGINT) is signal.default_int_handler)\n"
@@ -260,7 +260,7 @@ def test_actual_interruption_at_any_loop_point_ends_cleanly(
             *source_python("-c", INTERRUPTED_PROGRAM, str(tmp_path), str(child)),
         ],
         capture_output=True,
-        timeout=CHILD_SECONDS,
+        timeout=90,  # Below the 120 seconds of the call, so one that waits for its deadline fails.
     )
     assert (result.returncode, result.stdout, result.stderr) == (0, b"interrupted True True\n", b"")
     assert "--- " + signum + " " in trace.read_text()
