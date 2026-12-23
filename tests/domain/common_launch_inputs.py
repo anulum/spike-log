@@ -34,6 +34,7 @@ from typing import Final
 from evidence_manifest_toolkit import BlobRef, Limits, reference_bytes
 
 from spike_log.container.manifest import MANIFEST_SCHEMA_ID
+from tests.domain.host_clock import await_usable_reply
 from tests.domain.simulation_capture_inputs import CommandFiles
 
 LAUNCH_LIMITS: Final = Limits(1 << 20, 1 << 20, 1 << 24, 1024, 32, 64)
@@ -307,6 +308,8 @@ def common_launch(
 ) -> CommonLaunch:
     """Write one unsigned launcher's declaration for the manifest of a recording.
 
+    It returns when the host has an NTP reply that a launch can use, so the caller launches next.
+
     Parameters
     ----------
     files : CommandFiles
@@ -403,4 +406,5 @@ def common_launch(
     }
     path = directory / "declaration.json"
     path.write_text(json.dumps(declaration, sort_keys=True), encoding="ascii")
+    await_usable_reply()
     return CommonLaunch(path, directory / "request")

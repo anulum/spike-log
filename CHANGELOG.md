@@ -62,6 +62,8 @@ SPIKE-LOG — source and configuration provenance
 - The tests give a child process 120 seconds before it counts as hung. The test that an
   interrupted call ends before its own deadline keeps that deadline above its limit.
 - The test of a timed-out process group gives the group ten seconds to start instead of two.
+- The tests that launch on the host's clock wait for its next NTP reply when the host ignored the
+  last one. They failed before, although only the host's reply was unusable.
 
 ### Repository hygiene
 
