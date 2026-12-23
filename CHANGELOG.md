@@ -64,6 +64,8 @@ SPIKE-LOG — source and configuration provenance
 - The test of a timed-out process group gives the group ten seconds to start instead of two.
 - The tests that launch on the host's clock wait for its next NTP reply when the host ignored the
   last one. They failed before, although only the host's reply was unusable.
+- The pause of that wait is tested with recorded replies. Its test coverage no longer depends
+  on the state of the host's clock.
 
 ### Repository hygiene
 

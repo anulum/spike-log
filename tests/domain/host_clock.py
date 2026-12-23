@@ -16,8 +16,10 @@ the same reply first and waits for the next one; the refusal itself stays Toolki
 
 from __future__ import annotations
 
+import itertools
 import subprocess
 import time
+from collections.abc import Iterator
 from typing import Final
 
 from tests.conftest import CHILD_SECONDS
@@ -105,6 +107,34 @@ def keep_waiting(reply: str, waited: float, limit: float) -> bool:
     return True
 
 
+def first_usable_reply(replies: Iterator[str], limit: float, pause: float) -> str:
+    """Take replies one after another, with a pause between them, until one is usable.
+
+    Parameters
+    ----------
+    replies : iterator of str
+        The replies, read one at a time and only when they are needed.
+    limit : float
+        Seconds after which the wait is in vain.
+    pause : float
+        Seconds between two looks.
+
+    Returns
+    -------
+    str
+        The first usable reply.
+
+    Raises
+    ------
+    HostClockError
+        No usable reply came before the limit.
+    """
+    started = time.monotonic()
+    while keep_waiting(reply := next(replies), time.monotonic() - started, limit):
+        time.sleep(pause)
+    return reply
+
+
 def await_usable_reply() -> str:
     """Wait for a usable reply of this host, at most one of its poll intervals and a minute.
 
@@ -119,10 +149,8 @@ def await_usable_reply() -> str:
         No usable reply came in that time.
     """
     limit = int(_property("PollIntervalUSec").split()[1]) / 1_000_000 + _MARGIN_SECONDS
-    started = time.monotonic()
-    while keep_waiting(reply := _property("NTPMessage"), time.monotonic() - started, limit):
-        time.sleep(_PAUSE_SECONDS)
-    return reply
+    replies = map(_property, itertools.repeat("NTPMessage"))
+    return first_usable_reply(replies, limit, _PAUSE_SECONDS)
 
 
 def _property(name: str) -> str:

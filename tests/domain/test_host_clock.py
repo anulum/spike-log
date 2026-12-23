@@ -11,12 +11,14 @@
 from __future__ import annotations
 
 import re
+import time
 
 import pytest
 
 from tests.domain.host_clock import (
     HostClockError,
     await_usable_reply,
+    first_usable_reply,
     keep_waiting,
     reply_problem,
 )
@@ -82,6 +84,24 @@ def test_an_ignored_reply_is_waited_out_until_the_limit() -> None:
     )
     with pytest.raises(HostClockError, match="^" + re.escape(sentence) + "$"):
         keep_waiting(ignored, 2108.0, 2108.0)
+
+
+def test_the_wait_pauses_after_each_ignored_reply_and_returns_the_first_usable_one() -> None:
+    """Look again after a pause, and leave the replies behind the usable one unread."""
+    ignored, later = _with(17, "true"), _with(18, "870")
+    replies = iter([ignored, ignored, RECORDED, later])
+    started = time.monotonic()
+    assert first_usable_reply(replies, limit=60.0, pause=0.05) == RECORDED
+    assert time.monotonic() - started >= 0.1
+    assert next(replies) == later
+
+
+def test_a_wait_without_a_usable_reply_ends_at_its_limit() -> None:
+    """Stop at the first look after the limit instead of waiting for ever."""
+    replies = iter([_with(18, "0")] * 3)
+    with pytest.raises(HostClockError, match="within 0 seconds: no reply has arrived yet"):
+        first_usable_reply(replies, limit=0.0, pause=0.05)
+    assert len(list(replies)) == 2
 
 
 def test_the_wait_returns_a_usable_reply_of_this_host() -> None:
