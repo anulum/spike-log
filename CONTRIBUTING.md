@@ -95,7 +95,7 @@ The lock includes the verified source builder required for REUSE. Native Actionl
 
 Run `make quality`, `make docs`, the guard commands in [VALIDATION.md](VALIDATION.md), and meaningful targeted tests for the changed public boundaries. The complete `make test` target belongs to authorised CI or the explicit pre-publication verification stage. Locally run targeted tests serially with low priority and project-local temporary storage. Every maintained Python module, test and helper requires native documentation and strict typing. New guard code requires meaningful 100% statement and branch coverage through public command/file/process behaviour. Missing tools remain failures; do not use skips, mocks or lowered thresholds to clear acceptance.
 
-Keep source changes narrowly owned. Review licences, locked dependencies, safe workflow permissions, real failure handling and the staged diff before committing. Initial local history uses main with zero remotes. Private working records, credentials, generated caches and large evidence artefacts stay outside published source. A source change does not itself authorise push, release or deployment.
+Keep source changes narrowly owned. Review licences, locked dependencies, safe workflow permissions, real failure handling and the staged diff before committing. Changes land on the local `main` first; the public repository receives the same commits by a fast-forward push after the checks have passed. Private working records, credentials, generated caches and large evidence artefacts stay outside published source. A source change does not itself authorise push, release or deployment.
 
 ## Reproduce the locked dependency graph
 

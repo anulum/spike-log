@@ -14,4 +14,4 @@ Miroslav Šotek, ANULUM, owns the project and its licensing and publication deci
 
 Evidence-schema ownership is explicit. A planned identifier is neither registered nor supported. Consumer compatibility and independent verification require real implementation and reviewed conformance evidence. A local diagnostic report cannot transfer another producer's ownership or authority.
 
-Contract changes require affected review, matching implementation and genuine public-boundary evidence. Security decisions use a separate eligible reviewer. Publication and deployment have their own concrete approval and verification boundaries.
+Contract changes require affected review, matching implementation and genuine public-boundary evidence. The maintainer reviews every change, security changes included, against the threat model; no independent reader is promised. Publication and deployment have their own concrete approval and verification boundaries.

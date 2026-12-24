@@ -43,6 +43,8 @@ SPIKE-LOG — source and configuration provenance
 - The coverage role of the preflight reports the data of the last `make test` run instead of
   starting the whole test suite, which could not end within the 120 seconds of a role. It
   refuses missing data and data older than a source, tool or test file.
+- `GOVERNANCE.md` states that the maintainer reviews every change, and `CONTRIBUTING.md` how
+  changes reach the public repository.
 - A registry response added to the vendored snapshot has an ownership note beside it. The
   source check accepts one text for that note, which names the publisher and
   `LicenseRef-PyPI-Metadata`.
