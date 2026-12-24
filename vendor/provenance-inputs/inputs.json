@@ -1,6 +1,6 @@
 {
   "input_schema": "spike_log.dependency-source-inputs.v2",
-  "lock_sha256": "3e76eabcfbf35a09fc166f561c1fe2bc6c7e6d300d4481ee3aa4fe44d368245d",
+  "lock_sha256": "b85e9a5e28ca02cb663c99178dce27750d78c9e7ca812db3dae89a90d6a87015",
   "packages": [
     {
       "name": "arrow",
@@ -65,8 +65,8 @@
     {
       "name": "chardet",
       "path": "registry/chardet.json",
-      "sha256": "7140489dbdcc577de995fae6e520153f70dfa7c1e90fd6a32e50d7451b29f826",
-      "version": "7.7.0"
+      "sha256": "edc6fb3b28b1b673e0cc731da73c46e9b120ec008db5d1be6968bc05013c6fc8",
+      "version": "7.8.0"
     },
     {
       "name": "charset-normalizer",
@@ -455,8 +455,8 @@
     {
       "name": "python-discovery",
       "path": "registry/python-discovery.json",
-      "sha256": "f7ca3febe52a172239e4233d5935e4bfc32dc179ced35f9aec83cb6eace8da30",
-      "version": "1.9.15"
+      "sha256": "601104f3d7cc689f8c46fb8011143dcf80dba10c9d6c2244ced1039bec9a4f0f",
+      "version": "1.9.16"
     },
     {
       "name": "python-magic",
