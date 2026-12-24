@@ -50,6 +50,8 @@ SPIKE-LOG — source and configuration provenance
 - A registry response added to the vendored snapshot has an ownership note beside it. The
   source check accepts one text for that note, which names the publisher and
   `LicenseRef-PyPI-Metadata`.
+- The source and documentation checks accept a notice whose end year is any year from 2026 to the
+  current one, in UTC.
 
 ### Fixed
 

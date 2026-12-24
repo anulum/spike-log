@@ -31,7 +31,7 @@ import yaml
 from .cli import interrupted
 from .dependencies import native_tool
 from .inputs import Json, parse_yaml, read_bytes, relative_path
-from .policy import HEADER, LEAF_SECONDS, WORKFLOW_POLICY
+from .policy import FIRST_END_YEAR, LEAF_SECONDS, WORKFLOW_POLICY, header_lines
 from .processes import ProcessResult, run_process
 from .reports import Fault, Report
 from .workflows import collect, verify_snapshot
@@ -100,7 +100,7 @@ def actionlint_view(root: Path) -> Iterator[Path]:
                 if "uses" in expected:
                     job = cast(dict[str, Json], raw_job)
                     job["uses"] = "./" + expected["uses"][2:]
-            header = "\n".join("# " + line for line in HEADER) + "\n\n"
+            header = "\n".join("# " + line for line in header_lines(FIRST_END_YEAR)) + "\n\n"
             data = (header + yaml.safe_dump(value, sort_keys=False)).encode()
             require_identity(
                 parse_yaml(data, ".github/workflows/" + filename, workflow=True), value

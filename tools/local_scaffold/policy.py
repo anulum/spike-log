@@ -24,15 +24,16 @@ from .bindings import SCHEMA_SHA256 as SCHEMA_SHA256
 from .diagnostics import DETAILS as DETAILS
 from .diagnostics import REASON_CODES as REASON_CODES
 from .diagnostics import ROLES as ROLES
+from .identity import FIRST_END_YEAR as FIRST_END_YEAR
 from .identity import FORBIDDEN as FORBIDDEN
 from .identity import FUNDING as FUNDING
 from .identity import GROUP as GROUP
-from .identity import HEADER as HEADER
 from .identity import LIFECYCLE as LIFECYCLE
 from .identity import PLANNED as PLANNED
 from .identity import PUBLIC_REMOTE as PUBLIC_REMOTE
 from .identity import REPOSITORY as REPOSITORY
 from .identity import REQUIRED as REQUIRED
+from .identity import header_lines as header_lines
 from .limits import EXCLUDED as EXCLUDED
 from .limits import LEAF_SECONDS as LEAF_SECONDS
 from .limits import MAX_CAPTURE as MAX_CAPTURE

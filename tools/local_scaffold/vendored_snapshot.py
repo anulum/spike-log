@@ -21,18 +21,31 @@ SNAPSHOT = "vendor/provenance-inputs/"
 SECTIONS = ("registry", "local")
 """Snapshot subdirectories: original registry responses, and owner-source response records."""
 
-RESPONSE_NOTE = """SPDX-License-Identifier: LicenseRef-PyPI-Metadata
+
+def response_note(year: int) -> str:
+    """Return the ownership note that a registry response may carry: its publisher and their licence.
+
+    Parameters
+    ----------
+    year : int
+        End year of the concepts and code lines and records.
+
+    Returns
+    -------
+    str
+        Complete text of the note.
+    """
+    return f"""SPDX-License-Identifier: LicenseRef-PyPI-Metadata
 Commercial license available
-© Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-© Code 2020–2026 Miroslav Šotek. All rights reserved.
+© Concepts 1996–{year} Miroslav Šotek. All rights reserved.
+© Code 2020–{year} Miroslav Šotek. All rights reserved.
 ORCID: 0009-0009-3560-0851
 Contact: www.anulum.li | protoscience@anulum.li
 SPIKE-LOG — selection and storage of this record; its content belongs to its publisher
-SPDX-FileCopyrightText: 1996-2026 Miroslav Šotek <protoscience@anulum.li> (concepts)
-SPDX-FileCopyrightText: 2020-2026 Miroslav Šotek <protoscience@anulum.li> (code)
+SPDX-FileCopyrightText: 1996-{year} Miroslav Šotek <protoscience@anulum.li> (concepts)
+SPDX-FileCopyrightText: 2020-{year} Miroslav Šotek <protoscience@anulum.li> (code)
 SPDX-FileCopyrightText: The respective projects, as published on the Python Package Index
 """
-"""The one ownership note that a registry response may carry: its publisher and their licence."""
 
 
 def is_snapshot_response(name: str) -> bool:

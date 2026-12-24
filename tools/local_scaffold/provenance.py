@@ -16,9 +16,10 @@ import os
 import sys
 import tempfile
 import time
+from datetime import datetime
 from pathlib import Path
 
-from .identity import SPDX_PREFIX, source_header
+from .identity import FIRST_END_YEAR, SPDX_PREFIX, accepted_years, notice_year
 from .inputs import json_object, read_bytes, read_text
 from .inventory import owned_tree
 from .policy import ASSETS, LEAF_SECONDS, LICENCE_SHA256, MAX_FILE, PROVENANCE_SHA256
@@ -26,19 +27,39 @@ from .processes import ProcessResult, run_process
 from .reports import Fault, Report
 from .vendored_inputs import is_vendored_wheel, selected_by_provenance
 from .vendored_snapshot import (
-    RESPONSE_NOTE,
     is_response_note,
     is_snapshot_response,
     pinned_response,
-)
-
-COPYRIGHTS = (
-    "SPDX-FileCopyrightText: 1996-2026 Miroslav Šotek <protoscience@anulum.li> (concepts)",
-    "SPDX-FileCopyrightText: 2020-2026 Miroslav Šotek <protoscience@anulum.li> (code)",
+    response_note,
 )
 
 
-def header_check(name: str, text: str, report: Report) -> None:
+def copyright_records(name: str, sidecar: str, years: range) -> tuple[str, str]:
+    """Return the two records that an attribution must hold beside its notice.
+
+    Parameters
+    ----------
+    name : str
+        Lexical filename of the attribution.
+    sidecar : str
+        Decoded attribution text that starts with the notice.
+    years : range
+        Accepted end years.
+
+    Returns
+    -------
+    tuple of str
+        Records with the end year of the notice, or with the first accepted year
+        when the notice itself is refused.
+    """
+    year = notice_year(name, sidecar, years) or FIRST_END_YEAR
+    return (
+        f"SPDX-FileCopyrightText: 1996-{year} Miroslav Šotek <protoscience@anulum.li> (concepts)",
+        f"SPDX-FileCopyrightText: 2020-{year} Miroslav Šotek <protoscience@anulum.li> (code)",
+    )
+
+
+def header_check(name: str, text: str, report: Report, years: range) -> None:
     """Validate the native invisible/comment header and reject conflicting SPDX.
 
     Parameters
@@ -49,24 +70,17 @@ def header_check(name: str, text: str, report: Report) -> None:
         Original decoded source/notice text; every SPDX declaration is checked for conflict.
     report : Report
         Receives exact ownership/header/SPDX conflicts without rewriting source.
+    years : range
+        Accepted end years of the notice.
     """
-    header = source_header(name)
-    if name.endswith((".md", ".html")):
-        expected = "<!--\n" + "\n".join(header) + "\n-->"
-        if not text.startswith(expected):
-            report.add("source_provenance.visible-header", name)
-    elif name.endswith(".license"):
-        if not text.startswith("\n".join(header) + "\n"):
-            report.add("source_provenance.wrong-notice", name)
-    else:
-        expected = "\n".join("# " + line for line in header)
-        if not text.startswith(expected):
-            code = (
-                "source_provenance.missing-spdx"
-                if SPDX_PREFIX not in text[:1000]
-                else "source_provenance.wrong-notice"
-            )
-            report.add(code, name)
+    if notice_year(name, text, years) is None:
+        if name.endswith((".md", ".html")):
+            code = "source_provenance.visible-header"
+        elif name.endswith(".license") or SPDX_PREFIX in text[:1000]:
+            code = "source_provenance.wrong-notice"
+        else:
+            code = "source_provenance.missing-spdx"
+        report.add(code, name)
     declarations = [
         line.split(SPDX_PREFIX, 1)[1].strip()
         for line in text.splitlines()
@@ -170,7 +184,7 @@ def analyse_reuse(root: Path, timeout: float = LEAF_SECONDS) -> ProcessResult:
     return result
 
 
-def verify(root: Path, report: Report) -> None:
+def verify(root: Path, report: Report, *, now: datetime | None = None) -> None:
     """Validate actual source ownership and run the installed REUSE checker.
 
     Parameters
@@ -179,12 +193,16 @@ def verify(root: Path, report: Report) -> None:
         Repository directory supplying bounded local inputs; it does not supply executable tool paths.
     report : Report
         Receives owned/third-party licence/header/provenance and actual native REUSE refusals.
+    now : datetime.datetime or None, optional
+        Aware instant whose UTC year is the last accepted end year of a notice,
+        or None for the current time.
 
     Raises
     ------
     Fault
         Raised for unsafe/unavailable/unbounded input or native process/identity failure.
     """
+    years = accepted_years(now)
     files = owned_tree(root, report)
     for name in files:
         if name.startswith("docs/internal/"):
@@ -199,9 +217,8 @@ def verify(root: Path, report: Report) -> None:
                     report.add("source_provenance.third-party", name)
                 continue
             if is_response_note(name):
-                if (
-                    name.removesuffix(".license") not in files
-                    or read_text(root, name) != RESPONSE_NOTE
+                if name.removesuffix(".license") not in files or read_text(root, name) not in map(
+                    response_note, years
                 ):
                     report.add("source_provenance.wrong-notice", name)
                 continue
@@ -218,9 +235,10 @@ def verify(root: Path, report: Report) -> None:
                 sidecar_name = name + ".license"
                 if read_bytes(root, name) != b"" or sidecar_name not in files:
                     report.add("source_provenance.wrong-notice", name)
-                elif any(
-                    line not in read_text(root, sidecar_name).splitlines() for line in COPYRIGHTS
-                ):
+                    continue
+                sidecar = read_text(root, sidecar_name)
+                records = copyright_records(sidecar_name, sidecar, years)
+                if any(line not in sidecar.splitlines() for line in records):
                     report.add("source_provenance.copyright-record", sidecar_name)
                 continue
             if name.lower().endswith(".json"):
@@ -230,7 +248,8 @@ def verify(root: Path, report: Report) -> None:
                     report.add("source_provenance.json-sidecar", name)
                     continue
                 sidecar = read_text(root, sidecar_name)
-                if any(line not in sidecar.splitlines() for line in COPYRIGHTS):
+                records = copyright_records(sidecar_name, sidecar, years)
+                if any(line not in sidecar.splitlines() for line in records):
                     report.add("source_provenance.copyright-record", sidecar_name)
                 for key in ("SPDX-License-Identifier", "spdx_license_identifier"):
                     if key in value and value[key] != "AGPL-3.0-or-later":
@@ -241,7 +260,7 @@ def verify(root: Path, report: Report) -> None:
                     if source != {"path": "repository-domain.json", "sha256": digest}:
                         report.add("source_provenance.generated-drift", name)
             else:
-                header_check(name, read_text(root, name), report)
+                header_check(name, read_text(root, name), report, years)
         except Fault as fault:
             report.observe(fault)
     if (

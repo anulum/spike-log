@@ -376,6 +376,8 @@ The provenance guard uses isolated Python module discovery for its real REUSE
 producer. Received modules or packages with the producer's name remain data;
 the checker never imports them from the inspected repository.
 
+The end year of an ownership notice is any year from 2026 to the current one in UTC,
+the same in both of its lines and in the copyright records of an attribution.
 
 `analyse_reuse` preserves every public relative path and byte in a temporary
 licence-check tree. It runs the installed REUSE CLI, including global and nested

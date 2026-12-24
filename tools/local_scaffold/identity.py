@@ -9,6 +9,7 @@
 
 """Reviewed identity constants for local repository validation."""
 
+from datetime import UTC, datetime
 from typing import Final
 
 REPOSITORY: Final = "SPIKE-LOG"
@@ -26,15 +27,49 @@ PUBLIC_REMOTE: Final = "https://github.com/anulum/spike-log"
 SPDX_PREFIX: Final = "SPDX-License-Identifier" + ":"
 
 
-HEADER: Final = [
-    SPDX_PREFIX + " AGPL-3.0-or-later",
-    "Commercial license available",
-    "© Concepts 1996–2026 Miroslav Šotek. All rights reserved.",
-    "© Code 2020–2026 Miroslav Šotek. All rights reserved.",
-    "ORCID: 0009-0009-3560-0851",
-    "Contact: www.anulum.li | protoscience@anulum.li",
-    "SPIKE-LOG — source and configuration provenance",
-]
+#: The first end year of a notice; the last one is the current year in UTC.
+FIRST_END_YEAR: Final = 2026
+
+
+def accepted_years(now: datetime | None = None) -> range:
+    """Return the end years that a notice may carry at one instant.
+
+    Parameters
+    ----------
+    now : datetime.datetime or None, optional
+        Aware instant, or None for the current time.
+
+    Returns
+    -------
+    range
+        Every year from 2026 to the UTC year of the instant.
+    """
+    last = (datetime.now(UTC) if now is None else now.astimezone(UTC)).year
+    return range(FIRST_END_YEAR, last + 1)
+
+
+def header_lines(year: int) -> list[str]:
+    """Return the seven ownership lines of a file without a description of its own.
+
+    Parameters
+    ----------
+    year : int
+        End year of the concepts and code lines.
+
+    Returns
+    -------
+    list of str
+        Six fixed owner, licence and contact lines and the general file description.
+    """
+    return [
+        SPDX_PREFIX + " AGPL-3.0-or-later",
+        "Commercial license available",
+        f"© Concepts 1996–{year} Miroslav Šotek. All rights reserved.",
+        f"© Code 2020–{year} Miroslav Šotek. All rights reserved.",
+        "ORCID: 0009-0009-3560-0851",
+        "Contact: www.anulum.li | protoscience@anulum.li",
+        "SPIKE-LOG — source and configuration provenance",
+    ]
 
 
 REQUIRED: Final = [
@@ -223,7 +258,7 @@ NATIVE_FILE_PURPOSES: Final = {
 }
 
 
-def source_header(name: str) -> list[str]:
+def source_header(name: str, year: int) -> list[str]:
     """Return the exact seven ownership fields for one maintained source kind.
 
     Parameters
@@ -231,6 +266,8 @@ def source_header(name: str) -> list[str]:
     name : str
         Lexical root-relative path; only fixed owned native paths use their
         descriptive module purpose. Unknown paths retain the original header.
+    year : int
+        End year of the concepts and code lines.
 
     Returns
     -------
@@ -238,4 +275,35 @@ def source_header(name: str) -> list[str]:
         All six unchanged ownership fields and the exact fixed project purpose,
         detached from the installation constants.
     """
-    return [*HEADER[:6], NATIVE_FILE_PURPOSES.get(name, HEADER[6])]
+    lines = header_lines(year)
+    return [*lines[:6], NATIVE_FILE_PURPOSES.get(name, lines[6])]
+
+
+def notice_year(name: str, text: str, years: range) -> int | None:
+    """Find the end year of the complete notice that a maintained file starts with.
+
+    Parameters
+    ----------
+    name : str
+        Lexical filename; it selects the invisible, bare or hash-comment syntax and the purpose line.
+    text : str
+        Decoded text of the file.
+    years : range
+        Accepted end years of the concepts and code lines, which carry the same one.
+
+    Returns
+    -------
+    int or None
+        The end year, or None when the text starts with no accepted notice.
+    """
+    for year in years:
+        lines = source_header(name, year)
+        if name.endswith((".md", ".html")):
+            expected = "<!--\n" + "\n".join(lines) + "\n-->"
+        elif name.endswith(".license"):
+            expected = "\n".join(lines) + "\n"
+        else:
+            expected = "\n".join("# " + line for line in lines)
+        if text.startswith(expected):
+            return year
+    return None
