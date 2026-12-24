@@ -48,6 +48,8 @@ SPIKE-LOG — source and configuration provenance
 
 - Signature checks accept four valid Ed25519 encodings, those with the y coordinates 3
   and 4, which the former signature provider refused.
+- The style, typing, documentation and security roles of the preflight read the package under
+  `src` as well. They read only `tools` and `tests` before, unlike `make quality`.
 - The notes on the vendored toolkit wheel state the build time that its records carry.
   A test compares both.
 - The provenance tools read registry responses with texts of up to 256 KiB. The package

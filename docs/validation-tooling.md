@@ -135,6 +135,8 @@ rules with the NumPy convention. `make test` defaults to serial execution
 (`TEST_WORKERS=0`) at niceness 19. Allocated CI may set `TEST_WORKERS`
 explicitly. The complete test and preflight targets belong to authorised
 external validation; local changes use serial targeted public-boundary tests.
+The source roles of the preflight read `src`, `tools` and `tests`, as
+`make quality` does.
 The required coverage gate measures both <code>tools</code> and <code>tests</code>,
 with branches and a 100% floor. <code>TEST_SELECTION</code> selects an
 authorised targeted test or cohort and <code>TEST_BASETEMP</code> selects its

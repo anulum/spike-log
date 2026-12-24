@@ -204,7 +204,7 @@ def configured_roles(root: Path) -> tuple[Role, ...]:
         ".tool-cache/sbom.json",
     ):
         relative_path(trusted_source, name)
-    source_paths = (str(root / "tools"), str(root / "tests"))
+    source_paths = tuple(str(root / name) for name in ("src", "tools", "tests"))
     guard_launcher = (
         "import runpy,sys;sys.path.insert(0,sys.argv.pop(1));"
         "runpy.run_path(sys.argv.pop(1),run_name='__main__')"
@@ -283,6 +283,7 @@ def configured_roles(root: Path) -> tuple[Role, ...]:
                 "--confidence-level",
                 "all",
                 "-r",
+                str(root / "src"),
                 str(root / "tools"),
                 "-f",
                 "json",

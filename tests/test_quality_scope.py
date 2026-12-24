@@ -128,6 +128,37 @@ def test_received_git_ignore_cannot_suppress_native_quality(
     assert (target.read_bytes(), ignore.read_bytes()) == original
 
 
+@pytest.mark.parametrize(
+    ("role_name", "body"),
+    [
+        ("python_lint", "import math\n"),
+        ("python_format", "observed=1\n"),
+        ("python_strict_typing", 'observed: int = "one"\n'),
+        ("python_native_documentation", "def observed(value: int) -> int:\n    return value\n"),
+        ("python_security", "import pickle\n\nobserved = pickle.loads\n"),
+    ],
+)
+def test_every_source_role_reads_the_package(root: Path, role_name: str, body: str) -> None:
+    """Find one real violation of each source role in the published package.
+
+    Parameters
+    ----------
+    root : Path
+        Actual source input containing a known violation under ``src``.
+    role_name : str
+        The configured role that must name the file.
+    body : str
+        Finite violation of that role, never executed.
+    """
+    target = root / "src/spike_log/received_quality.py"
+    header = (SOURCE / "tools/check_repository_inventory.py").read_text().split('"""', 1)[0]
+    target.write_text(header + '"""Actual package input that breaks one source role."""\n\n' + body)
+    role = {item.name: item for item in configured_roles(root)}[role_name]
+    result = run_process(list(role.command), role.working_directory or root)
+    assert result.exit_code == 1, (result.stdout, result.stderr)
+    assert target.name.encode() in result.stdout, (result.stdout, result.stderr)
+
+
 def test_paired_interface_check_does_not_follow_received_link(
     root: Path, tmp_path: Path, actual_strace: Path
 ) -> None:
