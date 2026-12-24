@@ -49,6 +49,8 @@ REASON_CODES: Final = [
     "output_outside_root",
     "tool_unavailable",
     "tool_timeout",
+    "coverage_data_unavailable",
+    "coverage_data_stale",
     "tool_output_limit",
     "tool_failed",
     "child_report_invalid",

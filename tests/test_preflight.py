@@ -716,3 +716,64 @@ sys.exit(code)
     )
     validate_child(value, "preflight", 3)
     assert snapshots(root) == before
+
+
+def test_coverage_leaf_reads_the_recorded_suite_data(root: Path) -> None:
+    """The preflight certifies the combined data of the last test run instead of rerunning the suite."""
+    from local_scaffold.orchestration import configured_roles
+
+    role = {role.name: role for role in configured_roles(root)}["infrastructure_tests_coverage"]
+    assert "pytest" not in role.command
+    assert role.command[2:5] == ("-m", "coverage", "report")
+    assert "--fail-under=100" in role.command
+    assert role.coverage_data == SOURCE / ".tool-cache/coverage/data"
+    assert role.working_directory == SOURCE
+
+
+def test_coverage_data_must_exist_and_be_newer_than_every_source(tmp_path: Path) -> None:
+    """Missing data is unavailable; data older than any source, tool or test file is stale."""
+    from local_scaffold.orchestration import fresh_coverage_data
+
+    files = [tmp_path / directory / "module.py" for directory in ("src", "tools", "tests")]
+    for path in files:
+        path.parent.mkdir()
+        path.write_text("")
+        os.utime(path, ns=(10**18, 10**18))
+    data = tmp_path / "data"
+    with pytest.raises(Fault) as missing:
+        fresh_coverage_data(data, tmp_path)
+    assert (missing.value.code, missing.value.exit_code) == ("coverage_data_unavailable", 3)
+    data.write_bytes(b"")
+    os.utime(data, ns=(2 * 10**18, 2 * 10**18))
+    fresh_coverage_data(data, tmp_path)
+    os.utime(files[1], ns=(3 * 10**18, 3 * 10**18))
+    with pytest.raises(Fault) as stale:
+        fresh_coverage_data(data, tmp_path)
+    assert (stale.value.code, stale.value.location, stale.value.exit_code) == (
+        "coverage_data_stale",
+        "tools/module.py",
+        2,
+    )
+
+
+def test_coverage_role_refuses_missing_data_before_its_command(root: Path, tmp_path: Path) -> None:
+    """The coverage leaf reports unavailable data without running its command."""
+    name = "infrastructure_tests_coverage"
+    position = ROLES.index(name)
+    roles = list(plan("pass"))
+    roles[position] = Role(name, roles[position].command, coverage_data=tmp_path / "missing")
+    report = Report("preflight")
+    run_plan(root, report, tuple(roles))
+    observed = report.checks[position]
+    assert observed["role"] == name
+    assert (observed["exit_code"], observed["reason_codes"]) == (3, ["coverage_data_unavailable"])
+
+
+def test_coverage_data_cannot_change_another_role(root: Path, tmp_path: Path) -> None:
+    """The recorded coverage data can only be attached to the coverage leaf."""
+    roles = list(plan("pass"))
+    roles[0] = Role("repository_metadata", roles[0].command, coverage_data=tmp_path / "data")
+    report = Report("preflight")
+    with pytest.raises(Fault) as error:
+        run_plan(root, report, tuple(roles))
+    assert error.value.code == "configuration_invalid" and error.value.exit_code == 4

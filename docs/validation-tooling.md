@@ -136,9 +136,12 @@ rules with the NumPy convention. `make test` defaults to serial execution
 explicitly. The complete test and preflight targets belong to authorised
 external validation; local changes use serial targeted public-boundary tests.
 The source roles of the preflight read `src`, `tools` and `tests`, as
-`make quality` does.
-The required coverage gate measures both <code>tools</code> and <code>tests</code>,
-with branches and a 100% floor. <code>TEST_SELECTION</code> selects an
+`make quality` does. Its coverage role does not run the suite. It reports the
+combined data of the last `make test` or `make test-coverage` run and refuses
+missing data and data older than any source, tool or test file, so `make test`
+comes first.
+The required coverage gate measures <code>src</code>, <code>tools</code> and
+<code>tests</code>, with branches and a 100% floor. <code>TEST_SELECTION</code> selects an
 authorised targeted test or cohort and <code>TEST_BASETEMP</code> selects its
 owned temporary directory. Defaults remain the complete <code>tests</code>
 tree and <code>.tool-cache/tests</code>. Selecting fewer tests preserves the

@@ -42,6 +42,8 @@ class Role:
         Original bounded workflow input for the actionlint semantic view only.
     licence_root : Path | None
         Original public byte cohort for the real REUSE view only.
+    coverage_data : Path | None
+        Combined coverage data of the last suite run, for the coverage leaf only.
     """
 
     name: str
@@ -50,6 +52,37 @@ class Role:
     working_directory: Path | None = None
     workflow_root: Path | None = None
     licence_root: Path | None = None
+    coverage_data: Path | None = None
+
+
+def fresh_coverage_data(data: Path, source: Path) -> None:
+    """Refuse missing coverage data, or data older than any source, tool or test file.
+
+    The coverage leaf reports the combined data that the last ``make test`` or
+    ``make test-coverage`` run wrote instead of running the whole suite again within
+    its leaf budget, so it first proves that the data describes the current files.
+
+    Parameters
+    ----------
+    data : Path
+        Combined coverage data file of the trusted implementation.
+    source : Path
+        Trusted implementation root whose ``src``, ``tools`` and ``tests`` were measured.
+
+    Raises
+    ------
+    Fault
+        ``coverage_data_unavailable`` (exit 3) when no data exists, or
+        ``coverage_data_stale`` (exit 2) naming the first file changed after the run.
+    """
+    try:
+        recorded = data.stat().st_mtime_ns
+    except OSError:
+        raise Fault("coverage_data_unavailable", data.name, 3) from None
+    for directory in ("src", "tools", "tests"):
+        for path in sorted((source / directory).rglob("*.py")):
+            if path.stat().st_mtime_ns > recorded:
+                raise Fault("coverage_data_stale", path.relative_to(source).as_posix(), 2)
 
 
 def run_plan(
@@ -97,6 +130,10 @@ def run_plan(
         )
         or any(role.workflow_root is not None and role.name != "actionlint" for role in roles)
         or any(role.licence_root is not None and role.name != "reuse_licence" for role in roles)
+        or any(
+            role.coverage_data is not None and role.name != "infrastructure_tests_coverage"
+            for role in roles
+        )
     ):
         raise Fault("configuration_invalid", exit_code=4)
     deadline = time.monotonic() + budget
@@ -127,6 +164,8 @@ def run_plan(
 
                 result = analyse_reuse(role.licence_root, min(LEAF_SECONDS, remaining))
             else:
+                if role.coverage_data is not None:
+                    fresh_coverage_data(role.coverage_data, role.working_directory or root)
                 result = run_process(
                     list(role.command), role.working_directory or root, min(LEAF_SECONDS, remaining)
                 )
@@ -195,6 +234,7 @@ def configured_roles(root: Path) -> tuple[Role, ...]:
     if (root / ".gitleaksignore").exists() or (root / ".gitleaksignore").is_symlink():
         raise Fault("policy_refusal", ".gitleaksignore")
     configuration = str(trusted_source / "pyproject.toml")
+    coverage_data = trusted_source / ".tool-cache/coverage/data"
     # Native plugins, imported test programs and writable tool outputs belong
     # to the trusted implementation. Received repositories supply bounded data.
     for name in (
@@ -288,25 +328,20 @@ def configured_roles(root: Path) -> tuple[Role, ...]:
                 "-f",
                 "json",
             ),
+            # The whole suite cannot run serially within one leaf budget; the leaf reports
+            # the combined data of the last `make test` run, once fresh_coverage_data has
+            # proved it describes the current files.
             "infrastructure_tests_coverage": (
                 python,
                 "-I",
                 "-m",
-                "pytest",
-                "-c",
+                "coverage",
+                "report",
+                "--rcfile",
                 configuration,
-                "--confcutdir",
-                str(trusted_source / "tests"),
-                "-n",
-                "0",
-                "--dist=worksteal",
-                "--basetemp=.tool-cache/test-runs",
-                "--cov=tools",
-                "--cov=tests",
-                "--cov-branch",
-                "--cov-fail-under=100",
-                "--cov-report=term-missing",
-                str(trusted_source / "tests"),
+                "--data-file",
+                str(coverage_data),
+                "--fail-under=100",
             ),
             "reuse_licence": (python, "-I", "-m", "reuse", "--root", str(root), "lint", "--json"),
             "secret_scan": (
@@ -369,6 +404,7 @@ def configured_roles(root: Path) -> tuple[Role, ...]:
             root if name == "secret_scan" else trusted_source,
             root if name == "actionlint" else None,
             root if name == "reuse_licence" else None,
+            coverage_data if name == "infrastructure_tests_coverage" else None,
         )
         for name in ROLES
     )

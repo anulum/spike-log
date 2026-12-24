@@ -85,16 +85,17 @@ Preflight requires 18 roles; older 17-role reports cannot satisfy the complete
 current plan. Its seven-field wire shape is unchanged. The three standalone provenance modes
 do not add aggregate roles or imply that every role ran.
 
-Preflight gives each role 120 seconds and the complete run 600. The role
-`infrastructure_tests_coverage` starts the complete test suite, which needs
-longer, so on the complete checkout it reports `tool_timeout` and preflight exits
-with 3. Only `make test` or the hosted shards give the result of the suite. The
-complete preflight Make target belongs to authorised CI or explicit
-pre-publication validation. Ordinary local work
-uses the relevant commands and serial targeted tests. Both the Make test
-command and configured test role measure all maintained Python under
-<code>tools</code> and <code>tests</code>, with branches and the unchanged 100%
-floor. The Make <code>TEST_SELECTION</code> and <code>TEST_BASETEMP</code> variables
+Preflight gives each role 120 seconds and the complete run 600. The complete
+test suite needs longer, so the role `infrastructure_tests_coverage` does not
+start it. The role reports the combined coverage data of the last `make test` or
+`make test-coverage` run and requires 100%. Without data it reports
+`coverage_data_unavailable` and preflight exits with 3; data older than a source,
+tool or test file give `coverage_data_stale` and exit 2. Only `make test` or the
+hosted shards give the result of the suite. The complete preflight Make target
+belongs to authorised CI or explicit pre-publication validation. Ordinary local
+work uses the relevant commands and serial targeted tests. The Make test command
+measures all maintained Python under <code>src</code>, <code>tools</code> and
+<code>tests</code>, with branches and the unchanged 100% floor. The Make <code>TEST_SELECTION</code> and <code>TEST_BASETEMP</code> variables
 select an authorised cohort and owned temporary directory; neither narrows the
 coverage denominator. A passing targeted test can still fail complete-source
 coverage. This reference does not instruct a contributor to run the complete
