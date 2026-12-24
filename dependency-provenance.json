@@ -1,5 +1,5 @@
 {
-  "lock_sha256": "f4d288e1465408041fd47a0b252c198f90d309adcdd7374e13dc484e9efac4bb",
+  "lock_sha256": "f1e0033b41b0d71a4802ec6c5616ce5b091d0fca35b03cdf7f793683c4c90627",
   "native_tools": [
     {
       "artifact_sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
@@ -3074,24 +3074,24 @@
       "license_files": [
         {
           "bytes": 1057,
-          "path": "rpds_py-2026.9.1.dist-info/licenses/LICENSE",
+          "path": "rpds_py-2026.12.2.dist-info/licenses/LICENSE",
           "sha256": "314e4e91be3baa93c0fb4bccc9e4e97cd643eb839b065af921782c2175fe9909"
         }
       ],
       "license_label": null,
-      "metadata_sha256": "5d72dca2e387c8d2b4180b68ee87c15b64751e059100a6db58891ec9995445c3",
+      "metadata_sha256": "29ef46dfadedf8778ac2ac9fb52f8034d37d42496be438d737e29dd6d82d18d0",
       "name": "rpds-py",
-      "official_metadata_sha256": "93808b9ff27aabe26d9a4f03b28422d1d05c3fb8716d88f3826e7ddf4b0b258b",
+      "official_metadata_sha256": "e83064518f7f11f5cb5183e4ea15a06df244fdc9946ac0a4ca7f683d1c7713a1",
       "requires_dist": [],
       "role": "transitive",
       "source_artifact": {
-        "bytes": 370794,
-        "filename": "rpds_py-2026.9.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "bytes": 370391,
+        "filename": "rpds_py-2026.12.2-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
         "kind": "bdist_wheel",
-        "sha256": "7868b85224291c6cb6759f9b5adb9745f486d226f62b16a614dd5a2a5ab2b35b",
-        "url": "https://files.pythonhosted.org/packages/a0/36/76fab39973ee11e7f9f357c55138197bb01c86f6502cb76487e3b4f42db0/rpds_py-2026.9.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+        "sha256": "ab65e50ee17fdc6bffc64aaf4b5c904b1f0b022f9f823fdfe01929f8e6c2752c",
+        "url": "https://files.pythonhosted.org/packages/8c/44/b8418e71d6bffe76552139f1f5e82315f9bead4bdd42be4a2b77a1977589/rpds_py-2026.12.2-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
       },
-      "version": "2026.9.1"
+      "version": "2026.12.2"
     },
     {
       "license_classifiers": [],

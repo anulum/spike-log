@@ -1,6 +1,6 @@
 {
   "input_schema": "spike_log.dependency-source-inputs.v2",
-  "lock_sha256": "f4d288e1465408041fd47a0b252c198f90d309adcdd7374e13dc484e9efac4bb",
+  "lock_sha256": "f1e0033b41b0d71a4802ec6c5616ce5b091d0fca35b03cdf7f793683c4c90627",
   "packages": [
     {
       "name": "arrow",
@@ -527,8 +527,8 @@
     {
       "name": "rpds-py",
       "path": "registry/rpds-py.json",
-      "sha256": "93808b9ff27aabe26d9a4f03b28422d1d05c3fb8716d88f3826e7ddf4b0b258b",
-      "version": "2026.9.1"
+      "sha256": "e83064518f7f11f5cb5183e4ea15a06df244fdc9946ac0a4ca7f683d1c7713a1",
+      "version": "2026.12.2"
     },
     {
       "name": "ruff",

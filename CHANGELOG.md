@@ -26,6 +26,8 @@ SPIKE-LOG — source and configuration provenance
 
 ### Changed
 
+- The runtime and development locks move `rpds-py`, which the schema check uses, from 2026.9.1 to
+  2026.12.2.
 - The payload API page describes `CONTAINER_SCHEMA_URI`, `CONTAINER_SCHEMA_SHA256`
   and `SchemaIssue`. A test holds the page to the exported names.
 - A native selection writes a `max_units` above 9007199254740991 as a decimal string,
