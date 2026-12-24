@@ -29,7 +29,6 @@ from .policy import (
     LIFECYCLE,
     LOCK_SHA256,
     PLANNED,
-    PROFILE,
     PUBLIC_REMOTE,
     REPOSITORY,
     SCHEMA_SHA256,
@@ -136,7 +135,6 @@ def check(root: Path, report: Report) -> dict[str, Json] | None:
         ("nonempty-claims", metadata.get("claims"), []),
         ("qualified-id", metadata.get("qualified_owned_schema_ids"), []),
         ("wrong-planned-set", metadata.get("planned_owned_schema_ids"), PLANNED),
-        ("wrong-profile", metadata.get("validation_profile"), PROFILE),
         (
             "wrong-profile",
             metadata.get("domain_runtime_dependencies"),
@@ -160,7 +158,6 @@ def check(root: Path, report: Report) -> dict[str, Json] | None:
                 "claims",
                 "qualified_owned_schema_ids",
                 "planned_owned_schema_ids",
-                "validation_profile",
                 "domain_runtime_dependencies",
             )
         ),

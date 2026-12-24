@@ -23,14 +23,6 @@ LIFECYCLE: Final = "public_repository"
 PUBLIC_REMOTE: Final = "https://github.com/anulum/spike-log"
 
 
-PROFILE: Final = {
-    "id": "gotm.enterprise-repository-tier0.local-scaffold",
-    "revision": "2026-10-04",
-    "standard_sha256": "8421674a61444474447fad2f4d2bfc54dc5a1ea12ae988785e57dbcab385938c",
-    "profile_sha256": "f453a70eae008c41f8d26a1f495ec3636f64739bcedb9caac0bdf8774300905c",
-}
-
-
 SPDX_PREFIX: Final = "SPDX-License-Identifier" + ":"
 
 

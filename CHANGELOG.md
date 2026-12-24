@@ -74,6 +74,12 @@ SPIKE-LOG — source and configuration provenance
 - The pause of that wait is tested with recorded replies. Its test coverage no longer depends
   on the state of the host's clock.
 
+### Removed
+
+- The repository descriptor and its schema no longer name a validation profile and its
+  digests, which belonged to a document that is not published. A descriptor that still
+  carries the field is refused.
+
 ### Repository hygiene
 
 - The section for 0.1.0 lists its changes as categorised points.

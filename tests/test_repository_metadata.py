@@ -42,43 +42,30 @@ def test_actual_metadata_input_symlink_is_refused(root: Path, tmp_path: Path) ->
     assert path.is_symlink() and retained.read_bytes() == original
 
 
-REQUIRED_MEMBERS: Sequence[tuple[str, ...]] = (
-    [
-        (name,)
-        for name in (
-            "repository_name",
-            "owner_group",
-            "lifecycle",
-            "public_remote",
-            "evidence_maturity",
-            "capabilities",
-            "claims",
-            "qualified_owned_schema_ids",
-            "planned_owned_schema_ids",
-            "validation_profile",
-            "tooling_python",
-            "domain_runtime_dependencies",
-        )
-    ]
-    + [
-        ("validation_profile", name)
-        for name in (
-            "id",
-            "revision",
-            "standard_sha256",
-            "profile_sha256",
-        )
-    ]
-    + [
-        ("tooling_python", name)
-        for name in (
-            "design_baseline",
-            "actual_version",
-            "supported_range",
-            "development_lock_sha256",
-        )
-    ]
-)
+REQUIRED_MEMBERS: Sequence[tuple[str, ...]] = [
+    (name,)
+    for name in (
+        "repository_name",
+        "owner_group",
+        "lifecycle",
+        "public_remote",
+        "evidence_maturity",
+        "capabilities",
+        "claims",
+        "qualified_owned_schema_ids",
+        "planned_owned_schema_ids",
+        "tooling_python",
+        "domain_runtime_dependencies",
+    )
+] + [
+    ("tooling_python", name)
+    for name in (
+        "design_baseline",
+        "actual_version",
+        "supported_range",
+        "development_lock_sha256",
+    )
+]
 
 
 @pytest.mark.parametrize("path", REQUIRED_MEMBERS)
@@ -98,11 +85,10 @@ def test_every_required_schema_member(root: Path, path: tuple[str, ...]) -> None
 
 
 SHAPE_MUTATIONS: list[tuple[tuple[str, ...], Json]] = [
-    (("validation_profile",), []),
-    (("validation_profile",), None),
     (("tooling_python",), []),
+    (("tooling_python",), None),
     (("tooling_python",), True),
-    (("validation_profile", "extra"), "untrusted"),
+    (("validation_profile",), "untrusted"),
     (("tooling_python", "extra"), "untrusted"),
     (("tooling_python", "actual_version"), "3.13.016"),
     (("tooling_python", "actual_version"), "3x13x16"),
@@ -131,6 +117,14 @@ def test_fixed_schema_matches_native_shape_refusal(
     report = payload(run_guard("repository_metadata", root), 2)
     assert b"repository_metadata.wrong-types" in json.dumps(report).encode()
     assert snapshots(root) == before
+
+
+def test_descriptor_and_schema_name_no_unpublished_document() -> None:
+    """Refuse a return of the field that named a document no reader can obtain."""
+    schema = json.loads((SOURCE / "schemas/repository-domain.schema.json").read_bytes())
+    assert "validation_profile" not in json.loads((SOURCE / "repository-domain.json").read_bytes())
+    assert "validation_profile" not in schema["properties"]
+    assert "validation_profile" not in schema["required"]
 
 
 def test_complete_genuine_schema_oracle() -> None:
@@ -173,28 +167,7 @@ def test_complete_genuine_schema_oracle() -> None:
         (("public_remote",), "https://github.com/anulum/other-repository"),
         (("public_remote",), "https://github.com/anulum/SPIKE-LOG"),
         (("evidence_maturity",), "qualified"),
-        (("validation_profile", "revision"), "old"),
-        (
-            ("validation_profile", "standard_sha256"),
-            "4ef4464d75cc7d09938446b4199de3b9b775a1c5a0ef3748d2ce6ec77d87bcb5",
-        ),
-        (
-            ("validation_profile", "standard_sha256"),
-            "202ba18afd79bcad0d0d9722f6d83910bec3493587b935632d1449ce668063ca",
-        ),
-        (
-            ("validation_profile", "profile_sha256"),
-            "40c824b187245c419a5bb710a9d2fefa8d3a92ff1613d879c9908e7545a88b57",
-        ),
-        (
-            ("validation_profile", "standard_sha256"),
-            "4b7dbc427bc51f1ba93bd877c0afa6d44d6f39beb6981897439483c9dcfed96f",
-        ),
-        (
-            ("validation_profile", "profile_sha256"),
-            "a399d0176a2dfa634983cb87ffb1c06a6d7aa354a33cbde0b247be1823577322",
-        ),
-        (("validation_profile", "profile_sha256"), "0" * 64),
+        (("validation_profile",), {"id": "another-profile"}),
         (("tooling_python", "actual_version"), "3.13.01"),
         (("tooling_python", "design_baseline"), "3.14"),
         (("tooling_python", "supported_range"), "invalid"),

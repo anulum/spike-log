@@ -14,7 +14,6 @@
     "claims",
     "qualified_owned_schema_ids",
     "planned_owned_schema_ids",
-    "validation_profile",
     "tooling_python",
     "domain_runtime_dependencies"
   ],
@@ -50,30 +49,6 @@
       "const": [
         "spike_log.container.v1"
       ]
-    },
-    "validation_profile": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "revision",
-        "standard_sha256",
-        "profile_sha256"
-      ],
-      "properties": {
-        "id": {
-          "const": "gotm.enterprise-repository-tier0.local-scaffold"
-        },
-        "revision": {
-          "const": "2026-10-04"
-        },
-        "standard_sha256": {
-          "const": "8421674a61444474447fad2f4d2bfc54dc5a1ea12ae988785e57dbcab385938c"
-        },
-        "profile_sha256": {
-          "const": "f453a70eae008c41f8d26a1f495ec3636f64739bcedb9caac0bdf8774300905c"
-        }
-      }
     },
     "tooling_python": {
       "type": "object",
