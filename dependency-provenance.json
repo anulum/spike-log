@@ -1,5 +1,5 @@
 {
-  "lock_sha256": "b85e9a5e28ca02cb663c99178dce27750d78c9e7ca812db3dae89a90d6a87015",
+  "lock_sha256": "f4d288e1465408041fd47a0b252c198f90d309adcdd7374e13dc484e9efac4bb",
   "native_tools": [
     {
       "artifact_sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
@@ -3285,26 +3285,26 @@
       "license_files": [
         {
           "bytes": 12657,
-          "path": "types_jsonschema-4.26.0.20261223.dist-info/licenses/LICENSE",
+          "path": "types_jsonschema-4.26.0.20261224.dist-info/licenses/LICENSE",
           "sha256": "295f8538c94ae5c3043301cf7cff1c852dab6a786a8ddee471e061b40d5ecabe"
         }
       ],
       "license_label": null,
-      "metadata_sha256": "f3b0e91683c0206b744416ecad21d78890039b434bde44a9b0ea6447fccf8605",
+      "metadata_sha256": "ec788682aee4f6590cebcea037af6d7bb7fa0d10e2d1f56ebe5178a32d349389",
       "name": "types-jsonschema",
-      "official_metadata_sha256": "c823583884c74aa4adabbd04d29a4f2721cc74a1173726ed94678b8e874a3afc",
+      "official_metadata_sha256": "6a2a1521583f3c0a58a79a9400d13be6a5a28a29c833ff3083d2da7005fdd4e5",
       "requires_dist": [
         "referencing"
       ],
       "role": "direct",
       "source_artifact": {
-        "bytes": 16195,
-        "filename": "types_jsonschema-4.26.0.20261223-py3-none-any.whl",
+        "bytes": 16197,
+        "filename": "types_jsonschema-4.26.0.20261224-py3-none-any.whl",
         "kind": "bdist_wheel",
-        "sha256": "4e38dfcf2b43f85566371f9be0f7a4c20e34b72bc0d9f07e1d1d255ad7e637ba",
-        "url": "https://files.pythonhosted.org/packages/e2/44/07aba2b0a2dac43a62fd037fc9bdf1f841e73793e1552b1ca5d8220be26a/types_jsonschema-4.26.0.20261223-py3-none-any.whl"
+        "sha256": "faaa88682c9d07540199c5b20f1ebeab11e826e3aa4448c8963c3b386929947a",
+        "url": "https://files.pythonhosted.org/packages/1e/c5/01fcbd00777c3c1dd215c246c029346d1e6857ac9832aee43349520a5002/types_jsonschema-4.26.0.20261224-py3-none-any.whl"
       },
-      "version": "4.26.0.20261223"
+      "version": "4.26.0.20261224"
     },
     {
       "license_classifiers": [],
