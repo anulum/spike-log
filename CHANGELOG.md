@@ -45,6 +45,8 @@ SPIKE-LOG — source and configuration provenance
   refuses missing data and data older than a source, tool or test file.
 - `GOVERNANCE.md` states that the maintainer reviews every change, and `CONTRIBUTING.md` how
   changes reach the public repository.
+- `CONTRIBUTING.md` names `poetry-core` as the builder of this package. It called it the builder
+  of REUSE, which is installed from its published wheel.
 - A registry response added to the vendored snapshot has an ownership note beside it. The
   source check accepts one text for that note, which names the publisher and
   `LicenseRef-PyPI-Metadata`.
