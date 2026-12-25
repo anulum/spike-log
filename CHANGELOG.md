@@ -11,6 +11,10 @@ SPIKE-LOG — source and configuration provenance
 
 ## [Unreleased]
 
+### Added
+
+- `CITATION.cff` names the DOI of the archived 0.1.1 release, 10.5281/zenodo.25630772.
+
 ## [0.1.1] - 2026-12-25
 
 ### Security
