@@ -80,8 +80,8 @@ license-expression==30.4.4 \
     --hash=sha256:421788fdcadb41f049d2dc934ce666626265aeccefddd25e162a26f23bcbf8a4
 lxml==6.2.1 \
     --hash=sha256:81307344fdc473cb0755f9162dde016dee27eb33de29066b87c35a2c4b6cc169
-markdown==3.11.4 \
-    --hash=sha256:2e30b19cead1968f391206e184ca67dfe6805c2eb8f383fb07b4dc90f8288075
+markdown==3.11.5 \
+    --hash=sha256:4bf779938bcae68e41a4dafe94d1162e15ceb29ef2812d2507642c82bc608151
 markdown-it-py==4.4.0 \
     --hash=sha256:54aabf22be5c222fb6267aa11bed4c616658c7cee1ba0dc9bd87a1e3258395ad
 markupsafe==3.0.4 \

@@ -1,5 +1,5 @@
 {
-  "lock_sha256": "f1e0033b41b0d71a4802ec6c5616ce5b091d0fca35b03cdf7f793683c4c90627",
+  "lock_sha256": "810ee108049d86af45b0d0aa5f5e2384b574c7f7b6f33453b8d70f5072d5c45d",
   "native_tools": [
     {
       "artifact_sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
@@ -1253,14 +1253,14 @@
       "license_files": [
         {
           "bytes": 1650,
-          "path": "markdown-3.11.4.dist-info/licenses/LICENSE.md",
+          "path": "markdown-3.11.5.dist-info/licenses/LICENSE.md",
           "sha256": "7ba4eb6d10b32b2d11dce13821340351cdbbb30ba8ccc67841db2ffd86e79aca"
         }
       ],
       "license_label": null,
-      "metadata_sha256": "b045e2430151897d6fea4b6eeeac2d804c66b42c29fcfa54e2ee07bde00bd317",
+      "metadata_sha256": "1a0917c0950d3a2365b347a63ab602138309f3420564e89e3a0880ca6d740c66",
       "name": "markdown",
-      "official_metadata_sha256": "e7cff842623e41273bbadb18b4568d6dc6606090c1c47f2c3d5ccebf96166370",
+      "official_metadata_sha256": "9e7a6a9d28692394ab6218734dca8165e8511ca084304ae3efc770fc9315f103",
       "requires_dist": [
         "coverage; extra == \"testing\"",
         "pyyaml; extra == \"testing\"",
@@ -1275,13 +1275,13 @@
       ],
       "role": "direct",
       "source_artifact": {
-        "bytes": 119551,
-        "filename": "markdown-3.11.4-py3-none-any.whl",
+        "bytes": 123864,
+        "filename": "markdown-3.11.5-py3-none-any.whl",
         "kind": "bdist_wheel",
-        "sha256": "2e30b19cead1968f391206e184ca67dfe6805c2eb8f383fb07b4dc90f8288075",
-        "url": "https://files.pythonhosted.org/packages/61/54/188fcc228c71a4ae33244008af08c2e7b1945b657390f56d82dfbe4059f0/markdown-3.11.4-py3-none-any.whl"
+        "sha256": "4bf779938bcae68e41a4dafe94d1162e15ceb29ef2812d2507642c82bc608151",
+        "url": "https://files.pythonhosted.org/packages/90/c6/a60b9c563fac91489ec9c90b325ae2c375716dc84b84702bfad71c35d85a/markdown-3.11.5-py3-none-any.whl"
       },
-      "version": "3.11.4"
+      "version": "3.11.5"
     },
     {
       "license_classifiers": [

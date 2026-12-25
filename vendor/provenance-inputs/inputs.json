@@ -1,6 +1,6 @@
 {
   "input_schema": "spike_log.dependency-source-inputs.v2",
-  "lock_sha256": "f1e0033b41b0d71a4802ec6c5616ce5b091d0fca35b03cdf7f793683c4c90627",
+  "lock_sha256": "810ee108049d86af45b0d0aa5f5e2384b574c7f7b6f33453b8d70f5072d5c45d",
   "packages": [
     {
       "name": "arrow",
@@ -227,8 +227,8 @@
     {
       "name": "markdown",
       "path": "registry/markdown.json",
-      "sha256": "e7cff842623e41273bbadb18b4568d6dc6606090c1c47f2c3d5ccebf96166370",
-      "version": "3.11.4"
+      "sha256": "9e7a6a9d28692394ab6218734dca8165e8511ca084304ae3efc770fc9315f103",
+      "version": "3.11.5"
     },
     {
       "name": "markdown-it-py",
