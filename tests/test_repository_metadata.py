@@ -10,11 +10,13 @@
 
 import copy
 import json
+import re
 from collections.abc import Sequence
 from pathlib import Path
 from typing import cast
 
 import pytest
+import yaml
 
 from local_scaffold.inputs import Json
 from tests.conftest import SOURCE, change, closed_stdout, payload, run_guard, snapshots
@@ -297,3 +299,60 @@ def test_missing_input_and_closed_consumer(root: Path) -> None:
     (root / "repository-domain.json").unlink()
     payload(run_guard("repository_metadata", root), 3)
     assert closed_stdout("repository_metadata", root) != 0
+
+
+def test_codemeta_agrees_with_the_citation_and_the_archive_metadata() -> None:
+    """The software description repeats the citation, archive and remote facts without drift."""
+    codemeta = json.loads((SOURCE / "codemeta.json").read_bytes())
+    citation = yaml.safe_load((SOURCE / "CITATION.cff").read_bytes())
+    archive = json.loads((SOURCE / ".zenodo.json").read_bytes())
+    remote = json.loads((SOURCE / "repository-domain.json").read_bytes())["public_remote"]
+    assert codemeta["@context"] == "https://doi.org/10.5063/schema/codemeta-2.0"
+    assert codemeta["@type"] == "SoftwareSourceCode"
+    assert codemeta["name"] == citation["title"]
+    assert codemeta["version"] == citation["version"]
+    assert codemeta["datePublished"] == citation["date-released"]
+    assert codemeta["identifier"] == "https://doi.org/" + citation["doi"]
+    assert codemeta["license"] == "https://spdx.org/licenses/" + citation["license"]
+    assert [author["@id"] for author in codemeta["author"]] == [
+        author["orcid"] for author in citation["authors"]
+    ]
+    assert codemeta["description"] == archive["description"]
+    assert codemeta["keywords"] == archive["keywords"]
+    assert codemeta["codeRepository"] == remote
+    assert codemeta["issueTracker"] == remote + "/issues"
+
+
+SECURITY_TOOL_STEPS = {
+    "CodeQL": r"uses: github/codeql-action/analyze@",
+    "Bandit": r"run: make (?:source-analysis|static-security)$",
+    "pip-audit": r"run: make (?:produce-audit|prepare-test-inputs)$",
+    "Gitleaks": r"run: make secret-scan$",
+    "zizmor": r"run: make workflow-security$",
+}
+
+
+def test_security_insights_name_present_files_and_the_tools_the_workflows_run() -> None:
+    """Every linked file exists, and each tool names exactly the workflow files that run it."""
+    text = (SOURCE / "SECURITY-INSIGHTS.yml").read_text(encoding="utf-8")
+    remote = json.loads((SOURCE / "repository-domain.json").read_bytes())["public_remote"]
+    linked = re.findall(re.escape(remote) + r"/blob/main/(\S+)", text)
+    assert linked
+    assert [name for name in linked if not (SOURCE / name).is_file()] == []
+    insights = yaml.safe_load(text)
+    assert insights["repository"]["url"] == remote
+    workflows = {
+        path.name: path.read_text(encoding="utf-8")
+        for path in (SOURCE / ".github/workflows").glob("*.yml")
+    }
+    running = {
+        tool: sorted(
+            name for name, body in workflows.items() if re.search(pattern, body, re.MULTILINE)
+        )
+        for tool, pattern in SECURITY_TOOL_STEPS.items()
+    }
+    assert all(running.values())
+    assert {
+        tool["name"]: re.findall(r"[\w-]+\.yml", tool["comment"])
+        for tool in insights["repository"]["security"]["tools"]
+    } == running

@@ -14,6 +14,12 @@ SPIKE-LOG — source and configuration provenance
 ### Added
 
 - `CITATION.cff` names the DOI of the archived 0.1.1 release, 10.5281/zenodo.25630772.
+- `codemeta.json` describes the software in the CodeMeta 2.0 vocabulary. A test holds it to
+  `CITATION.cff`, `.zenodo.json` and `repository-domain.json`.
+- `MAINTAINERS.md` names the sole maintainer and states a bus factor of one.
+- `SECURITY-INSIGHTS.yml` describes the repository in the OpenSSF Security Insights 2.2.0 form.
+  A test holds its links to present files and its tools to the workflows that run them.
+- The inventory check requires these files, and the licence record of `codemeta.json`.
 
 ## [0.1.1] - 2026-12-25
 
