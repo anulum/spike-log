@@ -24,6 +24,10 @@ jobs:
     env:
       ENVIRONMENT_OWNER_SOURCE: .tool-cache/owner-source
     steps:
+      - name: Audit the runner's network egress
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false

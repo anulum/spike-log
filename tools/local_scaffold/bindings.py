@@ -30,6 +30,7 @@ ACTIONS: Final = {
     "github/codeql-action": "536ab0cf61cdc964bbc218ac93b5274e7c297b2c",
     "github/codeql-action/init": "536ab0cf61cdc964bbc218ac93b5274e7c297b2c",
     "github/codeql-action/analyze": "536ab0cf61cdc964bbc218ac93b5274e7c297b2c",
+    "step-security/harden-runner": "2729a7c62761011636927c1fdd6ae297c79cf96c",
 }
 
 

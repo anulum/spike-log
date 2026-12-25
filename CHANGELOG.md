@@ -20,6 +20,8 @@ SPIKE-LOG — source and configuration provenance
 - `SECURITY-INSIGHTS.yml` describes the repository in the OpenSSF Security Insights 2.2.0 form.
   A test holds its links to present files and its tools to the workflows that run them.
 - The inventory check requires these files, and the licence record of `codemeta.json`.
+- Every hosted job first runs `step-security/harden-runner` 2.24.1 in audit mode, which records its
+  outgoing connections and blocks none.
 
 ## [0.1.1] - 2026-12-25
 

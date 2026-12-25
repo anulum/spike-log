@@ -664,6 +664,11 @@ The input directory preserves these original bytes under portable leaf names:
 | `common-sdist-rebuild-identity.json` | Original Common source-distribution rebuild identity evidence |
 | `rfc8785-source-provenance.json` | Original maintained-fork source provenance |
 
+Every hosted job with steps of its own begins with `step-security/harden-runner`
+in audit mode. It records the outgoing connections of the job and blocks none, so
+it is a record and no network boundary. The workflow policy pins its revision and
+the complete step sequence of each job.
+
 Every hosted job that installs the environment checks out the owner repository
 at the pinned Common commit into `.tool-cache/owner-source` and selects it as
 `ENVIRONMENT_OWNER_SOURCE`; the infrastructure tests also give it to the

@@ -19,6 +19,7 @@ import pytest
 import yaml
 
 from local_scaffold.inputs import Json
+from local_scaffold.policy import ACTIONS
 from local_scaffold.reports import Fault, Report
 from local_scaffold.workflows import (
     WorkflowSnapshot,
@@ -149,15 +150,12 @@ def test_workflow_graph_refusals(root: Path, case: str) -> None:
         elif case == "concurrency":
             data["concurrency"] = {}
         else:
-            python = [
-                n
-                for n, candidate in enumerate(steps)
-                if str(cast(dict[str, Json], candidate).get("uses", "")).startswith(
-                    "actions/setup-python@"
-                )
-            ]
-            assert len(python) == 1
-            step = cast(dict[str, Json], steps[0 if case != "setup-python" else python[0]])
+            action = "actions/setup-python@" if case == "setup-python" else "actions/checkout@"
+            step = next(
+                candidate
+                for candidate in cast(list[dict[str, Json]], steps)
+                if str(candidate.get("uses", "")).startswith(action)
+            )
             if case == "tag-pin":
                 step["uses"] = "actions/checkout@v4"
             elif case == "fake-commit":
@@ -330,7 +328,7 @@ def test_dedicated_reference_refusals(root: Path, case: str) -> None:
 def test_actual_stable_gate_program(root: Path, state: str) -> None:
     """The real workflow aggregate accepts exactly six named successful outcomes."""
     workflow = yaml.safe_load((root / ".github/workflows/ci.yml").read_text())
-    script = workflow["jobs"]["complete"]["steps"][0]["run"]
+    script = workflow["jobs"]["complete"]["steps"][-1]["run"]
     program = script.split("'PY'\n", 1)[1].rsplit("\nPY", 1)[0]
     required = ("pre-commit", "docs", "codeql", "security-audit", "sbom", "scorecard")
     results = {name: {"result": "success"} for name in required}
@@ -358,7 +356,7 @@ def test_actual_stable_gate_program(root: Path, state: str) -> None:
 def test_actual_aggregate_all_return_combinations(root: Path) -> None:
     """Execute the actual aggregate body for every six-job return combination."""
     workflow = yaml.safe_load((root / ".github/workflows/ci.yml").read_text())
-    script = workflow["jobs"]["complete"]["steps"][0]["run"]
+    script = workflow["jobs"]["complete"]["steps"][-1]["run"]
     program = script.split("'PY'\n", 1)[1].rsplit("\nPY", 1)[0]
     driver = """import itertools,json,os,sys
 program=compile(sys.stdin.read(),'<actual-ci-complete>','exec')
@@ -470,3 +468,20 @@ def test_a_called_workflow_with_the_caller_group_is_refused(root: Path) -> None:
         and reason["location"] == ".github/workflows/docs.yml"
         for reason in reasons
     )
+
+
+def test_every_hosted_job_first_records_the_network_egress() -> None:
+    """The step that records outgoing connections precedes every other step of all thirteen jobs."""
+    jobs = {
+        path.name + "/" + name: cast(list[dict[str, Json]], job["steps"])
+        for path in sorted((SOURCE / ".github/workflows").glob("*.yml"))
+        for name, job in yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"].items()
+        if "steps" in job
+    }
+    assert len(jobs) == 13
+    expected = {
+        "name": "Audit the runner's network egress",
+        "uses": "step-security/harden-runner@" + ACTIONS["step-security/harden-runner"],
+        "with": {"egress-policy": "audit"},
+    }
+    assert [name for name, steps in jobs.items() if steps[0] != expected] == []

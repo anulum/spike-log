@@ -74,17 +74,17 @@ def test_every_environment_job_checks_out_and_selects_the_manifest_owner_commit(
             for n, step in enumerate(steps)
             if cast(dict[str, Json], step.get("with", {})).get("path") == OWNER
         ]
-        assert owner == [1], key
-        assert steps[1]["uses"] == steps[0]["uses"], key
-        assert cast(str, steps[0]["uses"]).startswith("actions/checkout@"), key
-        assert steps[1]["with"] == {
+        assert owner == [2], key
+        assert steps[2]["uses"] == steps[1]["uses"], key
+        assert cast(str, steps[1]["uses"]).startswith("actions/checkout@"), key
+        assert steps[2]["with"] == {
             "repository": "anulum/evidence-manifest-toolkit",
             "ref": manifest["commit"],
             "path": OWNER,
             "persist-credentials": False,
         }, key
         assert (
-            1 < _index(steps, "make fetch-environment-inputs") < _index(steps, "make environment")
+            2 < _index(steps, "make fetch-environment-inputs") < _index(steps, "make environment")
         )
         assert job["env"] == {"ENVIRONMENT_OWNER_SOURCE": OWNER}, key
 
