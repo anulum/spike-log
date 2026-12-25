@@ -48,7 +48,7 @@ See [architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), [validation](VALIDAT
 
 ## Licence and citation
 
-AGPL-3.0-or-later; a commercial licence is available through [Anulum](https://www.anulum.li). See [NOTICE.md](NOTICE.md), [LICENSE](LICENSE) and [CITATION.cff](CITATION.cff). Version 0.1.0 is the first source release, archived under [10.5281/zenodo.25508439](https://doi.org/10.5281/zenodo.25508439). No package is published to a package index, and no service is hosted.
+AGPL-3.0-or-later; a commercial licence is available through [Anulum](https://www.anulum.li). See [NOTICE.md](NOTICE.md), [LICENSE](LICENSE) and [CITATION.cff](CITATION.cff). The current version is 0.1.1. [10.5281/zenodo.25508438](https://doi.org/10.5281/zenodo.25508438) leads to the newest archived release; the first one, 0.1.0, is [10.5281/zenodo.25508439](https://doi.org/10.5281/zenodo.25508439). No package is published to a package index, and no service is hosted.
 
 ## Text and data mining reservation
 

@@ -19,7 +19,7 @@ BUILD: Final = {
 }
 PROJECT: Final = {
     "name": "spike-log",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Explicit native event payload and container tooling",
     "readme": "README.md",
     "requires-python": PYTHON_SUPPORTED_RANGE,

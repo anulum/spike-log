@@ -9,11 +9,11 @@ SPIKE-LOG — source and configuration provenance
 -->
 # Validation scope
 
-The scaffold is being constructed. Its acceptance requires actual metadata/inventory, source provenance, workflow, dependency alignment, documentation and preflight commands; dedicated success/refusal/recovery tests; strict typing, lint and native documentation; licence and private-projection checks. A declared validator or required file is not a passed check.
+Acceptance of the repository requires actual metadata/inventory, source provenance, workflow, dependency alignment, documentation and preflight commands; dedicated success/refusal/recovery tests; strict typing, lint and native documentation; licence and private-projection checks. A declared validator or required file is not a passed check.
 
 Domain acceptance additionally requires real public writer/reader/capture/replay/slice boundaries, full byte and count preservation, deterministic logical replay, corruption location, exact index offsets, source-codec parsing, quota/cancellation and immutable partial recovery. Detached common evidence success does not establish capture or scientific acceptance.
 
-No published coverage, performance, physical-clock or installed codec result is asserted during scaffold construction. Actual acceptance evidence determines when these statements change.
+The hosted checks require 100% statement and branch coverage of `src`, `tools` and `tests`. No performance, physical-clock or installed codec result is asserted. Actual acceptance evidence determines when this statement changes.
 
 
 ## Local command reference

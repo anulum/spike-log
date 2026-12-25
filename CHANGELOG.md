@@ -11,8 +11,14 @@ SPIKE-LOG — source and configuration provenance
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-25
+
 ### Security
 
+- The development lock moves ten tools past 50 published advisories, ten of them of high
+  severity: `filelock`, `lxml`, `mkdocs-material`, `msgpack`, `platformdirs`,
+  `pymdown-extensions`, `python-discovery`, `urllib3`, `uv` and `virtualenv`. None of them
+  is a runtime dependency.
 - The CodeQL actions move from 4.39.4 to 4.39.7, which fixes GHSA-r4rr-x8p7-qv2x.
   The workflow sets neither affected input.
 - The CodeQL analysis uses the command-line tool 2.27.7 instead of 2.27.1, which fixes
@@ -26,6 +32,8 @@ SPIKE-LOG — source and configuration provenance
 
 ### Changed
 
+- The package declares version 0.1.1. The main branch still declared 0.1.0 after that release,
+  although its runtime dependency and its behaviour had changed.
 - The runtime and development locks move `rpds-py`, which the schema check uses, from 2026.9.1 to
   2026.12.2.
 - The payload API page describes `CONTAINER_SCHEMA_URI`, `CONTAINER_SCHEMA_SHA256`
@@ -45,6 +53,9 @@ SPIKE-LOG — source and configuration provenance
 - The coverage role of the preflight reports the data of the last `make test` run instead of
   starting the whole test suite, which could not end within the 120 seconds of a role. It
   refuses missing data and data older than a source, tool or test file.
+- `SECURITY.md` names the recording commands and the payload codecs in its scope, and
+  `VALIDATION.md` states the coverage that the hosted checks require. Both described a
+  repository without a package.
 - `GOVERNANCE.md` states that the maintainer reviews every change, and `CONTRIBUTING.md` how
   changes reach the public repository.
 - `CONTRIBUTING.md` names `poetry-core` as the builder of this package. It called it the builder
