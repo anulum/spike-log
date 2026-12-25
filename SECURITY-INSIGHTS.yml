@@ -99,6 +99,15 @@ repository:
           release: false
         results: {}
         comment: "Run by pre-commit.yml, scorecard.yml and security-audit.yml over the registry packages of the locked development environment."
+      - name: "Dependency review"
+        type: SCA
+        rulesets: ["default"]
+        integration:
+          adhoc: false
+          ci: true
+          release: false
+        results: {}
+        comment: "Run by dependency-review.yml on every pull request; an advisory of any severity fails it."
       - name: "Gitleaks"
         type: secret
         rulesets: ["gitleaks.toml"]

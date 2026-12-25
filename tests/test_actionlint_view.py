@@ -31,7 +31,7 @@ def independent_yaml(path: Path) -> dict[str, Json]:
 
 
 def test_complete_view_and_real_tool(root: Path) -> None:
-    """All seven full workflow objects survive the view except the six references."""
+    """All full workflow objects survive the view except the six references."""
     before = snapshots(root)
     with actionlint_view(root) as directory:
         subprocess.run(["git", "init", "--quiet", "-b", "main", str(directory)], check=True)

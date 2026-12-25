@@ -189,6 +189,7 @@ def test_workflow_graph_refusals(root: Path, case: str) -> None:
         "reusable-skipped",
         "aggregate-condition",
         "removed-command",
+        "removed-action",
     ],
 )
 def test_actual_complete_graph_failures(root: Path, case: str) -> None:
@@ -196,7 +197,11 @@ def test_actual_complete_graph_failures(root: Path, case: str) -> None:
     if case == "policy-shape":
         (root / "workflow-policy.json").write_text("[]\n")
     else:
-        filename = "pre-commit.yml" if case in ("step-skipped", "removed-command") else "ci.yml"
+        filename = {
+            "step-skipped": "pre-commit.yml",
+            "removed-command": "pre-commit.yml",
+            "removed-action": "dependency-review.yml",
+        }.get(case, "ci.yml")
         path = root / ".github/workflows" / filename
         loaded = cast(dict[object, Json], yaml.safe_load(path.read_text()))
         data = {"on" if key is True else str(key): value for key, value in loaded.items()}
@@ -212,6 +217,8 @@ def test_actual_complete_graph_failures(root: Path, case: str) -> None:
             steps = cast(list[dict[str, Json]], job["steps"])
             if case == "step-skipped":
                 steps[0]["continue-on-error"] = True
+            elif case == "removed-action":
+                steps.pop()
             else:
                 for step in steps:
                     if "run" in step:
@@ -226,6 +233,7 @@ def test_actual_complete_graph_failures(root: Path, case: str) -> None:
         "reusable-skipped": "workflow_policy.aggregate-skipped",
         "aggregate-condition": "workflow_policy.aggregate-skipped",
         "removed-command": "workflow_policy.missing-required",
+        "removed-action": "workflow_policy.missing-required",
     }[case]
     assert any(reason["code"] == expected for reason in reasons)
 
@@ -471,17 +479,34 @@ def test_a_called_workflow_with_the_caller_group_is_refused(root: Path) -> None:
 
 
 def test_every_hosted_job_first_records_the_network_egress() -> None:
-    """The step that records outgoing connections precedes every other step of all thirteen jobs."""
+    """The step that records outgoing connections precedes every other step of all fourteen jobs."""
     jobs = {
         path.name + "/" + name: cast(list[dict[str, Json]], job["steps"])
         for path in sorted((SOURCE / ".github/workflows").glob("*.yml"))
         for name, job in yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"].items()
         if "steps" in job
     }
-    assert len(jobs) == 13
+    assert len(jobs) == 14
     expected = {
         "name": "Audit the runner's network egress",
         "uses": "step-security/harden-runner@" + ACTIONS["step-security/harden-runner"],
         "with": {"egress-policy": "audit"},
     }
     assert [name for name, steps in jobs.items() if steps[0] != expected] == []
+
+
+def test_pull_requests_alone_run_the_dependency_review_at_every_severity() -> None:
+    """The review compares a pull request with its base and refuses an advisory of any severity."""
+    workflow = yaml.safe_load(
+        (SOURCE / ".github/workflows/dependency-review.yml").read_text(encoding="utf-8")
+    )
+    assert workflow[True] == {"pull_request": None}
+    assert list(workflow["jobs"]) == ["review"]
+    job = workflow["jobs"]["review"]
+    assert job["permissions"] == {"contents": "read"}
+    action = "actions/dependency-review-action"
+    assert job["steps"][-1] == {
+        "name": "Review the dependency changes of the pull request",
+        "uses": action + "@" + ACTIONS[action],
+        "with": {"fail-on-severity": "low", "comment-summary-in-pr": "never"},
+    }

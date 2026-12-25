@@ -24,6 +24,7 @@ ACTIONS: Final = {
     "actions/cache/restore": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
     "actions/cache/save": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
     "actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/dependency-review-action": "bbc44d14a204704ccc493733616cd1e93a0321ec",
     "actions/download-artifact": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
     "actions/setup-python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
     "actions/upload-artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",

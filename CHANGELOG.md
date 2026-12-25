@@ -22,6 +22,8 @@ SPIKE-LOG — source and configuration provenance
 - The inventory check requires these files, and the licence record of `codemeta.json`.
 - Every hosted job first runs `step-security/harden-runner` 2.24.1 in audit mode, which records its
   outgoing connections and blocks none.
+- A workflow reviews the dependency changes of every pull request with
+  `actions/dependency-review-action` 5.0.1 and fails at an advisory of any severity.
 
 ## [0.1.1] - 2026-12-25
 

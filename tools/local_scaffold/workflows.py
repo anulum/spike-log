@@ -24,7 +24,7 @@ from .reports import Fault, Report
 
 @dataclass(frozen=True, slots=True)
 class WorkflowSnapshot:
-    """Immutable complete raw policy, directory inventory and seven workflow inputs.
+    """Immutable complete raw policy, directory inventory and workflow inputs.
 
     Attributes
     ----------
@@ -47,7 +47,7 @@ def collect(root: Path) -> WorkflowSnapshot:
     Parameters
     ----------
     root : Path
-        Repository supplying its original workflow policy and complete seven-file workflow directory.
+        Repository supplying its original workflow policy and complete workflow directory.
 
     Returns
     -------
@@ -57,7 +57,7 @@ def collect(root: Path) -> WorkflowSnapshot:
     Raises
     ------
     Fault
-        Raised for unavailable/unsafe input or a directory population exceeding the fixed seven entries.
+        Raised for unavailable/unsafe input or a directory with more entries than the policy names.
     """
     policy = read_bytes(root, "workflow-policy.json")
     directory = relative_path(root, ".github/workflows")
@@ -65,7 +65,7 @@ def collect(root: Path) -> WorkflowSnapshot:
     try:
         for path in directory.iterdir():
             entries.append(path.name)
-            if len(entries) > 7:
+            if len(entries) > len(WORKFLOW_POLICY["workflows"]):
                 raise Fault("workflow_policy.missing-required", ".github/workflows")
     except OSError as error:
         raise Fault("input_unavailable", ".github/workflows", 3) from error
@@ -271,7 +271,7 @@ def verify_snapshot(snapshot: WorkflowSnapshot, report: Report) -> dict[str, dic
     if set(snapshot.entries) != expected_files:
         report.add("workflow_policy.missing-required", ".github/workflows")
     originals = dict(snapshot.workflows)
-    if set(originals) != expected_files or len(snapshot.workflows) != 7:
+    if set(originals) != expected_files or len(snapshot.workflows) != len(expected_files):
         raise Fault("workflow_policy.missing-required", ".github/workflows")
     accepted: dict[str, dict[str, Json]] = {}
     for filename, obligation in WORKFLOW_POLICY["workflows"].items():
@@ -342,16 +342,20 @@ def verify_snapshot(snapshot: WorkflowSnapshot, report: Report) -> dict[str, dic
                 != WORKFLOW_POLICY["step_inputs_sha256"][filename + "/" + job_id]["sha256"]
             ):
                 report.add("workflow_policy.missing-required", name)
-            runs = [step.get("run") for step in steps if isinstance(step, dict)]
+            operations = [
+                step.get("run") or str(step.get("uses")).partition("@")[0]
+                for step in steps
+                if isinstance(step, dict)
+            ]
             if job_id == "complete":
                 if job.get("if") != "${{ always() }}" or not any(
                     isinstance(run, str)
                     and 'value["result"] != "success"' in run
                     and "set(results) != required" in run
-                    for run in runs
+                    for run in operations
                 ):
                     report.add("workflow_policy.aggregate-skipped", name)
-            elif expected["command"] not in runs:
+            elif expected["command"] not in operations:
                 report.add("workflow_policy.missing-required", name)
             if "continue-on-error" in job or (job_id != "complete" and "if" in job):
                 report.add("workflow_policy.aggregate-skipped", name)

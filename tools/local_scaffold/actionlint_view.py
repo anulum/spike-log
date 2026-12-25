@@ -111,7 +111,7 @@ def actionlint_view(root: Path) -> Iterator[Path]:
         names: list[str] = []
         for path in target.iterdir():
             names.append(path.name)
-            if len(names) > 7:
+            if len(names) > len(produced):
                 raise Fault("source_identity_mismatch")
         if set(names) != set(produced):
             raise Fault("source_identity_mismatch")

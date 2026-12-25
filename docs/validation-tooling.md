@@ -669,6 +669,9 @@ in audit mode. It records the outgoing connections of the job and blocks none, s
 it is a record and no network boundary. The workflow policy pins its revision and
 the complete step sequence of each job.
 
+The `dependency-review` workflow runs on pull requests alone. It compares their
+dependencies with those of the base and fails at an advisory of any severity.
+
 Every hosted job that installs the environment checks out the owner repository
 at the pinned Common commit into `.tool-cache/owner-source` and selects it as
 `ENVIRONMENT_OWNER_SOURCE`; the infrastructure tests also give it to the

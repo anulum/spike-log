@@ -22,7 +22,7 @@ class WorkflowSpec(TypedDict):
 
 
 class JobSpec(TypedDict, total=False):
-    """One owned job and its fixed command or same-revision reusable call."""
+    """One owned job and its fixed command, action or same-revision reusable call."""
 
     owner: str
     category: int
@@ -62,6 +62,9 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
         "codeql.yml": {
             "sha256": "755a1e6670170e9f1e2e6369bf93e978d0e1ab725d37a5b0705552bf9df5623b"
         },
+        "dependency-review.yml": {
+            "sha256": "e0fa11e69563e308035739025f946cb464aeb2f392a53d6477b12892d64a7956"
+        },
         "docs.yml": {"sha256": "3b6df12afdb42597dab69ee8b0cda04d6b87ae2a9f487e3e71ddc88e2f80a913"},
         "pre-commit.yml": {
             "sha256": "aa0675df80b981deb44c888b097621a3341048b98ffebbb6f96604409441e13f"
@@ -81,6 +84,9 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
         },
         "codeql.yml/analysis": {
             "sha256": "f9ec158fb8e8f73682d9db0f1e9361be5398da2d18fc85954ca1e99d96805c15"
+        },
+        "dependency-review.yml/review": {
+            "sha256": "5c73e68c641144d1b68848ea88f4697c8f6bdc77bf9033ead90e80a5929d3c04"
         },
         "docs.yml/render": {
             "sha256": "11bc97096db600e4015e6dada52a533ab83ba02045e922c540ec263f8e2842a1"
@@ -123,6 +129,7 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
             "jobs": ["quality", "test-plan", "test-shard", "tests"],
         },
         "docs.yml": {"triggers": ["workflow_call", "workflow_dispatch"], "jobs": ["render"]},
+        "dependency-review.yml": {"triggers": ["pull_request"], "jobs": ["review"]},
         "codeql.yml": {"triggers": ["workflow_call", "workflow_dispatch"], "jobs": ["analysis"]},
         "security-audit.yml": {
             "triggers": ["workflow_call", "workflow_dispatch"],
@@ -255,6 +262,12 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
             "needs": [],
             "uses": "$/.github/workflows/scorecard.yml",
         },
+        "dependency-review.yml/review": {
+            "owner": "local-validation-maintainer",
+            "category": 8,
+            "needs": [],
+            "command": "actions/dependency-review-action",
+        },
         "ci.yml/complete": {
             "owner": "local-validation-maintainer",
             "category": 1,
@@ -266,6 +279,7 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
         "actions/cache/restore": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
         "actions/cache/save": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
         "actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "actions/dependency-review-action": "bbc44d14a204704ccc493733616cd1e93a0321ec",
         "actions/download-artifact": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
         "actions/setup-python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
         "actions/upload-artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
