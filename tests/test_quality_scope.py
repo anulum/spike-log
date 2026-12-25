@@ -10,6 +10,7 @@
 
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -207,3 +208,27 @@ def test_paired_interface_check_does_not_follow_received_link(
     assert calls
     assert all("lstat(" in call or "AT_SYMLINK_NOFOLLOW" in call for call in calls), calls
     assert interface.is_symlink() and outside.read_bytes() == original
+
+
+def test_the_complexity_ceiling_is_the_value_that_the_source_reaches() -> None:
+    """The recorded ceiling admits every function, and one less would refuse the most complex."""
+    configuration = tomllib.loads((SOURCE / "pyproject.toml").read_text(encoding="utf-8"))
+    lint = configuration["tool"]["ruff"]["lint"]
+    assert "C90" in lint["select"]
+    ceiling = lint["mccabe"]["max-complexity"]
+    exits = [
+        subprocess.run(
+            [
+                *(sys.executable, "-I", "-m", "ruff", "check", "--no-cache"),
+                *("--no-respect-gitignore", "--select", "C901"),
+                *("--config", f"lint.mccabe.max-complexity={limit}"),
+                *("src", "tools", "tests"),
+            ],
+            cwd=SOURCE,
+            capture_output=True,
+            check=False,
+            timeout=CHILD_SECONDS,
+        ).returncode
+        for limit in (ceiling, ceiling - 1)
+    ]
+    assert exits == [0, 1]

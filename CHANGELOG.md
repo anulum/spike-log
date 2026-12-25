@@ -24,6 +24,8 @@ SPIKE-LOG — source and configuration provenance
   outgoing connections and blocks none.
 - A workflow reviews the dependency changes of every pull request with
   `actions/dependency-review-action` 5.0.1 and fails at an advisory of any severity.
+- The lint refuses a function with a cyclomatic complexity above 36, the highest value in the
+  source. A test holds the ceiling to that value.
 
 ## [0.1.1] - 2026-12-25
 
