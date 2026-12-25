@@ -25,12 +25,13 @@ from tests.conftest import (
     source_python,
 )
 
+DESCRIPTOR_SHA256 = "4fcf675ff812f861e6ac121fe181556cf5723dfa60c998b0535601f5373061b6"
 GOLDEN = (
     b'{"capabilities": [], "claims": [], "evidence_maturity": "architecture_only", '
     b'"lifecycle": "public_repository", "qualified_owned_schema_ids": [], '
     b'"repository_name": "SPIKE-LOG", "source_metadata": '
     b'{"path": "repository-domain.json", "sha256": '
-    b'"16d7ff41310ff8a7c511ec41edbf9eda9b6b891db2811fe326976036ad5ec837"}}\n'
+    b'"' + DESCRIPTOR_SHA256.encode() + b'"}}\n'
 )
 
 
@@ -98,8 +99,9 @@ def test_actual_atomic_syscall_faults(
     visible: bool,
 ) -> None:
     """Actual fsync/link/unlink/signals preserve complete publication and recovery."""
-    assert hashlib.sha256((root / "repository-domain.json").read_bytes()).hexdigest() == (
-        "16d7ff41310ff8a7c511ec41edbf9eda9b6b891db2811fe326976036ad5ec837"
+    assert (
+        hashlib.sha256((root / "repository-domain.json").read_bytes()).hexdigest()
+        == DESCRIPTOR_SHA256
     )
     unrelated = root / "unrelated-existing-file.txt"
     unrelated.write_bytes(b"Independent original sentinel; never replace or clean up.\n")
