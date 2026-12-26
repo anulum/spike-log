@@ -11,6 +11,16 @@ SPIKE-LOG — source and configuration provenance
 
 ## [Unreleased]
 
+### Security
+
+- Every declaration of `evidence-manifest-toolkit` names its repository and commit. PyPI does not
+  know this name, so an installation without the hashed lock could have taken the package of whoever
+  registers it. Releases 0.1.0 and 0.1.1 declare the bare name; install them only with the lock.
+- `CONTRIBUTING.md` replays the lock with the vendored wheels; the former command asked PyPI for the
+  same name.
+- The documentation check refuses a command that installs `spike-log` or `evidence-manifest-toolkit`
+  by the bare name, and a test refuses a declared package without a known source.
+
 ### Added
 
 - `CITATION.cff` names the DOI of the archived 0.1.1 release, 10.5281/zenodo.25630772.

@@ -111,6 +111,7 @@ separate candidate without changing dependency versions:
   --generate-hashes --no-header \
   --no-emit-index-url --no-emit-find-links --no-build-isolation \
   --default-index https://pypi.org/simple --keyring-provider disabled \
+  --find-links vendor/environment-inputs \
   --cache-dir "$(.venv/bin/uv cache dir)" \
   --output-file .tool-cache/requirements-reproduced.txt \
   requirements-dev.in
@@ -118,10 +119,18 @@ separate candidate without changing dependency versions:
 
 This is a replay of the frozen graph. The complete original lock constrains
 resolution; the command does not request an upgrade. Compare every package
-version and its complete set of hashes. Copyright and invocation comments
-are outside that package comparison. The generated candidate stays in the
+version. The candidate lists the hashes of all files of a release; the lock
+holds the hash of the selected file, which has to be among them. The toolkit
+appears as a commit of its repository instead of a version, because no public
+index knows it. Copyright and invocation comments are outside that
+package comparison. The generated candidate stays in the
 local tool cache; adopting a changed lock also requires the matching source
 provenance and tooling bindings.
+
+Declare a package that PyPI does not know by its repository and commit, as
+`pyproject.toml` and the two `.in` files do for the toolkit. PyPI gives an unused
+name to whoever asks for it first, so a bare name could install the package of a
+stranger. A test holds every declaration to this rule.
 
 `dependency-provenance.json` records installed METADATA identities, declared
 licence-file hashes, selected source-artefact descriptors and original

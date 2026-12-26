@@ -25,7 +25,7 @@ from .inputs import json_object, read_bytes, read_text, yaml_object
 from .inventory import owned_tree
 from .local_dependencies import check_local_dependency
 from .metadata import installed_graph
-from .package_inventory import package_matches
+from .package_inventory import TOOLKIT_SOURCE, package_matches
 from .policy import (
     EXPECTED_GRAPH,
     LOCK_SHA256,
@@ -101,9 +101,9 @@ def verify_sources_and_producers(root: Path, report: Report) -> None:
     if locked != EXPECTED_GRAPH:
         report.add("dependency_alignment.missing-transitive", "requirements-dev.txt")
     direct = dict(
-        (canonicalize_name(name), version)
-        for name, version in re.findall(
-            r"(?m)^([\w.-]+)==([^\s]+)$", read_text(root, "requirements-dev.in")
+        (canonicalize_name(name), pin)
+        for name, pin in re.findall(
+            r"(?m)^([\w.-]+)(?:==| @ )(\S+)$", read_text(root, "requirements-dev.in")
         )
     )
     provenance_bytes = read_bytes(root, "dependency-provenance.json")
@@ -123,7 +123,8 @@ def verify_sources_and_producers(root: Path, report: Report) -> None:
             raise Fault("configuration_invalid", "dependency-provenance.json", 4) from error
         if (record.get("role") == "direct") != (key in direct):
             report.add("dependency_alignment.hook-drift", "requirements-dev.in")
-        if key in direct and direct[key] != record.get("version"):
+        pin = TOOLKIT_SOURCE if key == "evidence-manifest-toolkit" else record.get("version")
+        if key in direct and direct[key] != pin:
             report.add("dependency_alignment.hook-drift", "requirements-dev.in")
         try:
             distribution = importlib.metadata.distribution(name)

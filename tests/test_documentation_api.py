@@ -10,6 +10,7 @@
 
 import subprocess
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -113,3 +114,38 @@ def test_payload_support_does_not_advertise_future_cli(root: Path, verb: str) ->
     reasons = report["reasons"]
     assert isinstance(reasons, list)
     assert any(isinstance(r, dict) and r["code"] == "documentation.fake-api" for r in reasons)
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "pip install evidence-manifest-toolkit",
+        "pip install --upgrade 'evidence-manifest-toolkit==0.1.0'",
+        "pipx install spike_log",
+        "uv add spike-log",
+    ],
+)
+def test_no_page_installs_a_package_by_a_name_that_the_registry_does_not_know(
+    root: Path, command: str
+) -> None:
+    """Refuse a command that would take whatever a stranger uploads under the free name."""
+    page = root / "README.md"
+    page.write_text(page.read_text() + "\n```sh\n" + command + "\n```\n")
+    report = payload(run_documentation(root), 2)
+    assert [
+        (reason["code"], reason["location"])
+        for reason in cast(list[dict[str, str]], report["reasons"])
+    ] == [("documentation.fake-api", "README.md")]
+
+
+def test_a_page_may_install_a_package_from_a_commit_of_its_repository(root: Path) -> None:
+    """Accept the installation that names the repository and the commit."""
+    page = root / "README.md"
+    source = "git+https://github.com/anulum/evidence-manifest-toolkit@" + "0" * 40
+    page.write_text(
+        page.read_text()
+        + "\n```sh\npip install 'evidence-manifest-toolkit @ "
+        + source
+        + "'\n```\n"
+    )
+    payload(run_documentation(root), 0)

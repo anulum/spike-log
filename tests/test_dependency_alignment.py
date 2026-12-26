@@ -10,11 +10,14 @@
 
 import json
 import re
+import tomllib
 from pathlib import Path
 
 import pytest
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
 
-from tests.conftest import payload, run_guard, snapshots
+from tests.conftest import SOURCE, payload, run_guard, snapshots
 
 
 @pytest.mark.parametrize(
@@ -38,6 +41,7 @@ from tests.conftest import payload, run_guard, snapshots
         "source-hash",
         "direct-role",
         "direct-version",
+        "direct-source",
         "audit-drift",
         "audit-absent",
     ],
@@ -88,14 +92,16 @@ def test_actual_dependency_refusals(root: Path, case: str) -> None:
         )
     elif case == "audit-absent":
         (root / ".tool-cache/security/pip-audit.json").unlink()
-    elif case in ("direct-role", "direct-version"):
+    elif case in ("direct-role", "direct-version", "direct-source"):
         path = root / "requirements-dev.in"
         text = path.read_text()
-        path.write_text(
-            text.replace("ruff==0.17.8", "ruff==0")
-            if case == "direct-version"
-            else text + "execnet==2.1.2\n"
-        )
+        if case == "direct-version":
+            text = text.replace("ruff==0.17.8", "ruff==0")
+        elif case == "direct-source":
+            text = re.sub(r"(?m)^(evidence-manifest-toolkit) @ \S+$", r"\1==0.1.0", text)
+        else:
+            text += "execnet==2.1.2\n"
+        path.write_text(text)
     else:
         import json
 
@@ -275,7 +281,7 @@ def test_only_reviewed_native_package_is_a_dependency_input(root: Path, case: st
     if case == "builder":
         config.write_text(text.replace("poetry-core==2.5.0", "poetry-core==2.4.0"))
     elif case == "dependency":
-        config.write_text(text.replace("evidence-manifest-toolkit==0.1.0", "unreviewed==1", 1))
+        config.write_text(text.replace("evidence-manifest-toolkit @ ", "unreviewed @ ", 1))
     elif case == "private-include":
         config.write_text(text.replace('path = "src/spike_log/py.typed"', 'path = "docs/internal"'))
     else:
@@ -289,3 +295,53 @@ def test_only_reviewed_native_package_is_a_dependency_input(root: Path, case: st
         isinstance(reason, dict) and reason["code"] == "dependency_alignment.runtime-dep"
         for reason in reasons
     )
+
+
+def test_every_declared_package_states_a_source_that_no_stranger_can_take() -> None:
+    """Hold each declared package to its registry record or to a commit of its own repository.
+
+    PyPI gives an unused name to whoever asks for it first. A package that the registry does
+    not know therefore has to name its repository and commit in every declaration. A version
+    with a local label such as ``+emt.1`` needs none, because PyPI accepts no such version.
+    """
+    packages = json.loads((SOURCE / "dependency-provenance.json").read_bytes())["packages"]
+    commit = json.loads(
+        (SOURCE / "vendor/environment-inputs/owner-source-inputs.json").read_bytes()
+    )["commit"]
+    registry = {
+        canonicalize_name(package["name"])
+        for package in packages
+        if package["source_artifact"]
+        .get("url", "")
+        .startswith("https://files.pythonhosted.org/packages/")
+    }
+    owned = {
+        canonicalize_name(package["name"]): (
+            "git+https://github.com/" + package["owner_source"]["repository"] + "@" + commit
+        )
+        for package in packages
+        if "owner_source" in package
+    }
+    configuration = tomllib.loads((SOURCE / "pyproject.toml").read_text())
+    declared = [
+        ("pyproject.toml", Requirement(line))
+        for line in configuration["build-system"]["requires"]
+        + configuration["project"]["dependencies"]
+    ]
+    for name in ("requirements-dev.in", "requirements-runtime.in"):
+        lines = [line.split("#", 1)[0].strip() for line in (SOURCE / name).read_text().splitlines()]
+        declared += [(name, Requirement(line)) for line in lines if line]
+    without_source = [
+        (location, str(package))
+        for location, package in declared
+        if not (
+            (package.url is None and canonicalize_name(package.name) in registry)
+            or (
+                package.url is not None
+                and package.url == owned.get(canonicalize_name(package.name))
+            )
+            or any("+" in pin.version for pin in package.specifier)
+        )
+    ]
+    assert len(declared) > 40 and len(registry) > 100 and len(owned) == 2
+    assert without_source == []

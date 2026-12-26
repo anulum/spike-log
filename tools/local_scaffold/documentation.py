@@ -238,7 +238,9 @@ def verify(root: Path, report: Report, *, now: datetime | None = None) -> None:
         ):
             report.add("documentation.private-plan", name)
         if re.search(
-            r"(?:pip install spike.log|spike-log (?:record|replay|inspect|verify|slice|create|build_index).*implemented)",
+            r"(?:(?:pip install|pipx install|uv add|uvx)\s+(?:-\S+\s+)*[\"']?"
+            r"(?:spike.log|evidence.manifest.toolkit)\b(?!\s*@)"
+            r"|spike-log (?:record|replay|inspect|verify|slice|create|build_index).*implemented)",
             text,
             re.IGNORECASE,
         ):

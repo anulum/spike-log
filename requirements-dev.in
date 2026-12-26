@@ -49,5 +49,5 @@ poetry-core==2.5.0
 pytest-xdist==3.9.0
 
 # Runtime dependencies of the package; jsonschema stands above.
-evidence-manifest-toolkit==0.1.0
+evidence-manifest-toolkit @ git+https://github.com/anulum/evidence-manifest-toolkit@c1dfccd230295001b080e770456ef3399d05f258
 referencing==0.37.0
