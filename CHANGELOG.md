@@ -33,6 +33,8 @@ SPIKE-LOG — source and configuration provenance
   was written is read back unchanged. A changed file is refused or read exactly as it stands, and
   changed simulator evidence never yields other events. Every run draws the same cases.
 - The Python and JSON examples of the documentation run in the tests as they are printed.
+- A test compares the public names with the newest release. An incompatible change fails until the
+  changelog names it with its full path.
 
 ### Changed
 

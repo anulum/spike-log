@@ -379,6 +379,14 @@ the older patch version. Each isolated interpreter has exactly packaging and
 coverage with the original producer metadata. `make prepare-test-inputs`
 prepares both interpreters; their presence does not extend the supported range.
 
+`make prepare-released-source` makes sure that the repository holds the commit of
+the newest release, which `.make/fixtures.mk` names with its version. A shallow
+checkout fetches this one commit. The test then compares the public names of the
+package with that release through griffe. A removed name or an incompatible call
+fails until the changelog names its full path above the section of the release.
+Both lines in the make file move with the first change after a release; until
+then the same test fails.
+
 The Python examples of the documentation run in the tests as they are printed,
 and every JSON example has to be one valid document.
 

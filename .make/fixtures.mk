@@ -7,7 +7,11 @@
 # SPIKE-LOG — source and configuration provenance
 
 .PHONY: prepare-test-fixtures prepare-test-wheels prepare-interpreter-fixture prepare-major-interpreter-fixture prepare-test-inputs
-.PHONY: prepare-provenance-identity-fixture
+.PHONY: prepare-provenance-identity-fixture prepare-released-source
+
+# The newest release. A test compares the public names with it. Both lines move after each release.
+RELEASED_VERSION := 0.1.1
+RELEASED_COMMIT := 25d2d7f09134bde3c0cbab3f5264d645284d584b
 
 prepare-test-fixtures:
 	test ! -L .tool-cache
@@ -42,6 +46,11 @@ prepare-test-wheels:
 	printf '%s  %s\n' c81ae6c62807cca4aa5df15912f77c2c35584ed5f2b0273953f99789a98d6247 .tool-cache/wheelhouse/coverage-7.18.0-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl | sha256sum --check --status
 	if test ! -e .tool-cache/wheelhouse/pyyaml-6.0.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl; then $(DOWNLOAD) --max-filesize 839453 --output .tool-cache/wheelhouse/pyyaml-6.0.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl https://files.pythonhosted.org/packages/6d/02/123fb71a562339d0d384f474ebd0020cf4abb4520716ba5e68b52aa69a43/pyyaml-6.0.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl; fi
 	printf '%s  %s\n' 7ff4001d34d9ff63ad938638843db68848258d6c7f5d3590b2fd95ace847002e .tool-cache/wheelhouse/pyyaml-6.0.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl | sha256sum --check --status
+
+# A hosted checkout holds one commit. Git compares the received objects with the commit's digest.
+prepare-released-source:
+	git cat-file -e "$(RELEASED_COMMIT)^{commit}" 2>/dev/null || git fetch --no-tags --depth 1 https://github.com/anulum/spike-log "$(RELEASED_COMMIT)"
+	git cat-file -e "$(RELEASED_COMMIT):src/spike_log/__init__.py"
 
 prepare-provenance-identity-fixture:
 	test ! -L .tool-cache
@@ -112,6 +121,7 @@ prepare-test-inputs:
 	$(MAKE) prepare-native
 	$(MAKE) prepare-codeql
 	$(MAKE) prepare-test-fixtures
+	$(MAKE) prepare-released-source
 	$(MAKE) prepare-interpreter-fixture
 	$(MAKE) prepare-major-interpreter-fixture
 	$(MAKE) produce-audit
