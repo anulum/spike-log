@@ -528,10 +528,14 @@ _COMMAND = "import sys\nfrom spike_log.cli.main import main\nraise SystemExit(ma
 
 
 def test_an_interrupted_timed_replay_reports_its_acknowledged_prefix(tmp_path: Path) -> None:
-    """Report the interruption of a scaled delivery that is waiting for its first event."""
+    """Report the interruption of a scaled delivery that is waiting for its first event.
+
+    The first event is due 20 ms after the origin. The scale delays it to two minutes, so that a
+    loaded machine interrupts the wait and not a later write; the whole schedule takes five minutes.
+    """
     _, files, launch = _launched(tmp_path)
     output = tmp_path / "delivered"
-    timing = ("--mode", "scaled", "--max-schedule-ns", str(60 * 10**9), "--time-scale", "200")
+    timing = ("--mode", "scaled", "--max-schedule-ns", str(600 * 10**9), "--time-scale", "6000")
     environment = os.environ | {"PYTHONPATH": str(SOURCE / "src")}
     process = subprocess.Popen(
         source_python("-c", _COMMAND, *_replay(files, launch, output, *timing)),
