@@ -1,6 +1,6 @@
 {
   "input_schema": "spike_log.dependency-source-inputs.v2",
-  "lock_sha256": "810ee108049d86af45b0d0aa5f5e2384b574c7f7b6f33453b8d70f5072d5c45d",
+  "lock_sha256": "cd80ea5a4bbc878a7be61e03af0dc843049e08e0c4eb00aa699b58541a1b87aa",
   "packages": [
     {
       "name": "arrow",
@@ -85,6 +85,12 @@
       "path": "registry/colorama.json",
       "sha256": "43fb351344384a44c2b7d7fff1c63496b89ac830aea714301525c1f3718addd1",
       "version": "0.4.6"
+    },
+    {
+      "name": "conventional-pre-commit",
+      "path": "registry/conventional-pre-commit.json",
+      "sha256": "c2f5bae346059982ca78089aac7e854015a12e998ecf77ed26e56b15a5f1c816",
+      "version": "4.5.0"
     },
     {
       "name": "coverage",
@@ -537,6 +543,12 @@
       "version": "0.17.8"
     },
     {
+      "name": "rumdl",
+      "path": "registry/rumdl.json",
+      "sha256": "c74c8686e67064b325ee513befba28b54c5231f4aaee593f328d2df389d5ad54",
+      "version": "0.4.4"
+    },
+    {
       "name": "six",
       "path": "registry/six.json",
       "sha256": "d8de39dd52b73048d81a8fd78022ee2bc72f8b568bcf0d88e5d5069c302b1208",
@@ -553,6 +565,12 @@
       "path": "registry/stevedore.json",
       "sha256": "14cf6cfc370a15cb407e3939acc873f41d424a5b32ced22b51ee3bc6eb192dd8",
       "version": "5.10.0"
+    },
+    {
+      "name": "taplo",
+      "path": "registry/taplo.json",
+      "sha256": "ce034823b96b090b1eaf2f17d67d55d8a69a8b121537a2f32209a8bb3bc155eb",
+      "version": "0.9.3"
     },
     {
       "name": "tomli",
@@ -587,14 +605,20 @@
     {
       "name": "types-pyyaml",
       "path": "registry/types-pyyaml.json",
-      "sha256": "a39934053bf9aac7050ceaa13236110d4f2eed5f56288689215db337aff3e9c6",
-      "version": "6.0.12.20261223"
+      "sha256": "c4436492afd4426ed60fcf60dcbfce74637f0c8e3fa075386ebb3fc194cf6cc7",
+      "version": "6.0.12.20261226"
     },
     {
       "name": "typing-extensions",
       "path": "registry/typing-extensions.json",
       "sha256": "2140da00d62dde967f52d0be0ae28444f1d6a3fe603f52c83c23988c32122d5a",
       "version": "4.16.0"
+    },
+    {
+      "name": "typos",
+      "path": "registry/typos.json",
+      "sha256": "011e67e3627447dda0a4e70cc85b266eae4199697aeff1a609e6b46f4d08cf08",
+      "version": "1.53.0"
     },
     {
       "name": "tzdata",
@@ -637,6 +661,12 @@
       "path": "registry/webcolors.json",
       "sha256": "76d2d8cdb8f5996e7fad22dfcff92d0a1388c3501e6c4ea40ef1fa038d05f6ba",
       "version": "25.10.0"
+    },
+    {
+      "name": "yamllint",
+      "path": "registry/yamllint.json",
+      "sha256": "91bf3dae3f038b104b9949ad820027bdb38129c93459440b10d871871fafd367",
+      "version": "1.38.0"
     },
     {
       "name": "zizmor",

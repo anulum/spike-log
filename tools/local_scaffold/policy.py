@@ -39,6 +39,7 @@ from .limits import LEAF_SECONDS as LEAF_SECONDS
 from .limits import MAX_CAPTURE as MAX_CAPTURE
 from .limits import MAX_DEPTH as MAX_DEPTH
 from .limits import MAX_ENTRIES as MAX_ENTRIES
+from .limits import MAX_ENVIRONMENT_INPUTS as MAX_ENVIRONMENT_INPUTS
 from .limits import MAX_FILE as MAX_FILE
 from .limits import MAX_INPUT as MAX_INPUT
 from .limits import MAX_PATH as MAX_PATH

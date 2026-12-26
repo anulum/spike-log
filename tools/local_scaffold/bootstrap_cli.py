@@ -16,7 +16,7 @@ from typing import Never
 
 from .bootstrap_inputs import verify
 from .inputs import root_directory
-from .limits import MAX_TREE
+from .limits import MAX_ENVIRONMENT_INPUTS
 from .reports import Exit, Fault, Report
 
 
@@ -70,7 +70,7 @@ def main(arguments: list[str] | None = None) -> Exit:
     parser.add_argument("--artefacts", required=True)
     parser.add_argument("--owner-source", required=True)
     parser.add_argument("--environment", required=True)
-    parser.add_argument("--max-input-bytes", type=int, default=MAX_TREE)
+    parser.add_argument("--max-input-bytes", type=int, default=MAX_ENVIRONMENT_INPUTS)
     parser.add_argument("--json", action="store_true")
     parsed = _Arguments()
     try:

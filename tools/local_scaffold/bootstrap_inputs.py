@@ -21,7 +21,7 @@ from typing import cast
 
 from .bootstrap_bindings import MAX_ARTEFACT_BYTES, PYTHON_VERSION, SOURCE_PINS
 from .inputs import Json, decode, parse_json, read_bytes, relative_path
-from .limits import MAX_FILE, MAX_INPUT, MAX_TREE
+from .limits import MAX_ENVIRONMENT_INPUTS, MAX_FILE, MAX_INPUT
 from .reports import Fault
 
 
@@ -162,7 +162,7 @@ def verify(
     owner: Path,
     environment: str,
     *,
-    max_input_bytes: int = MAX_TREE,
+    max_input_bytes: int = MAX_ENVIRONMENT_INPUTS,
 ) -> None:
     """Require the complete frozen source and artefact set before bootstrap writes.
 
@@ -199,7 +199,7 @@ def verify(
         or platform.machine() != "x86_64"
     ):
         raise Fault("dependency_alignment.incompatible-patch", "environment")
-    if type(max_input_bytes) is not int or not 0 < max_input_bytes <= MAX_TREE:
+    if type(max_input_bytes) is not int or not 0 < max_input_bytes <= MAX_ENVIRONMENT_INPUTS:
         raise Fault("configuration_invalid", "max-input-bytes", 4)
     reader = _Reader(max_input_bytes)
     _target(root, environment, artefacts, owner, reader)

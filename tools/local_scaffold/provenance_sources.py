@@ -21,7 +21,7 @@ from .reports import Fault
 
 type SourceResponses = dict[str, tuple[str, dict[str, Json]]]
 
-DIRECT_REQUIREMENTS_SHA256 = "571782d3fba73f982a2a11b8d0fdbd0c84ade407713070823e5da4a3061d9514"
+DIRECT_REQUIREMENTS_SHA256 = "c5c78be700082dc921de110f56a01d5e3e7ecd5b0b4b70178123ff8b954bc423"
 
 
 def check_direct_requirements(root: Path) -> None:

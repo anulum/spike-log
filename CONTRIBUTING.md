@@ -65,7 +65,7 @@ command regenerates the locks or downloads a replacement.
 The readiness check reads source and artefact bytes only. It verifies the
 selected interpreter and destination, all selected artefact identities,
 both local source responses, their owner manifest and build inputs, and the
-manifest's actual source files. The complete read budget is at most 128 MiB;
+manifest's actual source files. The complete read budget is at most 192 MiB;
 ENVIRONMENT_INPUT_BYTES can reduce it. Repeated references to the identical
 owner manifest share one source-tree verification within that operation.
 No environment, cache, bootstrap binary, builder lock or bytecode is created

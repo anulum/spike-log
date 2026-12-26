@@ -231,7 +231,7 @@ def test_full_selected_input_and_resource_failures(inputs: EnvironmentInputs, ch
         name = "requirements-dev.txt" if change == "wrong-lock" else "requirements-runtime.txt"
         (inputs.root / name).write_bytes(b"Actual changed lock.\n")
     else:
-        extra = ["--max-input-bytes", "1" if change == "small-budget" else "134217729"]
+        extra = ["--max-input-bytes", "1" if change == "small-budget" else "201326593"]
     before = snapshot(inputs.root)
     result = invoke(inputs, *extra)
     expected = 3 if change.startswith("missing-") else 4 if change == "large-budget" else 2

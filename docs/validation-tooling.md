@@ -360,7 +360,7 @@ correspondence, not signatures, remote attestation or physical custody.
 
 The POSIX publication tests use the pinned Ubuntu strace 6.8 fixture on Linux amd64. `make prepare-test-fixtures` prepares that fixture independently. Preparation verifies the package, executable and original third-party copyright; `dpkg-deb` extracts into the repository cache without installing a host package. The fixture traces only its own child processes and exercises real syscall errors and interruption boundaries. A missing fixture is unavailable, and cannot yield a passing test result.
 
-The retained dependency-refusal cache was constructed from the original 103-producer graph. It cannot qualify the 107-producer profile until its actual native input preparation and complete readback are migrated. A qualified cache avoids copying that environment on every run. Each use verifies the interpreter, complete installed versions and original METADATA digests. Exclusive locks protect intentional producer changes, and each case restores and rechecks the complete graph. An incomplete or changed cache remains a failure; the tests preserve it for inspection.
+The retained dependency-refusal cache was constructed from the original 103-producer graph. It cannot qualify the 112-producer profile until its actual native input preparation and complete readback are migrated. A qualified cache avoids copying that environment on every run. Each use verifies the interpreter, complete installed versions and original METADATA digests. Exclusive locks protect intentional producer changes, and each case restores and rechecks the complete graph. An incomplete or changed cache remains a failure; the tests preserve it for inspection.
 
 Run `make prepare-interpreter-fixture` for the genuine unsupported-patch case. It first runs `make prepare-test-wheels`, which prepares the verified packaging, coverage and PyYAML artefacts. Its independently pinned CPython 3.13.15 archive and copied executable exercise refusal below the reviewed `>=3.13.18,<3.14` range. The isolated environment contains only the two real producers needed for that early boundary: packaging and coverage, both installed from verified wheel bytes. The dependency guard refuses the actual interpreter before treating missing package producers as an availability problem.
 
@@ -693,7 +693,7 @@ The stdlib-only `tools/check_environment_inputs.py` command runs before the
 development environment exists. Its required data arguments are `--artefacts`,
 `--owner-source` and `--environment`. `--root` selects inspected project data;
 it never selects executable modules. `--max-input-bytes` is a positive integer
-no greater than 134217728. `--json` selects the standard seven-field diagnostic.
+no greater than 201326592. `--json` selects the standard seven-field diagnostic.
 Unknown, abbreviated, missing or malformed arguments are invalid without
 echoing received values. This bootstrap command is separate from the eight
 installed validation/provenance scripts and does not add a preflight role.
@@ -737,10 +737,10 @@ artefact-root meaning. Missing required originals remain failures.
 
 ## Committed local producer qualification
 
-The current environment contains 107 producers. The native advisory query contains
-the exact 105 registry packages; Common and the maintained RFC wheel remain
+The current environment contains 112 producers. The native advisory query contains
+the exact 110 registry packages; Common and the maintained RFC wheel remain
 separately bound local sources, with independent source security review. The
-current receipt binds every one of the 107 installed metadata bodies and the
+current receipt binds every one of the 112 installed metadata bodies and the
 registry graph. A local package is never assigned a fabricated registry clean row.
 
 Supply the complete flat original input directory at

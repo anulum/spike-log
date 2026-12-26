@@ -41,10 +41,10 @@ SCHEMA_SHA256: Final = "bd178e57133c3a205abf37111cc2929b71e42da24bd85b8c462cbabe
 LICENCE_SHA256: Final = "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee"
 
 
-PROVENANCE_SHA256: Final = "3d08e86a2fd9668c73bf0e7cd4847523e8d7c18d210ffe32240ba6fb3430ba6d"
+PROVENANCE_SHA256: Final = "a5a67d714b5fd53fb8e7b35e13c5189f7362a88fd42be67abdc0ca63291f4aee"
 
 
-LOCK_SHA256: Final = "810ee108049d86af45b0d0aa5f5e2384b574c7f7b6f33453b8d70f5072d5c45d"
+LOCK_SHA256: Final = "cd80ea5a4bbc878a7be61e03af0dc843049e08e0c4eb00aa699b58541a1b87aa"
 
 
 EXPECTED_GRAPH: Final = {
@@ -62,6 +62,7 @@ EXPECTED_GRAPH: Final = {
     "charset-normalizer": "3.5.3",
     "click": "8.5.1",
     "colorama": "0.4.6",
+    "conventional-pre-commit": "4.5.0",
     "coverage": "7.18.0",
     "cyclonedx-bom": "9.0.2",
     "cyclonedx-python-lib": "11.14.0",
@@ -137,16 +138,19 @@ EXPECTED_GRAPH: Final = {
     "rich": "15.0.0",
     "rpds-py": "2026.12.2",
     "ruff": "0.17.8",
+    "rumdl": "0.4.4",
     "six": "1.17.0",
     "sortedcontainers": "2.4.0",
     "stevedore": "5.10.0",
+    "taplo": "0.9.3",
     "tomli": "2.5.0",
     "tomli-w": "1.2.0",
     "tomlkit": "0.15.3",
     "types-jsonschema": "4.26.0.20261224",
     "types-markdown": "3.11.4.20261223",
-    "types-pyyaml": "6.0.12.20261223",
+    "types-pyyaml": "6.0.12.20261226",
     "typing-extensions": "4.16.0",
+    "typos": "1.53.0",
     "tzdata": "2026.6",
     "uri-template": "1.3.0",
     "urllib3": "2.8.1",
@@ -154,6 +158,7 @@ EXPECTED_GRAPH: Final = {
     "virtualenv": "21.19.0",
     "watchdog": "7.1.1",
     "webcolors": "25.10.0",
+    "yamllint": "1.38.0",
     "zizmor": "1.33.1",
 }
 
