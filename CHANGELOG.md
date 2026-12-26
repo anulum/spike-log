@@ -45,9 +45,13 @@ SPIKE-LOG — source and configuration provenance
 - `make lock-advisories` asks the OSV database about every package of both locks, with osv-scanner. It
   runs with every change.
 - `make link-check` asks the external links of the documentation. It runs every Monday.
+- The README opens with the header of the project, shows the hosted check, the licence and two ways to
+  support the work, and closes with the owner's marks. The marks lie in `docs/assets/brand/`.
 
 ### Changed
 
+- The three logos stand under `LicenseRef-Owner-Supplied-Emblem` instead of the AGPL, as in the other
+  repositories of the group. Copies from earlier releases keep the licence they came with.
 - Texts, messages and names use British spelling. The development commands take `--artefacts`
   instead of `--artifacts`, and `make test` reads `LOCAL_SOURCE_ARTEFACTS`. Fields and values of
   recordings keep their published spelling.
@@ -65,6 +69,7 @@ SPIKE-LOG — source and configuration provenance
 
 ### Fixed
 
+- Two logo files no longer name in their metadata the program that wrote them.
 - `spike-log verify`, `replay` and `slice` refuse a derived recording whose manifest names a parent
   without the manifest schema. If that parent was no manifest, they ended with a traceback instead
   of a finding.

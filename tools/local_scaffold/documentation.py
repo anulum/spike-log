@@ -43,6 +43,14 @@ _ARCHIVE_REFERENCE: Final = re.compile(
 )
 """The archived release's DOI badge and its two DOI links, the only ones a page may carry."""
 
+_STANDING_BADGES: Final = (
+    "[![CI](https://github.com/anulum/spike-log/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/anulum/spike-log/actions/workflows/ci.yml)",
+    "[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/anulum)",
+    "[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-anulum-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/anulum)",
+    "[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://spdx.org/licenses/AGPL-3.0-or-later.html)",
+)
+"""Hosted check, two ways to support the work and the licence; none of them claims a release."""
+
 
 class RenderedPage(HTMLParser):
     """Collect rendered anchors, link destinations and HTML character data.
@@ -89,6 +97,24 @@ class RenderedPage(HTMLParser):
             HTMLParser character data appended without evaluating CSS or browser visibility.
         """
         self.visible.append(data)
+
+
+def without_standing_badges(text: str) -> str:
+    """Leave out the four badges that every public page of the project may carry.
+
+    Parameters
+    ----------
+    text : str
+        Maintained Markdown.
+
+    Returns
+    -------
+    str
+        The same text without exact copies of these badges; any other badge stays.
+    """
+    for badge in _STANDING_BADGES:
+        text = text.replace(badge, "")
+    return text
 
 
 def page(text: str) -> RenderedPage:
@@ -221,7 +247,7 @@ def verify(root: Path, report: Report, *, now: datetime | None = None) -> None:
             report.add("documentation.fake-api", name)
         if re.search(
             r"(?:\[!\[|doi\.org/10\.|api\.scorecard\.dev|pypi\.org/project/spike.log)",
-            _ARCHIVE_REFERENCE.sub("", text),
+            _ARCHIVE_REFERENCE.sub("", without_standing_badges(text)),
             re.IGNORECASE,
         ):
             report.add("documentation.fake-release", name)

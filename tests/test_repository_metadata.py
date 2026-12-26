@@ -11,7 +11,9 @@
 import copy
 import json
 import re
+import tomllib
 from collections.abc import Sequence
+from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import cast
 
@@ -19,6 +21,7 @@ import pytest
 import yaml
 
 from local_scaffold.inputs import Json
+from local_scaffold.policy import ASSETS
 from tests.conftest import SOURCE, change, closed_stdout, payload, run_guard, snapshots
 
 ARRAY_TYPE_REPLACEMENTS: tuple[Json, ...] = (None, {}, "")
@@ -359,3 +362,62 @@ def test_security_insights_name_present_files_and_the_tools_the_workflows_run() 
         tool["name"]: re.findall(r"[\w-]+\.yml", tool["comment"])
         for tool in insights["repository"]["security"]["tools"]
     } == running
+
+
+def test_every_image_has_a_licence_entry_of_its_own() -> None:
+    """No image rests on the general entry, and the owner's marks keep their own licence."""
+    entries = tomllib.loads((SOURCE / "REUSE.toml").read_text(encoding="utf-8"))["annotations"]
+    own = {
+        name: [
+            entry["SPDX-License-Identifier"]
+            for entry in entries
+            if entry["precedence"] == "override"
+            and any(fnmatchcase(name, pattern) for pattern in entry["path"])
+        ]
+        for name in ASSETS
+    }
+    mark = "LicenseRef-Owner-Supplied-Emblem"
+    header = "docs/assets/spike-log_header.png"
+    assert own == {
+        name: ["AGPL-3.0-or-later AND " + mark if name == header else mark] for name in ASSETS
+    }
+    assert (SOURCE / "LICENSES" / (mark + ".txt")).is_file()
+
+
+def describing_parts(data: bytes) -> bytes:
+    """Return what can describe an image: PNG chunks but pixels, JPEG segments, or a whole SVG.
+
+    Parameters
+    ----------
+    data : bytes
+        Complete image file. Compressed pixels are left out, because they can spell a name by chance.
+
+    Returns
+    -------
+    bytes
+        The describing bytes.
+    """
+    if data.startswith(b"\x89PNG"):
+        parts, position = [], 8
+        while position < len(data):
+            end = position + 8 + int.from_bytes(data[position : position + 4])
+            if data[position + 4 : position + 8] != b"IDAT":
+                parts.append(data[position + 8 : end])
+            position = end + 4
+        return b"".join(parts)
+    if data.startswith(b"\xff\xd8"):
+        position = 2
+        while data[position + 1] != 0xDA:
+            position += 2 + int.from_bytes(data[position + 2 : position + 4])
+        return data[:position]
+    return data
+
+
+def test_no_image_names_the_program_that_wrote_it() -> None:
+    """The metadata of the images names their author and title, never a tool or its vendor."""
+    tools = re.compile(
+        rb"adobe photoshop|illustrator|inkscape|sodipodi|imagemagick|gimp|figma", re.I
+    )
+    assert [
+        name for name in ASSETS if tools.search(describing_parts((SOURCE / name).read_bytes()))
+    ] == []

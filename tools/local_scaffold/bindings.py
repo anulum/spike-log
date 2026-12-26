@@ -14,9 +14,23 @@ from typing import Final
 PYTHON_SUPPORTED_RANGE: Final = ">=3.13.18,<3.14"
 
 ASSETS: Final = {
-    "docs/assets/fortis_studio_logo.jpg": "844c5d764c8ad0a030e8f7b83c7e878bb4ebec42ea6e40223f65f344769568c0",
     "docs/assets/anulum_logo.png": "fe4b3b24226e87045d4aac09284f30ee8a83bd95f9af0509272a063e284067d3",
-    "docs/assets/anulum_logo_company.jpg": "d98a731a2b4b3b8880979d2e2f2c5cb722cc45d3f75b988e81c301902c7d1143",
+    "docs/assets/anulum_logo_company.jpg": "9da6307f95e6873a8cfd832711198585f3c941643ba34e294ecdee75c969ac98",
+    "docs/assets/brand/PROTOSCIENCE.svg": "4e9ce3e8daad06abfd40adaacf6cc1eb0fb9d5de54ce870f6811716f6cba4763",
+    "docs/assets/brand/PROTOSCIENCE_transparent.png": "fecb8c1947c3a766bd444aea120eef3fd86e28d9244943f843d935b727df1e79",
+    "docs/assets/brand/SC-NCS_emblem_black.svg": "c48710c41eb3fd6fb08349c24a24676edd172063aab7076d8f10c8bbd054c2cc",
+    "docs/assets/brand/SC-NCS_emblem_black_2048.png": "3e9978684ebab1cd80a0b28b5d4eb9d13bbd3a4f8998de94b56ef843fbf6109c",
+    "docs/assets/brand/SC-NCS_emblem_white.svg": "2d27586071c1d5047c043f19a30382fbb321f02fd139633dd148e6ae88ea6c5b",
+    "docs/assets/brand/SC-NCS_emblem_white_2048.png": "4ec44bd133ef2e04ab6e4e86e0bc60e04336b95233d551c9380fbc322f856cb1",
+    "docs/assets/brand/SC-NCS_logo_with_title_black.svg": "d09b6ddb592d9462c6fdaf67635b913169d75c8fe6c29fd930ea481bf1414649",
+    "docs/assets/brand/SC-NCS_logo_with_title_black_2048.png": "5191d3383e90a7407dbb60377ab1676306787f286edfdb6496aee2f277ab465f",
+    "docs/assets/brand/SC-NCS_logo_with_title_white.svg": "2a99fdebd4631f83e995414e29feddf5e5c16321fd69ae68af7b365c74ad7754",
+    "docs/assets/brand/SC-NCS_logo_with_title_white_2048.png": "fc7625cbe562c78eb172cc018389ff0775ae0bbc5b150c2354b6a990b929526e",
+    "docs/assets/brand/anulum_aaa.svg": "350b0de8ade43bc49fcc36a3970f9fc6bbcc0e4f263f379d660f88e31cb30115",
+    "docs/assets/brand/anulum_aaa_transparent.png": "2efb1126ed18f5999da8efc4863fd1acc56fe5cdebf809d398887066e7ad39fd",
+    "docs/assets/fortis_studio_logo.jpg": "2ca030309b1c4a8dafcf0cf9de57d2b44fa6ff7725aa915ddb1bdd4718dc9b06",
+    "docs/assets/protoscience_logo.png": "2b004254ace330cecba0e43906e6c2d1f1dc5264e74611ef286f69a3c1791b8f",
+    "docs/assets/spike-log_header.png": "ebe4deebcb9cd13c1f05269a645f77328fd4ef2b625484dc392ad7c332971fac",
 }
 
 

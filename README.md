@@ -7,8 +7,17 @@ ORCID: 0009-0009-3560-0851
 Contact: www.anulum.li | protoscience@anulum.li
 SPIKE-LOG — source and configuration provenance
 -->
+
+<p align="center">
+  <img src="docs/assets/spike-log_header.png" width="1280" alt="Spike Log: Event-stream containers, integrity checks and logical replay">
+</p>
+
 # SPIKE-LOG
 
+[![CI](https://github.com/anulum/spike-log/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/anulum/spike-log/actions/workflows/ci.yml)
+[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/anulum)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-anulum-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/anulum)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://spdx.org/licenses/AGPL-3.0-or-later.html)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25508438.svg)](https://doi.org/10.5281/zenodo.25508438)
 
 SPIKE-LOG is a record and replay container for event streams. It stores ordered canonical events in chunked `.slog` files with an index, an integrity chain and capture provenance, and binds each file to a detached evidence manifest.
@@ -49,6 +58,22 @@ See [architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), [validation](VALIDAT
 ## Licence and citation
 
 AGPL-3.0-or-later; a commercial licence is available through [Anulum](https://www.anulum.li). See [NOTICE.md](NOTICE.md), [LICENSE](LICENSE) and [CITATION.cff](CITATION.cff). The current version is 0.1.1. [10.5281/zenodo.25508438](https://doi.org/10.5281/zenodo.25508438) leads to the newest archived release; the first one, 0.1.0, is [10.5281/zenodo.25508439](https://doi.org/10.5281/zenodo.25508439). No package is published to a package index, and no service is hosted.
+
+<p align="center">
+  <a href="https://www.anulum.li">
+    <img src="docs/assets/protoscience_logo.png" height="44" alt="PROTOSCIENCE">
+  </a>
+  <br><br>
+  <a href="https://www.anulum.li">
+    <img src="docs/assets/brand/anulum_aaa_transparent.png" height="70" alt="ANULUM">
+  </a>
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://www.anulum.li">
+    <img src="docs/assets/fortis_studio_logo.jpg" height="70" alt="Fortis Studio">
+  </a>
+  <br>
+  <em>Developed by <a href="https://www.anulum.li">ANULUM</a> / Fortis Studio under PROTOSCIENCE</em>
+</p>
 
 ## Text and data mining reservation
 

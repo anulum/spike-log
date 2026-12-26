@@ -154,6 +154,27 @@ def test_public_documentation_refusals(root: Path, case: str) -> None:
             False,
         ),
         ("[![Build](https://example.invalid/build.svg)](https://example.invalid/)", False),
+        (
+            "[![CI](https://github.com/anulum/spike-log/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/anulum/spike-log/actions/workflows/ci.yml)",
+            True,
+        ),
+        (
+            "[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/anulum)",
+            True,
+        ),
+        (
+            "[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-anulum-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/anulum)",
+            True,
+        ),
+        (
+            "[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://spdx.org/licenses/AGPL-3.0-or-later.html)",
+            True,
+        ),
+        (
+            "[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://example.invalid/)",
+            False,
+        ),
+        ("[![PyPI](https://img.shields.io/pypi/v/spike-log)](https://example.invalid/)", False),
     ),
     ids=(
         "all-versions",
@@ -164,12 +185,18 @@ def test_public_documentation_refusals(root: Path, case: str) -> None:
         "badge",
         "badge-to-another-target",
         "other-badge",
+        "ci-badge",
+        "sponsor-badge",
+        "coffee-badge",
+        "licence-badge",
+        "licence-badge-to-another-target",
+        "package-badge",
     ),
 )
 def test_only_the_archived_release_doi_is_a_release_claim(
     root: Path, reference: str, accepted: bool
 ) -> None:
-    """Accept the DOIs and the badge of the archived release and refuse every other one."""
+    """Accept the DOIs and the badge of the archived release and four standing badges alone."""
     path = root / "README.md"
     path.write_text(path.read_text() + "\n" + reference + "\n")
     report = payload(run_guard("documentation", root), 0 if accepted else 2)

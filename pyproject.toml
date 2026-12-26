@@ -165,6 +165,7 @@ extend-ignore-re = [
     "(?s)```.*?```",
     "`[^`\\n]+`",
     "ast-serialize|charset-normalizer",
+    "align=\"center\"",
     "upload-artifact|download-artifact|native-artifacts",
     "unrecognized_links",
     # Fixed sentences of the released evidence toolkit.
@@ -187,6 +188,11 @@ native_or_foreign_authorization_rule_ref = "native_or_foreign_authorization_rule
 # A variable that the hosted workflow sets.
 PROVENANCE_ARTIFACTS = "PROVENANCE_ARTIFACTS"
 
+[tool.typos.type.svg]
+# Attributes of the drawing language use American spelling.
+extend-glob = ["*.svg"]
+locale = "en"
+
 [tool.typos.type.html]
 # Style properties use American spelling.
 extend-glob = ["overrides/*.html"]
@@ -202,6 +208,10 @@ style = "dash"
 
 [tool.rumdl.MD024]
 siblings-only = true
+
+[tool.rumdl.MD033]
+# The README centres its header and the owner's marks and links the marks.
+allowed-elements = ["a", "br", "em", "img", "p"]
 
 [tool.rumdl.MD046]
 style = "fenced"
