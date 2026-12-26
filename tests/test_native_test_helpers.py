@@ -11,6 +11,7 @@ import os
 import signal
 import subprocess
 import sys
+import warnings
 from pathlib import Path
 
 import pytest
@@ -210,6 +211,13 @@ def test_traced_calls_join_what_another_process_interrupted(tmp_path: Path) -> N
     assert lines[3] == b"1982375 +++ exited with 0 +++"
     assert lines[4] == b"1982373 wait4(-1,  <unfinished ...>"
     assert lines[5] == b'1982380 <... read resumed>"", 1)            = 0'
+
+
+@pytest.mark.parametrize("category", [UserWarning, DeprecationWarning, ResourceWarning])
+def test_a_warning_fails_the_test_that_causes_it(category: type[Warning]) -> None:
+    """A deprecated call or a file left open is an error here, not a line at the end."""
+    with pytest.raises(category, match="planted"):
+        warnings.warn("planted", category, stacklevel=1)
 
 
 CHILD_HANDLER = "import signal;print(signal.getsignal(signal.SIGINT) is signal.default_int_handler)"

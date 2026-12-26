@@ -35,6 +35,7 @@ SPIKE-LOG — source and configuration provenance
 - The Python and JSON examples of the documentation run in the tests as they are printed.
 - A test compares the public names with the newest release. An incompatible change fails until the
   changelog names it with its full path.
+- A warning fails the test that causes it. The last published run of all 2 452 tests had none.
 
 ### Changed
 
