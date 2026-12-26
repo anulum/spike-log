@@ -133,7 +133,7 @@ def validate_container_schema(container_json: bytes, *, limits: Limits) -> tuple
 
     Returns
     -------
-    tuple of SchemaIssue
+    tuple[SchemaIssue, ...]
         Deterministic sorted structural schema issues. An empty tuple
         establishes closed Draft 2020-12 structural conformance only; it does
         not validate binary column payloads, container digest chains, raw

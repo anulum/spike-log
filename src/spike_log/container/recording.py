@@ -97,12 +97,16 @@ def record_simulation(
         New output directory or the completed output of an identical request.
     selection : NativeSelection
         Independently selected original logical window, preamble and full population.
-    principal, version : str
-        Producer identity and the installed conversion version.
+    principal : str
+        Producer identity.
+    version : str
+        Installed conversion version.
     scratch : Path
         Existing caller-owned directory for bounded index storage.
-    limits, budget : Limits and WireLimits
-        Explicit Common and native acquisition and output limits.
+    limits : Limits
+        Explicit Common acquisition and output limits.
+    budget : WireLimits
+        Explicit native acquisition and output limits.
     registry : SchemaRegistry
         Selected offline registry for native and Common reference closure.
     resolver : Resolver

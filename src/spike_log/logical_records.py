@@ -82,14 +82,18 @@ def encode_logical_records(
 
     Parameters
     ----------
-    events : tuple of LogicalEvent
+    events : tuple[LogicalEvent, ...]
         Nonempty immutable tuple of exact LogicalEvent objects, including
         duplicates and ties. Source values are revalidated before packing.
-    unit_ids : tuple of int
+    unit_ids : tuple[int, ...]
         Complete unique source inventory, including silent units.
-    max_events, max_payload_bytes, max_units : int
-        Explicit positive event, decoded-byte and distinct inventory quotas.
-        The caller separately admits source and output-buffer memory.
+    max_events : int
+        Explicit positive event quota.
+    max_payload_bytes : int
+        Explicit positive decoded-byte quota. The caller separately admits
+        source and output-buffer memory.
+    max_units : int
+        Explicit positive quota of the distinct inventory.
 
     Returns
     -------
@@ -137,15 +141,18 @@ def decode_logical_records(
         Immutable decoded source-side bytes, without outer framing.
     event_count : int
         Exact independently supplied positive timed count.
-    unit_ids : tuple of int
+    unit_ids : tuple[int, ...]
         Complete earlier unique source inventory, including silent units.
-    max_events, max_payload_bytes, max_units : int
-        Explicit positive event, byte and inventory quotas, checked before
-        allocation.
+    max_events : int
+        Explicit positive event quota, checked before allocation.
+    max_payload_bytes : int
+        Explicit positive byte quota, checked before allocation.
+    max_units : int
+        Explicit positive inventory quota, checked before allocation.
 
     Returns
     -------
-    tuple of LogicalEvent
+    tuple[LogicalEvent, ...]
         All original timed occurrences in exact source order. No geometry,
         physical clock, source completeness or scientific admission is inferred.
 

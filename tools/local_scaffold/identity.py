@@ -36,7 +36,7 @@ def accepted_years(now: datetime | None = None) -> range:
 
     Parameters
     ----------
-    now : datetime.datetime or None, optional
+    now : datetime | None
         Aware instant, or None for the current time.
 
     Returns
@@ -58,7 +58,7 @@ def header_lines(year: int) -> list[str]:
 
     Returns
     -------
-    list of str
+    list[str]
         Six fixed owner, licence and contact lines and the general file description.
     """
     return [
@@ -279,7 +279,7 @@ def source_header(name: str, year: int) -> list[str]:
 
     Returns
     -------
-    list of str
+    list[str]
         All six unchanged ownership fields and the exact fixed project purpose,
         detached from the installation constants.
     """
@@ -301,7 +301,7 @@ def notice_year(name: str, text: str, years: range) -> int | None:
 
     Returns
     -------
-    int or None
+    int | None
         The end year, or None when the text starts with no accepted notice.
     """
     for year in years:

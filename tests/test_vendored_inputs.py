@@ -35,7 +35,7 @@ def _strings(value: Json) -> list[str]:
 
     Returns
     -------
-    list of str
+    list[str]
         Each key and string value, depth first.
     """
     if isinstance(value, str):
@@ -57,7 +57,7 @@ def private_locations(directory: Path) -> dict[str, list[str]]:
 
     Returns
     -------
-    dict
+    dict[str, list[str]]
         Record name to its offending strings; empty when every record is public-safe.
     """
     found: dict[str, list[str]] = {}

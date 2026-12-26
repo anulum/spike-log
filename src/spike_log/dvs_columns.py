@@ -145,24 +145,26 @@ def encode_dvs_columns(
 
     Parameters
     ----------
-    events : tuple of DvsEvent
+    events : tuple[DvsEvent, ...]
         Immutable tuple of exact DvsEvent objects. Both order declarations
         retain every tie and duplicate occurrence; no values are coerced.
     geometry : DvsGeometry
         Complete earlier image extent.
     stream_id : int
         Exact unsigned16 stream shared by every event in this chunk.
-    polarity : {"minus_plus", "zero_one"}
-        Earlier selected source convention.
-    declared_order : {"per_stream_nondecreasing", "explicit_unsorted"}
-        Exact earlier header declaration. Nondecreasing forbids descents;
-        unsorted imposes no monotonicity or uniqueness rule. Both retain ties.
+    polarity : PolarityConvention
+        Earlier selected source convention, `minus_plus` or `zero_one`.
+    declared_order : DeclaredOrder
+        Exact earlier header declaration. `per_stream_nondecreasing` forbids
+        descents; `explicit_unsorted` imposes no monotonicity or uniqueness
+        rule. Both retain ties.
         Only this payload is checked: whole-container acceptance additionally
         requires per-stream checks across chunk boundaries.
-    max_events, max_payload_bytes : int
-        Explicit positive count and decoded-byte quotas. The caller admits
-        memory for the source sequence, bounded ordering state and output buffers
-        separately.
+    max_events : int
+        Explicit positive count quota.
+    max_payload_bytes : int
+        Explicit positive decoded-byte quota. The caller admits memory for the
+        source sequence, bounded ordering state and output buffers separately.
 
     Returns
     -------
@@ -218,19 +220,22 @@ def decode_dvs_columns(
         Complete earlier image extent.
     stream_id : int
         Exact unsigned16 stream declared for this chunk.
-    polarity : {"minus_plus", "zero_one"}
-        Earlier selected source convention.
-    declared_order : {"per_stream_nondecreasing", "explicit_unsorted"}
-        Exact earlier header declaration. Nondecreasing forbids descents;
-        unsorted imposes no monotonicity or uniqueness rule. Both retain ties.
+    polarity : PolarityConvention
+        Earlier selected source convention, `minus_plus` or `zero_one`.
+    declared_order : DeclaredOrder
+        Exact earlier header declaration. `per_stream_nondecreasing` forbids
+        descents; `explicit_unsorted` imposes no monotonicity or uniqueness
+        rule. Both retain ties.
         Only this payload is checked: whole-container acceptance additionally
         requires per-stream checks across chunk boundaries.
-    max_events, max_payload_bytes : int
-        Explicit count and decoded-byte quotas, checked before allocation.
+    max_events : int
+        Explicit count quota, checked before allocation.
+    max_payload_bytes : int
+        Explicit decoded-byte quota, checked before allocation.
 
     Returns
     -------
-    tuple of DvsEvent
+    tuple[DvsEvent, ...]
         Complete original array order, with no sorting, filtering or deduplication.
 
     Raises

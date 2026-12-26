@@ -42,6 +42,11 @@ class _Parser(argparse.ArgumentParser):
         message : str
             Native diagnostic deliberately not reflected.
 
+        Returns
+        -------
+        Never
+            The refusal always leaves this method.
+
         Raises
         ------
         Fault
@@ -60,7 +65,7 @@ def main(arguments: list[str] | None = None) -> Exit:
 
     Returns
     -------
-    int
+    Exit
         Closed native0/2/3/4 input-readiness result; no full admission follows.
     """
     report = Report("environment_inputs")

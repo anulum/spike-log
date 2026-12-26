@@ -32,9 +32,9 @@ def verify_committed_source(
     ----------
     owner : Path
         Explicit operator-selected source root, never selected by received metadata.
-    manifest : Mapping
+    manifest : Mapping[str, Json]
         Complete manifest already bound to the independent baseline digest.
-    files : Mapping
+    files : Mapping[str, bytes]
         Complete original source bytes already verified against every manifest row.
 
     Raises

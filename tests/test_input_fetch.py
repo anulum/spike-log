@@ -119,12 +119,12 @@ def _expected(packages: list[dict[str, Json]]) -> dict[str, tuple[int, str]]:
 
     Parameters
     ----------
-    packages : list of dict
+    packages : list[dict[str, Json]]
         Selected provenance records.
 
     Returns
     -------
-    dict
+    dict[str, tuple[int, str]]
         The selected artefacts, then each local package's response record and the records it
         references, by flat name.
     """

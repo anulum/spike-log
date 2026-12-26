@@ -83,7 +83,7 @@ def concurrency_group(filename: str, triggers: list[str]) -> str:
     ----------
     filename : str
         The workflow file name under ``.github/workflows``.
-    triggers : list of str
+    triggers : list[str]
         The workflow's approved triggers.
 
     Returns

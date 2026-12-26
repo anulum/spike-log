@@ -52,7 +52,7 @@ def reply_problem(reply: str) -> str | None:
 
     Returns
     -------
-    str or None
+    str | None
         The first condition of Toolkit's estimate that the reply does not meet.
     """
     tokens = reply.split()
@@ -112,7 +112,7 @@ def first_usable_reply(replies: Iterator[str], limit: float, pause: float) -> st
 
     Parameters
     ----------
-    replies : iterator of str
+    replies : Iterator[str]
         The replies, read one at a time and only when they are needed.
     limit : float
         Seconds after which the wait is in vain.

@@ -156,7 +156,7 @@ def open_timed_replay(
     common_verification : CommonReplayVerification
         Require an eligible Toolkit report for the same manifest, registry,
         policy and raw payload before exposing any timed records.
-    selection_source : bytes or None
+    selection_source : bytes | None
         Exact selected file bytes when supplied by a file consumer.
 
     Yields

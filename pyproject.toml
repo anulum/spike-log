@@ -76,6 +76,15 @@ convention = "numpy"
 [tool.ruff.lint.isort]
 known-first-party = ["spike_log", "local_scaffold"]
 
+[tool.pydoclint]
+style = "numpy"
+allow-init-docstring = true
+ignore-underscore-only-args = false
+# Private attributes stay out of the class docstrings, and a function also documents the
+# exceptions of the functions that it calls.
+check-class-attributes = false
+skip-checking-raises = true
+
 [tool.mypy]
 python_version = "3.13"
 strict = true
@@ -84,6 +93,41 @@ mypy_path = ["src", "tools"]
 explicit_package_bases = true
 files = ["src", "tools", "tests"]
 cache_dir = ".tool-cache/mypy"
+
+[tool.importlinter]
+root_package = "spike_log"
+
+# A layer may import the layers below it. Modules that share a line do not import each other.
+[[tool.importlinter.contracts]]
+name = "The commands use the container, and the container uses the payload formats"
+type = "layers"
+containers = ["spike_log"]
+layers = [
+    "cli",
+    "container",
+    "container_schema",
+    "container_digests | dvs_columns | logical_records",
+]
+exhaustive = true
+
+[[tool.importlinter.contracts]]
+name = "The container modules import in one direction"
+type = "layers"
+containers = ["spike_log.container"]
+layers = [
+    "delivery | slice",
+    "recording | schedule | slice_manifest | slice_records",
+    "record_artefacts | replay",
+    "manifest",
+    "structural_slice_claim",
+    "sim_capture | slice_plan",
+    "selection_wire | sim_plan",
+    "native",
+    "capture_window | reader | writer",
+    "framing | sim_observation",
+    "cursor | identities | limits | local_input",
+]
+exhaustive = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

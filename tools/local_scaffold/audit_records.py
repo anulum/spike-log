@@ -165,7 +165,7 @@ def receipt(store: AdmissionStore) -> dict[str, Json]:
 
     Returns
     -------
-    dict of str to Json
+    dict[str, Json]
         Complete admitted clean receipt; other terminal outcomes remain refusals.
 
     Raises

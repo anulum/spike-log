@@ -99,9 +99,9 @@ def package_matches(config: dict[str, object], files: list[str]) -> bool:
 
     Parameters
     ----------
-    config : dict of str to object
+    config : dict[str, object]
         Native TOML data, never executable build configuration.
-    files : list of str
+    files : list[str]
         Actual bounded public-tree inventory from the caller's fixed reader.
 
     Returns
@@ -126,9 +126,9 @@ def verify_package(config: dict[str, object], files: list[str], report: Report) 
 
     Parameters
     ----------
-    config : dict of str to object
+    config : dict[str, object]
         Natively parsed TOML data; no received build hook is imported or run.
-    files : list of str
+    files : list[str]
         Bounded actual public inventory, not a received list of asserted files.
     report : Report
         Receives the existing private-packaged refusal for an unreviewed

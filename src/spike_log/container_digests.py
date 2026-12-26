@@ -145,13 +145,19 @@ def timed_chunk_digest(
 
     Parameters
     ----------
-    sequence, stream_id, event_count : int
-        Exact unsigned64 sequence/count and unsigned16 stream identity; count
-        is positive. Stream identity is encoded as unsigned64 in this preimage.
-    first_tick, last_tick : int
-        Independently validated actual signed64 minimum and maximum ticks.
-    encoding : {"canonical_event_columns_le_v1", "source_side_stream_bytes"}
-        Exact selected encoding; represented by byte zero or one respectively.
+    sequence : int
+        Exact unsigned64 sequence.
+    stream_id : int
+        Exact unsigned16 stream identity, encoded as unsigned64 in this preimage.
+    event_count : int
+        Exact positive unsigned64 count.
+    first_tick : int
+        Independently validated actual signed64 minimum tick.
+    last_tick : int
+        Independently validated actual signed64 maximum tick.
+    encoding : Encoding
+        `canonical_event_columns_le_v1` or `source_side_stream_bytes`, represented
+        by byte zero or one respectively.
     payload : bytes
         Complete nonempty decoded source bytes. Canonical columns require
         exactly fifteen bytes per timed event.
@@ -202,8 +208,10 @@ def metadata_chunk_digest(
 
     Parameters
     ----------
-    sequence, stream_id : int
-        Exact unsigned64 sequence and unsigned16 stream identity.
+    sequence : int
+        Exact unsigned64 sequence.
+    stream_id : int
+        Exact unsigned16 stream identity.
     payload : bytes
         Actual positive-length decoded carrier bytes. This calculation does not
         determine whether the independently selected source codec admits them.
@@ -242,9 +250,11 @@ def fold_chain(previous_digest: str, chunk_digest: str) -> str:
 
     Parameters
     ----------
-    previous_digest, chunk_digest : str
-        Complete lower-case algorithm-qualified SHA-256 values. The first
+    previous_digest : str
+        Complete lower-case algorithm-qualified SHA-256 value. The first
         previous identity is the actual header digest, never an implicit zero.
+    chunk_digest : str
+        Complete lower-case algorithm-qualified SHA-256 value of the chunk.
 
     Returns
     -------
@@ -268,7 +278,7 @@ def index_digest(
 
     Parameters
     ----------
-    rows : iterable of bytes
+    rows : Iterable[bytes]
         Complete ordered strict JSON row objects. The caller independently
         validates row schema, original chunk offsets, lengths and identities.
         Rows are acquired only once and are never accumulated in memory.

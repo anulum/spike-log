@@ -171,8 +171,10 @@ def write_slice(
         Independently chosen original source identities and selection.
     plan_path : Path
         Existing exact immutable plan bytes, created before output.
-    principal, version : str
-        Actual principal and installed producer version for the detached manifest.
+    principal : str
+        Actual principal for the detached manifest.
+    version : str
+        Installed producer version for the detached manifest.
     scratch : Path
         Existing directory for the bounded selected-record and index spools.
     limits : Limits

@@ -27,7 +27,7 @@ def configuration() -> dict[str, object]:
 
     Returns
     -------
-    dict
+    dict[str, object]
         Settings and hooks as written in the file.
     """
     text = (SOURCE / ".pre-commit-config.yaml").read_text(encoding="utf-8")
@@ -46,7 +46,7 @@ def command(name: str) -> list[str]:
 
     Returns
     -------
-    list of str
+    list[str]
         Program and arguments, without the files.
     """
     repositories = configuration()["repos"]

@@ -148,6 +148,23 @@ settings are in `pyproject.toml`, `.yamllint.yaml` and `.taplo.toml`. Names
 that other programs or published records define keep their spelling; the
 settings list each of them.
 
+`make structure` runs before the text checks. It refuses a package that does
+not agree with its own statements:
+
+- `import-layers` reads every import with `import-linter`. A module may import
+  the layers below it, as `pyproject.toml` lists them. A module without a layer
+  is refused.
+- `declared-dependencies` compares the imports of `src` with the dependencies
+  in `pyproject.toml`, with `deptry`. A package that is imported and not
+  declared is refused, and so is one that is declared and not imported.
+- `documented-signatures` compares the documented arguments and return values
+  in `src`, `tools` and `tests` with the names, the order and the types of the
+  signatures, with `pydoclint`.
+
+`make dead-code` lists what `vulture` finds unused in `src` and `tools`. It is a
+list to read and no part of `make quality`: a hook that a framework calls by its
+name also stands there.
+
 `pytest-randomly` shuffles the tests of every run and prints its seed in the
 first lines. `--randomly-seed=NUMBER` repeats that order and `-p no:randomly`
 keeps the order of the files.

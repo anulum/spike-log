@@ -162,7 +162,7 @@ def retained_capture(
     ----------
     layout : Layout
         Observer orientation and population of the simulated source.
-    edits : Mapping or None
+    edits : Mapping[str, Edit] | None
         Changes applied to the named document before its bytes are fixed. The roles
         are timebase, law, limits, raw, plan, execute, observation, receipt, header and claims
         (an object whose ``claims`` member is the inventory).

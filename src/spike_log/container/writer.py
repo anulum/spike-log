@@ -148,7 +148,7 @@ def write_container(
         Absent name in the caller's output directory.
     preamble : Preamble
         Selected header and other validated pre-stream members.
-    chunks : Iterable of Chunk
+    chunks : Iterable[Chunk]
         Single-pass source batches with actual counts and bounds.
     scratch : Path
         Caller-owned directory for the bounded index spool.

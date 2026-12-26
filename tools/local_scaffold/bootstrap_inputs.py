@@ -113,8 +113,10 @@ def _target(root: Path, raw: str, artefacts: Path, owner: Path, reader: _Reader)
         Inspected repository root.
     raw : str
         Explicit operator-selected environment destination.
-    artefacts, owner : Path
-        Read-only input trees that must not contain the destination.
+    artefacts : Path
+        Read-only input tree that must not contain the destination.
+    owner : Path
+        Read-only source tree that must not contain the destination.
     reader : _Reader
         Shared byte budget for an existing environment configuration.
 

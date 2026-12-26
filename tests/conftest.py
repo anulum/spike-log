@@ -82,14 +82,14 @@ def traced_command(python: str, arguments: tuple[str, ...], current: Coverage | 
     ----------
     python : str
         Interpreter that runs the child.
-    arguments : tuple of str
+    arguments : tuple[str, ...]
         The child's interpreter arguments.
-    current : Coverage or None
+    current : Coverage | None
         The active measurement of this test process; None runs the child unchanged.
 
     Returns
     -------
-    list of str
+    list[str]
         The exact command to execute.
     """
     if current is None:

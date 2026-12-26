@@ -245,10 +245,10 @@ PAYLOAD_API_SOURCE_SHA256: Final = {
     "src/spike_log/_schemas/spike_log.container.v1.schema.json": (
         "377eaf8ea8204f5f7875f3bf9b7ad4e69dbec1bca746281f7da713fed5b5876c"
     ),
-    "src/spike_log/dvs_columns.py": "e702cb9cc62274f8b260e2784a5287048190c905510a3920ac391bd7887daa4c",
-    "src/spike_log/logical_records.py": "4ef924e8ab67594af7025aedfbc631b1399671f6adba1637d26f84cf8a6dac0b",
-    "src/spike_log/container_digests.py": "70ec7aa127cd327e49cdc202715746d0466c702e3e2f2968c2ffdb100516ce8e",
+    "src/spike_log/dvs_columns.py": "9ff67480efdf5ff6ccaa03a53ad8703515512f9a89f9bd5f4d4c50fc2874fa65",
+    "src/spike_log/logical_records.py": "bbec96569cb1316e7e47cc0d958b7d2156d78d47dcad1ca427f70f8db967ee22",
+    "src/spike_log/container_digests.py": "39658862e84fa7ef36a4c2dd3f563bc0ada6726171bfe12009d2884615f98cb4",
     "src/spike_log/container_schema.py": (
-        "0b9353103c207e85365d697560b49c70538c031fc85aabb7f0e1147c7d63e259"
+        "a71250c99c4442788e34a5cabcba3a32f101bfb14ae8f22fd4bab1ae42f40807"
     ),
 }

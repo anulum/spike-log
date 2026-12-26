@@ -229,7 +229,7 @@ def ordinary_report(
 
     Returns
     -------
-    tuple
+    tuple[SchemaRegistry, CommonReplayVerification]
         The registry with the control schemas added, and the report with its policy.
     """
     store = _Store(objects)

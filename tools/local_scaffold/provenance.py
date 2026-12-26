@@ -48,7 +48,7 @@ def copyright_records(name: str, sidecar: str, years: range) -> tuple[str, str]:
 
     Returns
     -------
-    tuple of str
+    tuple[str, str]
         Records with the end year of the notice, or with the first accepted year
         when the notice itself is refused.
     """
@@ -193,7 +193,7 @@ def verify(root: Path, report: Report, *, now: datetime | None = None) -> None:
         Repository directory supplying bounded local inputs; it does not supply executable tool paths.
     report : Report
         Receives owned/third-party licence/header/provenance and actual native REUSE refusals.
-    now : datetime.datetime or None, optional
+    now : datetime | None
         Aware instant whose UTC year is the last accepted end year of a notice,
         or None for the current time.
 

@@ -43,7 +43,7 @@ def audit_process(trace: bytes) -> int | None:
 
     Returns
     -------
-    int or None
+    int | None
         Observed audit child PID, or None before its successful exec.
     """
     matches = [
@@ -66,7 +66,7 @@ def completed_audit_output(trace: bytes, process: int) -> bytes | None:
 
     Returns
     -------
-    bytes or None
+    bytes | None
         Complete original JSON for all 119 components, or None before it was emitted.
     """
     pattern = re.compile(

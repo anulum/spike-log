@@ -23,7 +23,7 @@ def check_local_dependency(record: dict[str, Json], lock: str, report: Report) -
 
     Parameters
     ----------
-    record : dict
+    record : dict[str, Json]
         Package record from the independently hash-bound complete provenance.
     lock : str
         Whole selected dependency lock, with its independently bound hash.

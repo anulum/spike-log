@@ -22,7 +22,7 @@ def _environment_jobs() -> dict[str, dict[str, Json]]:
 
     Returns
     -------
-    dict
+    dict[str, dict[str, Json]]
         Each job that runs ``make environment``, by ``<workflow file>/<job id>``.
     """
     jobs: dict[str, dict[str, Json]] = {}
@@ -41,7 +41,7 @@ def _index(steps: list[dict[str, Json]], run: str) -> int:
 
     Parameters
     ----------
-    steps : list of dict
+    steps : list[dict[str, Json]]
         The job's steps.
     run : str
         The command the step runs.

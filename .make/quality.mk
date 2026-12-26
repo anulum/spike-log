@@ -6,14 +6,29 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SPIKE-LOG — source and configuration provenance
 
-.PHONY: quality text test test-plan test-shard test-coverage docs inventory-generate inventory preflight source-analysis static-security dependency-security secret-scan workflow-security sbom supply-chain
+.PHONY: quality structure import-layers declared-dependencies documented-signatures dead-code text test test-plan test-shard test-coverage docs inventory-generate inventory preflight source-analysis static-security dependency-security secret-scan workflow-security sbom supply-chain
 
 quality:
 	$(PYTHON) -m ruff check --no-respect-gitignore src tools tests
 	$(PYTHON) -m ruff format --check --no-respect-gitignore src tools tests
 	$(PYTHON) -m mypy src tools tests
 	$(PYTHON) -m ruff check --select D --no-respect-gitignore src tools tests
+	$(MAKE) --no-print-directory structure
 	$(MAKE) --no-print-directory text
+
+structure: import-layers declared-dependencies documented-signatures
+
+import-layers:
+	PYTHONPATH=src PYTHONDONTWRITEBYTECODE=1 $(PYTHON) -c 'from importlinter.cli import lint_imports_command as check; check()' --no-cache --no-logo
+
+declared-dependencies:
+	$(PYTHON) -m deptry --no-ansi src
+
+documented-signatures:
+	$(PYTHON) -c 'from pydoclint.main import main; main()' --quiet src tools tests
+
+dead-code:
+	$(PYTHON) -m vulture src tools || test $$? -eq 3
 
 text: export PRE_COMMIT_HOME ?= $(CURDIR)/.tool-cache/pre-commit
 text:

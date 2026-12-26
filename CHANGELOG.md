@@ -36,6 +36,9 @@ SPIKE-LOG — source and configuration provenance
 - A test compares the public names with the newest release. An incompatible change fails until the
   changelog names it with its full path.
 - A warning fails the test that causes it. The last published run of all 2 452 tests had none.
+- `make structure` refuses an import against the layers of the package, a dependency that is not
+  declared or not used, and a docstring that does not agree with its signature. `make quality` runs
+  it. `make dead-code` lists unused names and refuses nothing.
 - The tests run in a random order. Every run prints the seed that repeats it.
 
 ### Changed

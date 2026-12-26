@@ -186,7 +186,7 @@ def verify(root: Path, report: Report, *, now: datetime | None = None) -> None:
         Repository directory supplying bounded local inputs; it does not supply executable tool paths.
     report : Report
         Receives claim/link/asset/ownership/doc/renderer refusals, including any private rendered path.
-    now : datetime.datetime or None, optional
+    now : datetime | None
         Aware instant whose UTC year is the last accepted end year of a notice,
         or None for the current time.
 

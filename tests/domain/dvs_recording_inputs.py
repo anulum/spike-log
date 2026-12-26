@@ -216,7 +216,7 @@ def dvs_recording(
         An existing empty directory owned by the test.
     origin_ticks : str
         The timebase origin the header declares, as its decimal string.
-    declared : tuple of int
+    declared : tuple[int, ...]
         The stream identifiers the header declares; only the DVS stream has events.
 
     Returns
@@ -276,14 +276,14 @@ def derived_recording(
         The original recording's inputs; the derived recording shares its store.
     work : Path
         An existing empty directory owned by the test.
-    statement : str or None
+    statement : str | None
         A statement that replaces the structural claim's own in both claim arrays.
-    parent_manifest : bytes or None
+    parent_manifest : bytes | None
         Manifest bytes named as the parent instead of the original's manifest.
     typed_parent : bool
         Whether the derived manifest names the parent's schema. Without it Toolkit checks
         the parent's identity only and never its form.
-    plan_bytes : bytes or None
+    plan_bytes : bytes | None
         Plan bytes named in the header instead of the plan's canonical bytes.
     run_plan : bool
         Whether the header names the plan. The packaged container schema requires it.

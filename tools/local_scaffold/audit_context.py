@@ -124,7 +124,7 @@ def context() -> dict[str, Json]:
 
     Returns
     -------
-    dict of str to Json
+    dict[str, Json]
         Independently computed closed fields required by each local producer receipt.
 
     Raises
