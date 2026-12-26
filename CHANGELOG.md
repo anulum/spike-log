@@ -32,6 +32,7 @@ SPIKE-LOG — source and configuration provenance
 - Property tests draw event payloads, containers, selections, slice plans and simulator evidence. What
   was written is read back unchanged. A changed file is refused or read exactly as it stands, and
   changed simulator evidence never yields other events. Every run draws the same cases.
+- The Python and JSON examples of the documentation run in the tests as they are printed.
 
 ### Changed
 

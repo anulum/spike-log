@@ -379,6 +379,9 @@ the older patch version. Each isolated interpreter has exactly packaging and
 coverage with the original producer metadata. `make prepare-test-inputs`
 prepares both interpreters; their presence does not extend the supported range.
 
+The Python examples of the documentation run in the tests as they are printed,
+and every JSON example has to be one valid document.
+
 The provenance guard uses isolated Python module discovery for its real REUSE
 producer. Received modules or packages with the producer's name remain data;
 the checker never imports them from the inspected repository.
