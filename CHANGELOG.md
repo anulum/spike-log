@@ -26,6 +26,9 @@ SPIKE-LOG — source and configuration provenance
   `actions/dependency-review-action` 5.0.1 and fails at an advisory of any severity.
 - The lint refuses a function with a cyclomatic complexity above 36, the highest value in the
   source. A test holds the ceiling to that value.
+- Commit hooks refuse American spelling, faulty Markdown, YAML and TOML, a staged secret and a commit
+  subject without the Conventional Commits form. `make text` checks the spelling and the three file
+  formats over every tracked file, and `make quality` ends with it.
 
 ### Changed
 

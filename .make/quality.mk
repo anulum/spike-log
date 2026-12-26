@@ -6,13 +6,22 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SPIKE-LOG — source and configuration provenance
 
-.PHONY: quality test test-plan test-shard test-coverage docs inventory-generate inventory preflight source-analysis static-security dependency-security secret-scan workflow-security sbom supply-chain
+.PHONY: quality text test test-plan test-shard test-coverage docs inventory-generate inventory preflight source-analysis static-security dependency-security secret-scan workflow-security sbom supply-chain
 
 quality:
 	$(PYTHON) -m ruff check --no-respect-gitignore src tools tests
 	$(PYTHON) -m ruff format --check --no-respect-gitignore src tools tests
 	$(PYTHON) -m mypy src tools tests
 	$(PYTHON) -m ruff check --select D --no-respect-gitignore src tools tests
+	$(MAKE) --no-print-directory text
+
+text: export PRE_COMMIT_HOME ?= $(CURDIR)/.tool-cache/pre-commit
+text:
+	test ! -L .tool-cache
+	$(PYTHON) -m pre_commit run --all-files typos
+	$(PYTHON) -m pre_commit run --all-files markdown
+	$(PYTHON) -m pre_commit run --all-files yaml
+	$(PYTHON) -m pre_commit run --all-files toml
 
 test:
 	nice -n 19 $(PYTHON) -m pytest -n $(TEST_WORKERS) --dist=worksteal --basetemp=$(TEST_BASETEMP) --cov=spike_log --cov=tools --cov=tests --cov-branch --cov-fail-under=100 --cov-report=term-missing $(TEST_SELECTION)

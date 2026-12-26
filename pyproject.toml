@@ -97,3 +97,62 @@ data_file = ".tool-cache/coverage/data"
 fail_under = 100
 show_missing = true
 precision = 2
+
+[tool.typos.files]
+# Recorded names and digests, licence texts and vendored inputs keep the spelling of their source.
+extend-exclude = [
+    "requirements*.txt",
+    "dependency-provenance.json",
+    "LICENSE",
+    "LICENSES/",
+    "tests/fixtures/",
+    "vendor/",
+]
+
+[tool.typos.default]
+locale = "en-gb"
+# Quoted code, and names of packages, actions and settings that others chose.
+extend-ignore-re = [
+    "(?s)```.*?```",
+    "`[^`\\n]+`",
+    "ast-serialize|charset-normalizer",
+    "upload-artifact|download-artifact|native-artifacts",
+    "unrecognized_links",
+    # Fixed sentences of the released evidence toolkit.
+    "no artifact approval or root provisioning",
+    "or enroll hardware",
+]
+
+[tool.typos.default.extend-identifiers]
+# Fields and values of published records and schemas, and of the launch methods that they name.
+source_artifact = "source_artifact"
+artifact_ref = "artifact_ref"
+modeled_time_step = "modeled_time_step"
+modeled_ordinal_step = "modeled_ordinal_step"
+modeled_seconds = "modeled_seconds"
+quantization_ns = "quantization_ns"
+synchronization_and_mapping = "synchronization_and_mapping"
+sample_mapping_and_quantization_rule_ref = "sample_mapping_and_quantization_rule_ref"
+complete_authorization_obligations_ref = "complete_authorization_obligations_ref"
+native_or_foreign_authorization_rule_ref = "native_or_foreign_authorization_rule_ref"
+# A variable that the hosted workflow sets.
+PROVENANCE_ARTIFACTS = "PROVENANCE_ARTIFACTS"
+
+[tool.typos.type.html]
+# Style properties use American spelling.
+extend-glob = ["overrides/*.html"]
+extend-ignore-identifiers-re = ["^color$", "^currentColor$", "typeset-a-color$"]
+
+[tool.rumdl]
+# MD007 and MD051 follow other renderers than the site's; prose is wrapped by hand (MD013); a line in
+# emphasis is a caption here (MD036); the README and the pull request form open without a heading (MD041).
+disable = ["MD007", "MD013", "MD036", "MD041", "MD051"]
+
+[tool.rumdl.MD004]
+style = "dash"
+
+[tool.rumdl.MD024]
+siblings-only = true
+
+[tool.rumdl.MD046]
+style = "fenced"

@@ -24,6 +24,7 @@ from tests.conftest import payload, run_guard, snapshots
         "hook-language",
         "hook-extra",
         "hook-entry",
+        "hook-program",
         "hook-repo",
         "hook-shape",
         "lock-hash",
@@ -56,6 +57,8 @@ def test_actual_dependency_refusals(root: Path, case: str) -> None:
             )
         elif case == "hook-entry":
             text = text.replace(".venv/bin/python ", "unknown ")
+        elif case == "hook-program":
+            text = text.replace(".venv/bin/typos ", ".venv/bin/../../typos ")
         elif case == "hook-repo":
             text = text.replace("repo: local", "repo: external")
         else:

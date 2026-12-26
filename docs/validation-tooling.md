@@ -140,6 +140,14 @@ The source roles of the preflight read `src`, `tools` and `tests`, as
 combined data of the last `make test` or `make test-coverage` run and refuses
 missing data and data older than any source, tool or test file, so `make test`
 comes first.
+
+`make quality` ends with `make text`. It runs four hooks of the commit
+configuration over every tracked file: `typos` for British spelling, `rumdl`
+for Markdown, `yamllint` for YAML and `taplo` for the layout of TOML. Their
+settings are in `pyproject.toml`, `.yamllint.yaml` and `.taplo.toml`. Names
+that other programs or published records define keep their spelling; the
+settings list each of them.
+
 The required coverage gate measures `src`, `tools` and
 `tests`, with branches and a 100% floor. `TEST_SELECTION` selects an
 authorised targeted test or cohort and `TEST_BASETEMP` selects its

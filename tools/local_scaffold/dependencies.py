@@ -16,6 +16,7 @@ import platform
 import re
 import tomllib
 from pathlib import Path
+from typing import Final
 
 from packaging.specifiers import SpecifierSet
 from packaging.utils import InvalidName, canonicalize_name
@@ -33,6 +34,11 @@ from .policy import (
     PYTHON_SUPPORTED_RANGE,
 )
 from .reports import Fault, Report
+
+# A hook starts a program of the locked environment or the pinned native secret scanner.
+HOOK_PROGRAM: Final = re.compile(
+    r"(?:\.venv/bin/[a-z][a-z0-9-]*|\.tool-cache/native/gitleaks/gitleaks) "
+)
 
 
 def native_tool(role: str) -> Path:
@@ -175,7 +181,7 @@ def verify_sources_and_producers(root: Path, report: Report) -> None:
                     or "additional_dependencies" in entry
                 ):
                     report.add("dependency_alignment.hook-drift", ".pre-commit-config.yaml")
-                elif not str(entry.get("entry", "")).startswith(".venv/bin/python "):
+                elif HOOK_PROGRAM.match(str(entry.get("entry", ""))) is None:
                     report.add("dependency_alignment.hook-drift", ".pre-commit-config.yaml")
 
 
