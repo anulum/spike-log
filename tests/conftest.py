@@ -21,7 +21,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable, Iterator
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import cast
 
@@ -193,6 +193,58 @@ def stop(
         else:
             process.kill()
     process.wait(timeout=timeout)
+
+
+@contextmanager
+def held_process(identifier: int) -> Iterator[None]:
+    """Stop a process while the test changes what it reads next, then let it go on.
+
+    Parameters
+    ----------
+    identifier : int
+        The process, which at this time waits for one of its own children.
+    """
+    os.kill(identifier, signal.SIGSTOP)
+    try:
+        yield
+    finally:
+        os.kill(identifier, signal.SIGCONT)
+
+
+def await_stop(process: subprocess.Popen[bytes], trace: Path, message: str) -> int:
+    """Wait until an injected SIGSTOP holds a traced process, and name that process.
+
+    With ``inject=CALL:signal=SIGSTOP`` strace lets the call run and stops the process behind it.
+    The process waits there until the test sends SIGCONT. A change in between needs no time
+    window, so a slow disk cannot make it late.
+
+    Parameters
+    ----------
+    process : subprocess.Popen[bytes]
+        The running strace.
+    trace : Path
+        Its record.
+    message : str
+        Failure stated when no stop is recorded in time.
+
+    Returns
+    -------
+    int
+        Identifier of the stopped process.
+    """
+    stopped: list[int] = []
+
+    def reached() -> bool:
+        """Read the recorded stop."""
+        lines = traced_lines(trace)
+        stopped[:] = [
+            int(line.split()[0]) for line in lines if "--- stopped by SIGSTOP ---" in line
+        ]
+        assert stopped or process.poll() is None, lines
+        return bool(stopped)
+
+    poll_until(reached, message, seconds=CHILD_SECONDS)
+    return stopped[0]
 
 
 def restore(held: Path, original: Path, *, replace: bool = False) -> None:

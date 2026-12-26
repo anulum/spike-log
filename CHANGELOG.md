@@ -93,6 +93,8 @@ SPIKE-LOG — source and configuration provenance
   the garbage collector found it.
 - A preflight role with less than two seconds of the shared time left does not start and is recorded as
   not run. Before, it was started and killed, and nothing waited for its end.
+- Six tests that change a file during a check stop the process first. Before, they had one or two
+  seconds for the change, which a slow disk does not always allow.
 
 ## [0.1.1] - 2026-12-25
 

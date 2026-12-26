@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 from collections.abc import Iterator
@@ -25,8 +26,8 @@ import pytest
 from tests.conftest import (
     CHILD_SECONDS,
     SOURCE,
+    await_stop,
     payload,
-    poll_until,
     require_native,
     restore,
     snapshots,
@@ -393,7 +394,7 @@ def test_actual_complete_producer_graph_refusals(
 def test_actual_producer_metadata_disappears_after_graph_read(
     root: Path, genuine_graph_python: Path, actual_strace: Path, tmp_path: Path
 ) -> None:
-    """Remove real METADATA after its first read, refusing the later native reopen."""
+    """Remove real METADATA behind its first read and refuse the later native reopen."""
     prefix = genuine_graph_python.parents[1]
     with genuine_graph_lock(prefix.parent):
         qualify_complete_graph(genuine_graph_python)
@@ -417,7 +418,7 @@ def test_actual_producer_metadata_disappears_after_graph_read(
                 "-e",
                 "trace=openat,close",
                 "-e",
-                "inject=openat:delay_enter=2s:when=2",
+                "inject=close:signal=SIGSTOP:when=1",
                 *source_python(
                     str(SOURCE / "tools/check_dependency_alignment.py"),
                     "--root",
@@ -430,21 +431,11 @@ def test_actual_producer_metadata_disappears_after_graph_read(
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
         )
+        tracee: int | None = None
         try:
-
-            def metadata_read() -> bool:
-                """Report the producer's first native read of its METADATA."""
-                lines = traced_lines(trace)
-                observed = any("close(" in line and str(metadata) in line for line in lines)
-                assert observed or process.poll() is None, lines
-                return observed
-
-            poll_until(
-                metadata_read,
-                "Actual producer METADATA first native read was not observed.",
-                seconds=CHILD_SECONDS,
-            )
+            tracee = await_stop(process, trace, "The first read of METADATA was not observed.")
             metadata.rename(held)
+            os.kill(tracee, signal.SIGCONT)
             stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
             record = payload(
                 subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr), 2
@@ -463,10 +454,10 @@ def test_actual_producer_metadata_disappears_after_graph_read(
             opens = [line for line in lines if "openat(" in line and str(metadata) in line]
             assert len(opens) == 2, lines
             assert "O_RDONLY" in opens[0] and "ENOENT" not in opens[0]
-            assert "ENOENT" in opens[1] and "DELAYED" in opens[1], opens
+            assert "ENOENT" in opens[1], opens
             assert held.read_bytes() == original and not metadata.exists()
         finally:
-            stop(process)
+            stop(process, resume=tracee)
             restore(held, metadata)
         assert metadata.read_bytes() == original
         qualify_complete_graph(genuine_graph_python)

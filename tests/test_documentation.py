@@ -22,6 +22,8 @@ import pytest
 from tests.conftest import (
     CHILD_SECONDS,
     SOURCE,
+    await_stop,
+    held_process,
     payload,
     poll_until,
     restore,
@@ -246,7 +248,7 @@ def test_received_template_refusal_prevents_execution(root: Path, fault: str) ->
 def test_late_received_template_and_config_changes_cannot_execute(
     root: Path, tmp_path: Path, actual_strace: Path
 ) -> None:
-    """Observe complete captured config before the delayed genuine Python renderer exec."""
+    """Change template and config while the genuine renderer is stopped behind its exec."""
     cache = root / ".tool-cache"
     marker = root.parent / "late-received-template-was-executed"
     trace = tmp_path / "actual-captured-documentation-config.native-trace"
@@ -274,7 +276,7 @@ def test_late_received_template_and_config_changes_cannot_execute(
             "-e",
             "trace=execve",
             "-e",
-            "inject=execve:delay_enter=2s",
+            "inject=execve:signal=SIGSTOP",
             *source_python(
                 str(SOURCE / "tools/check_documentation.py"), "--root", str(root), "--json"
             ),
@@ -283,41 +285,26 @@ def test_late_received_template_and_config_changes_cannot_execute(
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
+    tracee: int | None = None
     try:
-
-        def configuration_captured() -> bool:
-            """Act once the renderer's captured configuration is complete."""
-            lines = traced_lines(trace)
-            captured_files = list(cache.glob("renderer-*/mkdocs.yml"))
-            assert len(captured_files) <= 1
-            complete = [
-                (path, text)
-                for path in captured_files
-                if (text := path.read_text()).endswith("\n") and "docs_dir: " in text
-            ]
-            if not complete:
-                assert process.poll() is None, lines
-                return False
-            captured, captured_text = complete[0]
-            assert captured.parent.parent == cache and not captured.is_symlink()
-            assert str(root / "docs") in captured_text and str(root / "tools") in captured_text
-            template = root / "overrides/main.html"
-            assert (captured.parent / "overrides/main.html").read_bytes() == template.read_bytes()
-            template.write_text(
-                template.read_text()
-                + "\n{{ cycler.__init__.__globals__.os.system("
-                + repr("touch " + str(marker))
-                + ") }}\n"
-            )
-            (root / "mkdocs.yml").write_text("plugins: [received-uninstalled-plugin]\n")
-            return True
-
-        poll_until(
-            configuration_captured,
-            "Actual complete captured renderer configuration was not observed.",
-            seconds=CHILD_SECONDS,
+        # strace does not stop the check itself, the program that it starts.
+        tracee = await_stop(process, trace, "The renderer's exec was not observed.")
+        [captured] = cache.glob("renderer-*/mkdocs.yml")
+        captured_text = captured.read_text()
+        assert captured_text.endswith("\n") and "docs_dir: " in captured_text
+        assert captured.parent.parent == cache and not captured.is_symlink()
+        assert str(root / "docs") in captured_text and str(root / "tools") in captured_text
+        template = root / "overrides/main.html"
+        assert (captured.parent / "overrides/main.html").read_bytes() == template.read_bytes()
+        template.write_text(
+            template.read_text()
+            + "\n{{ cycler.__init__.__globals__.os.system("
+            + repr("touch " + str(marker))
+            + ") }}\n"
         )
+        (root / "mkdocs.yml").write_text("plugins: [received-uninstalled-plugin]\n")
         before = snapshots(root)
+        os.kill(tracee, signal.SIGCONT)
         stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
         assert stderr.startswith(notice), stderr
         received = stderr.removeprefix(notice)
@@ -325,9 +312,9 @@ def test_late_received_template_and_config_changes_cannot_execute(
         assert not marker.exists()
         assert snapshots(root) == before
         raw = trace.read_bytes()
-        assert raw.count(b"execve(") >= 2 and b"DELAYED" in raw
+        assert raw.count(b"execve(") == 2 and raw.count(b"--- stopped by SIGSTOP ---") == 1
     finally:
-        stop(process)
+        stop(process, resume=tracee)
     assert not any(p.name.startswith(("renderer-", "docs-")) for p in cache.iterdir())
 
 
@@ -612,17 +599,19 @@ def test_actual_renderer_success_with_missing_output_is_refused(
             renderer_pid = int(closes[0].split()[0])
             index = Path(closes[0].split("<", 1)[1].split(">", 1)[0])
             directory = index.parent
-            assert directory.parent == cache and not directory.is_symlink()
-            assert index.is_file() and index.stat().st_size > 0
-            if fault == "missing-index":
-                index.unlink()
-            elif fault == "private-directory":
-                (directory / "internal").mkdir()
-                (directory / "internal/retained-owner-record.txt").write_bytes(
-                    b"actual retained private output bytes"
-                )
-            else:
-                (directory / "internal").symlink_to(directory / "absent-private-target")
+            # The renderer ends two seconds later at the earliest; its caller waits stopped.
+            with held_process(int(lines[0].split()[0])):
+                assert directory.parent == cache and not directory.is_symlink()
+                assert index.is_file() and index.stat().st_size > 0
+                if fault == "missing-index":
+                    index.unlink()
+                elif fault == "private-directory":
+                    (directory / "internal").mkdir()
+                    (directory / "internal/retained-owner-record.txt").write_bytes(
+                        b"actual retained private output bytes"
+                    )
+                else:
+                    (directory / "internal").symlink_to(directory / "absent-private-target")
             return True
 
         poll_until(
@@ -664,7 +653,7 @@ def test_actual_renderer_success_with_missing_output_is_refused(
 def test_real_cache_link_after_configuration_read_is_refused(
     root: Path, tmp_path: Path, actual_strace: Path
 ) -> None:
-    """Replace actual cache after native config close, before its delayed lstat."""
+    """Replace the actual cache while the check is stopped behind its close of the config."""
     cache = root / ".tool-cache"
     configuration = root / "mkdocs.yml"
     held = root.parent / "actual-retained-documentation-cache"
@@ -682,15 +671,11 @@ def test_real_cache_link_after_configuration_read_is_refused(
             "-o",
             str(trace),
             "-P",
-            str(cache),
-            "-P",
             str(configuration),
             "-e",
-            "trace=newfstatat,lstat,openat,close",
+            "trace=close",
             "-e",
-            "inject=newfstatat:delay_enter=1s",
-            "-e",
-            "inject=lstat:delay_enter=1s",
+            "inject=close:signal=SIGSTOP:when=1",
             *source_python(
                 str(SOURCE / "tools/check_documentation.py"), "--root", str(root), "--json"
             ),
@@ -700,25 +685,12 @@ def test_real_cache_link_after_configuration_read_is_refused(
         stderr=subprocess.PIPE,
         start_new_session=True,
     )
+    tracee: int | None = None
     try:
-
-        def configuration_read() -> bool:
-            """Replace the tool cache with a link once the renderer has read its configuration."""
-            lines = traced_lines(trace)
-            if not any(
-                "close(" in line and str(configuration) in line and "= 0" in line for line in lines
-            ):
-                assert process.poll() is None, lines
-                return False
-            cache.rename(held)
-            cache.symlink_to(held, target_is_directory=True)
-            return True
-
-        poll_until(
-            configuration_read,
-            "Actual original renderer configuration read was not observed.",
-            seconds=CHILD_SECONDS,
-        )
+        tracee = await_stop(process, trace, "The read of the configuration was not observed.")
+        cache.rename(held)
+        cache.symlink_to(held, target_is_directory=True)
+        os.kill(tracee, signal.SIGCONT)
         stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
         value = payload(
             subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr), 2
@@ -731,11 +703,11 @@ def test_real_cache_link_after_configuration_read_is_refused(
                 "repository_inventory.symlink-entry.",
             }
         ]
-        raw = trace.read_bytes()
-        assert b"DELAYED" in raw and os.fsencode(configuration) in raw
-        assert os.fsencode(cache) in raw and b"S_IFLNK" in raw
+        closes = [line for line in traced_lines(trace) if "close(" in line]
+        assert closes[0].startswith(str(tracee) + " ") and closes[0].endswith("= 0")
+        assert str(configuration) in closes[0]
     finally:
-        stop(process, group=True)
+        stop(process, group=True, resume=tracee)
         restore(held, cache, replace=True)
     assert snapshots(root) == before
     assert cache.is_dir() and not cache.is_symlink() and not held.exists()

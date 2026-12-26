@@ -25,9 +25,9 @@ from local_scaffold.reports import Fault
 from tests.conftest import (
     CHILD_SECONDS,
     SOURCE,
+    await_stop,
     change,
     payload,
-    poll_until,
     run_guard,
     snapshots,
     source_python,
@@ -401,7 +401,7 @@ def test_actual_public_copy_exhausts_tiny_licence_budget(root: Path) -> None:
 def test_real_native_licence_input_change_is_refused(
     root: Path, case: str, actual_strace: Path, tmp_path: Path
 ) -> None:
-    """Trace actual native reads, input changes and a stopped post-producer deadline."""
+    """Stop the check behind an actual native read, change its input or let its time run out."""
     document = root / "VALIDATION.md"
     original = document.read_bytes()
     cache = root / ".tool-cache"
@@ -438,10 +438,8 @@ except Fault as fault:
         "-e",
         "trace=openat,close",
         "-e",
-        "inject=openat:delay_enter=2s:when=3",
+        "inject=close:signal=SIGSTOP:when=" + ("2" if case == "deadline" else "1"),
     ]
-    if case == "deadline":
-        arguments.extend(("-e", "inject=close:signal=SIGSTOP:when=2"))
     process = subprocess.Popen(
         [
             *arguments,
@@ -453,45 +451,15 @@ except Fault as fault:
     )
     tracee: int | None = None
     try:
-
-        def document_closed() -> bool:
-            """Record the tracee once it closes its first read of the document."""
-            nonlocal tracee
-            lines = traced_lines(trace)
-            closes = [line for line in lines if "close(" in line and str(document) in line]
-            if not closes:
-                assert process.poll() is None, lines
-                return False
-            tracee = int(closes[0].split()[0])
-            return True
-
-        poll_until(
-            document_closed,
-            "Actual original VALIDATION.md first native read was not observed.",
-            seconds=limit,
-        )
-        assert tracee is not None
+        tracee = await_stop(process, trace, "The read of VALIDATION.md was not observed.")
         if case == "source-bytes":
             document.write_bytes(original + b"\nActual received input changed.\n")
         elif case == "cache-kind":
             cache.rename(held)
             cache.symlink_to(held, target_is_directory=True)
         else:
-
-            def producer_stopped() -> bool:
-                """Report the kernel's SIGSTOP of the producer after its second close."""
-                lines = traced_lines(trace)
-                stopped = any("SIGSTOP" in line and "SI_KERNEL" in line for line in lines)
-                assert stopped or process.poll() is None, lines
-                return stopped
-
-            poll_until(
-                producer_stopped,
-                "Actual post-producer second-close SIGSTOP was not observed.",
-                seconds=limit,
-            )
             time.sleep(limit + 1)
-            os.kill(tracee, signal.SIGCONT)
+        os.kill(tracee, signal.SIGCONT)
         stdout, stderr = process.communicate(timeout=limit + 10)
         expected = 3 if case == "deadline" else 2
         assert process.returncode == expected, (stdout, stderr)
@@ -511,10 +479,8 @@ except Fault as fault:
         lines = traced_lines(trace)
         opens = [line for line in lines if "openat(" in line and str(document) in line]
         assert len(opens) == 2 and all("O_RDONLY" in line for line in opens), lines
-        assert "DELAYED" in opens[1], opens
-        if case == "deadline":
-            assert any("SIGSTOP" in line and "SI_KERNEL" in line for line in lines)
-            assert any("SIGCONT" in line for line in lines)
+        assert any("SIGSTOP" in line and "SI_KERNEL" in line for line in lines)
+        assert any("SIGCONT" in line for line in lines)
     finally:
         stop(process, resume=tracee)
         document.write_bytes(original)
