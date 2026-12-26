@@ -29,7 +29,7 @@ from spike_log.container.capture_window import CaptureProjection
 from spike_log.container.framing import WireLimits
 from spike_log.container.limits import ResourceLimit
 from spike_log.container.native import DvsSelection, LogicalSelection, NativeSelection
-from spike_log.container.record_artifacts import _RecordingObjects
+from spike_log.container.record_artefacts import _RecordingObjects
 from spike_log.container.sim_capture import Capture, prepare_capture
 from spike_log.logical_records import LogicalEvent
 from tests.domain.simulation_capture_inputs import (
@@ -381,7 +381,7 @@ _REFUSALS: list[tuple[Layout, str, Edit, str]] = [
     (
         "neuron_by_step_matrix",
         "law",
-        _set("selection", value="one modeled step"),
+        _set("selection", value="one modelled step"),
         "source reference must be an object",
     ),
     (

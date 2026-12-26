@@ -46,7 +46,7 @@ def main(arguments: list[str] | None = None) -> int:
     parser.add_argument("--output", action=SingleInput)
     parser.add_argument("--reference", action=SingleInput)
     parser.add_argument("--capture-seconds", action=SingleInput)
-    parser.add_argument("--artifacts", action=SingleInput)
+    parser.add_argument("--artefacts", action=SingleInput)
     parser.add_argument("--owner-source", action=SingleInput)
     parser.add_argument("--json", action="store_true")
     previous = signal.signal(signal.SIGTERM, interrupted)
@@ -58,8 +58,8 @@ def main(arguments: list[str] | None = None) -> int:
             or (options.mode != "capture" and options.capture_seconds is not None)
         ):
             raise Fault("invocation_invalid", exit_code=4)
-        artifacts = (
-            root_directory(str(options.artifacts)) if options.artifacts is not None else None
+        artefacts = (
+            root_directory(str(options.artefacts)) if options.artefacts is not None else None
         )
         owner = (
             root_directory(str(options.owner_source)) if options.owner_source is not None else None
@@ -81,7 +81,7 @@ def main(arguments: list[str] | None = None) -> int:
                 str(options.inputs),
                 report,
                 budget=budget,
-                artifacts=artifacts,
+                artefacts=artefacts,
                 owner=owner,
             )
         else:
@@ -96,7 +96,7 @@ def main(arguments: list[str] | None = None) -> int:
                 report,
                 output=options.output,
                 reference=options.reference or "dependency-provenance.json",
-                artifacts=artifacts,
+                artefacts=artefacts,
                 owner=owner,
             )
     except Fault as fault:

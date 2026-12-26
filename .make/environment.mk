@@ -30,11 +30,11 @@ fetch-environment-inputs:
 	test ! -L "$(ENVIRONMENT_INPUTS)"
 	$(BASE_PYTHON) -B -I -c 'import platform; assert platform.python_version() == "3.13.18"'
 	mkdir -p .tool-cache
-	$(BASE_PYTHON) -B -I tools/fetch_environment_inputs.py --root . --artifacts "$(ENVIRONMENT_INPUTS)" --json
+	$(BASE_PYTHON) -B -I tools/fetch_environment_inputs.py --root . --artefacts "$(ENVIRONMENT_INPUTS)" --json
 
 check-environment-inputs:
 	$(BASE_PYTHON) -B -I -c 'import platform; assert platform.python_version() == "3.13.18"'
-	$(BASE_PYTHON) -B -I tools/check_environment_inputs.py --root . --artifacts "$(ENVIRONMENT_INPUTS)" --owner-source "$(ENVIRONMENT_OWNER_SOURCE)" --environment "$(ENVIRONMENT_DIR)" --max-input-bytes "$(ENVIRONMENT_INPUT_BYTES)" --json
+	$(BASE_PYTHON) -B -I tools/check_environment_inputs.py --root . --artefacts "$(ENVIRONMENT_INPUTS)" --owner-source "$(ENVIRONMENT_OWNER_SOURCE)" --environment "$(ENVIRONMENT_DIR)" --max-input-bytes "$(ENVIRONMENT_INPUT_BYTES)" --json
 
 prepare-uv:
 	test ! -L .tool-cache

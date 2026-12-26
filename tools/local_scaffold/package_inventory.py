@@ -65,7 +65,7 @@ PACKAGE_FILES: Final = frozenset(
         "src/spike_log/container/manifest.py",
         "src/spike_log/container/native.py",
         "src/spike_log/container/reader.py",
-        "src/spike_log/container/record_artifacts.py",
+        "src/spike_log/container/record_artefacts.py",
         "src/spike_log/container/recording.py",
         "src/spike_log/container/replay.py",
         "src/spike_log/container/schedule.py",

@@ -12,7 +12,7 @@ SPIKE-LOG — source and configuration provenance
 
 | Maintainer | GitHub | Affiliation | Role | Contact |
 |---|---|---|---|---|
-| Miroslav Šotek ([ORCID 0009-0009-3560-0851](https://orcid.org/0009-0009-3560-0851)) | [@anulum](https://github.com/anulum) | Anulum Institute | Sole maintainer: project direction, review, licensing, publication and security responses | protoscience@anulum.li |
+| Miroslav Šotek ([ORCID 0009-0009-3560-0851](https://orcid.org/0009-0009-3560-0851)) | [@anulum](https://github.com/anulum) | Anulum Institute | Sole maintainer: project direction, review, licensing, publication and security responses | <protoscience@anulum.li> |
 
 **Bus factor: one.** The repository has one maintainer. While the maintainer is unavailable, nobody else can approve a
 change, publish a release or answer a security report, and the repository stays as it is until the maintainer returns.

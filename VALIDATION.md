@@ -15,10 +15,9 @@ Domain acceptance additionally requires real public writer/reader/capture/replay
 
 The hosted checks require 100% statement and branch coverage of `src`, `tools` and `tests`. No performance, physical-clock or installed codec result is asserted. Actual acceptance evidence determines when this statement changes.
 
-
 ## Local command reference
 
-Before installation, run <code>make check-environment-inputs</code> with
+Before installation, run `make check-environment-inputs` with
 the exact CPython 3.13.18 BASE_PYTHON, original ENVIRONMENT_INPUTS and independent
 ENVIRONMENT_OWNER_SOURCE selections described in
 [CONTRIBUTING.md](CONTRIBUTING.md). It checks frozen inputs without creating
@@ -28,42 +27,42 @@ describes arguments, bounded reads, destination checks and the owning real
 API/CLI/Make tests. Input readiness does not establish installed-graph or
 security acceptance.
 
-Run these commands from the source root after <code>make environment</code>.
-Use the project <code>.venv/bin/python</code>; the root argument supplies
+Run these commands from the source root after `make environment`.
+Use the project `.venv/bin/python`; the root argument supplies
 inspected data rather than executable tool configuration.
 
 | Operation | Command | Effect |
 |---|---|---|
-| Metadata | <code>.venv/bin/python tools/check_repository_metadata.py --root . --json</code> | Validate identity and lifecycle. |
-| Inventory | <code>.venv/bin/python tools/check_repository_inventory.py --root . --mode verify --json</code> | Verify metadata and owned source inventory. |
-| Provenance | <code>.venv/bin/python tools/check_source_provenance.py --root . --json</code> | Check actual public byte licences and provenance. |
-| Workflows | <code>.venv/bin/python tools/check_workflow_policy.py --root . --json</code> | Validate the static workflow graph. |
-| Dependencies | <code>.venv/bin/python tools/check_dependency_alignment.py --root . --json</code> | Read trusted audit admission without network renewal. |
-| Documentation | <code>.venv/bin/python tools/check_documentation.py --root . --json</code> | Check source docs and render the strict site. |
+| Metadata | `.venv/bin/python tools/check_repository_metadata.py --root . --json` | Validate identity and lifecycle. |
+| Inventory | `.venv/bin/python tools/check_repository_inventory.py --root . --mode verify --json` | Verify metadata and owned source inventory. |
+| Provenance | `.venv/bin/python tools/check_source_provenance.py --root . --json` | Check actual public byte licences and provenance. |
+| Workflows | `.venv/bin/python tools/check_workflow_policy.py --root . --json` | Validate the static workflow graph. |
+| Dependencies | `.venv/bin/python tools/check_dependency_alignment.py --root . --json` | Read trusted audit admission without network renewal. |
+| Documentation | `.venv/bin/python tools/check_documentation.py --root . --json` | Check source docs and render the strict site. |
 
 There are four explicit metadata-writing operations:
 
 | Operation | Command | Effect |
 |---|---|---|
-| Environment input acquisition | <code>make fetch-environment-inputs</code> | Create ENVIRONMENT_INPUTS from the pinned registry artefacts and the vendored local inputs; needs the network. |
-| Inventory generation | <code>make inventory-generate</code> | Create an inventory only at an absent destination. |
-| Audit production | <code>make produce-audit</code> | Run the genuine producer and publish local audit admission. |
-| Registry source capture | <code>make prepare-provenance-inputs</code> | Capture the complete fixed source cohort, or revalidate an existing complete snapshot offline. |
-| Prospective provenance generation | <code>make provenance-generate</code> | Reconstruct all package/licence fields and publish a separate candidate. |
+| Environment input acquisition | `make fetch-environment-inputs` | Create ENVIRONMENT_INPUTS from the pinned registry artefacts and the vendored local inputs; needs the network. |
+| Inventory generation | `make inventory-generate` | Create an inventory only at an absent destination. |
+| Audit production | `make produce-audit` | Run the genuine producer and publish local audit admission. |
+| Registry source capture | `make prepare-provenance-inputs` | Capture the complete fixed source cohort, or revalidate an existing complete snapshot offline. |
+| Prospective provenance generation | `make provenance-generate` | Reconstruct all package/licence fields and publish a separate candidate. |
 
 The hosted infrastructure tests run `make test` with `TEST_WORKERS=4`, one worker
 per hosted processor; locally the default stays serial.
 
 Capture uses a fixed installed worker under one inclusive process/cleanup
 budget, default 120 seconds. Select a smaller positive finite budget through
-<code>PROVENANCE_CAPTURE_SECONDS</code> or the capture-only CLI option
-<code>--capture-seconds</code>. Timeout is unavailable; incomplete files remain
+`PROVENANCE_CAPTURE_SECONDS` or the capture-only CLI option
+`--capture-seconds`. Timeout is unavailable; incomplete files remain
 retained. Neither control applies to offline generation/comparison.
 
-<code>make provenance-verify</code> performs read-only offline comparison.
+`make provenance-verify` performs read-only offline comparison.
 Its default reference is the baseline, which can differ from later captured
 responses. To compare a new candidate, select its exact path with
-<code>PROVENANCE_REFERENCE</code>. Generation never adopts that candidate or
+`PROVENANCE_REFERENCE`. Generation never adopts that candidate or
 renews its retained historical audit declaration. The
 [source workflow](docs/validation-tooling.md#offline-source-workflow) gives
 the complete commands and source/output ownership.
@@ -71,9 +70,9 @@ the complete commands and source/output ownership.
 None of these operations is an implicit repair fallback from verification.
 Copying a foreign audit or editing its timestamp does not renew local admission.
 
-Reports contain exactly <code>report_schema</code>, <code>gate</code>,
-<code>scope</code>, <code>status</code>, <code>exit_code</code>,
-<code>reasons</code> and <code>checks</code>. Exit 0 means the requested local
+Reports contain exactly `report_schema`, `gate`,
+`scope`, `status`, `exit_code`,
+`reasons` and `checks`. Exit 0 means the requested local
 operation passed; 2 means refusal or output failure; 3 means unavailable or
 interrupted; 4 means invalid invocation or configuration. A local diagnostic
 does not grant domain, certification, publication or hardware acceptance.
@@ -94,8 +93,8 @@ tool or test file give `coverage_data_stale` and exit 2. Only `make test` or the
 hosted shards give the result of the suite. The complete preflight Make target
 belongs to authorised CI or explicit pre-publication validation. Ordinary local
 work uses the relevant commands and serial targeted tests. The Make test command
-measures all maintained Python under <code>src</code>, <code>tools</code> and
-<code>tests</code>, with branches and the unchanged 100% floor. The Make <code>TEST_SELECTION</code> and <code>TEST_BASETEMP</code> variables
+measures all maintained Python under `src`, `tools` and
+`tests`, with branches and the unchanged 100% floor. The Make `TEST_SELECTION` and `TEST_BASETEMP` variables
 select an authorised cohort and owned temporary directory; neither narrows the
 coverage denominator. A passing targeted test can still fail complete-source
 coverage. This reference does not instruct a contributor to run the complete
@@ -124,8 +123,7 @@ Run `python -m pytest -q tests/test_audit_producer_completion.py` for real audit
 
 Run `python -m pytest -q tests/test_cli.py` for actual missing-producer, cleanup-denial and interruption controls. The full-budget case sends real SIGTERM after the final allowed diagnostic is recorded; it must retain native unavailability, the bounded report and every original input.
 
-
-Current native Python collection covers tools, tests and the enrolled src/spike_log namespace. The exact empty py.typed marker is data and has its own ownership notice. Python outside those roots, hidden source path components and uppercase Python extensions refuse as scan_incomplete; adding another runtime, example root or language requires native gate enrollment in the same change. Required Ruff lint, format and documentation checks ignore received Git exclusions: a received ignore rule cannot hide maintained source from those native roles, Make quality or the corresponding hooks.
+Current native Python collection covers tools, tests and the enrolled src/spike_log namespace. The exact empty py.typed marker is data and has its own ownership notice. Python outside those roots, hidden source path components and uppercase Python extensions refuse as scan_incomplete; adding another runtime, example root or language requires native gate enrolment in the same change. Required Ruff lint, format and documentation checks ignore received Git exclusions: a received ignore rule cannot hide maintained source from those native roles, Make quality or the corresponding hooks.
 
 The inventory and dependency checks use the same exact reviewed Poetry builder, project metadata, source package and typed-marker includes. Extra package files, dependencies, altered namespaces/build hooks and private include paths remain refused. This source/configuration check is separate from actual wheel-content and installed-consumer checks, full native qualification, release and publication.
 
@@ -135,7 +133,7 @@ Native source collection also refuses site-packages and an implementation shadow
 
 The parametrized tests/test_input_limits.py::test_actual_received_parent_substitution control uses the pinned native strace fixture to stop the public reader after a real lstat or directory open. It replaces the received root or nested parent with an owned symlink, resumes the same child and checks refusal or original-directory binding, descriptor cleanup and preservation of both source and outside bytes.
 
-Local wheel provenance uses explicit `--artifacts` and `--owner-source` data
+Local wheel provenance uses explicit `--artefacts` and `--owner-source` data
 roots on the reconstruction command. The corresponding Make settings are
 `PROVENANCE_ARTIFACTS` and `PROVENANCE_OWNER_SOURCE`. The independently bound
 baseline selects registry, first-party or maintained-source records; received

@@ -134,8 +134,8 @@ def _write(
             for identifier in declared
         ],
         "timebase": {
-            "clock_identity": "modeled-simulation-clock",
-            "clock_uncertainty": {"reason": "modeled time has no clock", "state": "unavailable"},
+            "clock_identity": "modelled-simulation-clock",
+            "clock_uncertainty": {"reason": "modelled time has no clock", "state": "unavailable"},
             "origin_ticks": origin_ticks,
             "source_unit": "modeled_time_step",
             "ticks_per_second": "1000",
@@ -232,7 +232,7 @@ def dvs_recording(
         {
             "claim_id": "retained-dvs",
             "evidence_maturity": "simulated",
-            "limitations": ["modeled time only"],
+            "limitations": ["modelled time only"],
             "origin": "simulated",
             "scope": {
                 "conditions_ref": dict(conditions.to_mapping()),

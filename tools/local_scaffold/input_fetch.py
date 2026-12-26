@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from .bootstrap_bindings import MAX_ARTIFACT_BYTES
+from .bootstrap_bindings import MAX_ARTEFACT_BYTES
 from .inputs import Json, json_object, read_bytes, relative_path, root_directory
 from .processes import run_process
 from .reports import Fault
@@ -40,7 +40,7 @@ _CHUNK: Final = 65536
 
 
 @dataclass(frozen=True, slots=True)
-class Artifact:
+class Artefact:
     """One selected artefact and the single origin it may be taken from.
 
     Attributes
@@ -64,7 +64,7 @@ class Artifact:
     tracked: bool
 
 
-def _artifact(package: Json) -> Artifact:
+def _artefact(package: Json) -> Artefact:
     """Admit one package's selected artefact only under the fixed origin rules.
 
     Parameters
@@ -74,7 +74,7 @@ def _artifact(package: Json) -> Artifact:
 
     Returns
     -------
-    Artifact
+    Artefact
         The pinned identity and its one admitted origin.
 
     Raises
@@ -92,7 +92,7 @@ def _artifact(package: Json) -> Artifact:
         isinstance(filename, str)
         and _FILENAME.fullmatch(filename)
         and type(size) is int
-        and 0 < size <= MAX_ARTIFACT_BYTES
+        and 0 < size <= MAX_ARTEFACT_BYTES
         and isinstance(digest, str)
         and _DIGEST.fullmatch(digest)
     ):
@@ -103,14 +103,14 @@ def _artifact(package: Json) -> Artifact:
     if isinstance(package, dict) and "source_kind" in package:
         if url is not None:
             raise Fault("policy_refusal", _PROVENANCE)
-        return Artifact(filename, size, digest, VENDORED + filename, True)
+        return Artefact(filename, size, digest, VENDORED + filename, True)
     match = _REGISTRY_URL.fullmatch(url) if isinstance(url, str) else None
     if match is None or match.group(2) != filename:
         raise Fault("policy_refusal", _PROVENANCE)
-    return Artifact(filename, size, digest, match.group(1), False)
+    return Artefact(filename, size, digest, match.group(1), False)
 
 
-def _reference(value: Json) -> Artifact:
+def _reference(value: Json) -> Artefact:
     """Admit one record reference of a local package's response record.
 
     Parameters
@@ -120,7 +120,7 @@ def _reference(value: Json) -> Artifact:
 
     Returns
     -------
-    Artifact
+    Artefact
         The referenced vendored file, tracked under :data:`VENDORED`.
 
     Raises
@@ -135,15 +135,15 @@ def _reference(value: Json) -> Artifact:
         isinstance(name, str)
         and _FILENAME.fullmatch(name)
         and type(size) is int
-        and 0 < size <= MAX_ARTIFACT_BYTES
+        and 0 < size <= MAX_ARTEFACT_BYTES
         and isinstance(digest, str)
         and _DIGEST.fullmatch(digest)
     ):
         raise Fault("policy_refusal", _PROVENANCE)
-    return Artifact(name, size, digest, VENDORED + name, True)
+    return Artefact(name, size, digest, VENDORED + name, True)
 
 
-def _records(root: Path, package: dict[str, Json]) -> list[Artifact]:
+def _records(root: Path, package: dict[str, Json]) -> list[Artefact]:
     """Admit a local package's response record and every record it references.
 
     Parameters
@@ -155,7 +155,7 @@ def _records(root: Path, package: dict[str, Json]) -> list[Artifact]:
 
     Returns
     -------
-    list[Artifact]
+    list[Artefact]
         The response record, pinned by ``source_input_sha256``, then its owner manifest and
         build inputs, pinned by the response record's own references.
 
@@ -169,8 +169,8 @@ def _records(root: Path, package: dict[str, Json]) -> list[Artifact]:
         raise Fault("policy_refusal", _PROVENANCE)
     if not (isinstance(digest, str) and _DIGEST.fullmatch(digest)):
         raise Fault("policy_refusal", _PROVENANCE)
-    data = read_bytes(root, VENDORED + name + ".json", MAX_ARTIFACT_BYTES)
-    response = Artifact(name + ".json", len(data), digest, VENDORED + name + ".json", True)
+    data = read_bytes(root, VENDORED + name + ".json", MAX_ARTEFACT_BYTES)
+    response = Artefact(name + ".json", len(data), digest, VENDORED + name + ".json", True)
     _verified(response, data)
     value = json_object(root, VENDORED + name + ".json")
     references = value.get("build_inputs")
@@ -179,7 +179,7 @@ def _records(root: Path, package: dict[str, Json]) -> list[Artifact]:
     return [response, _reference(value.get("owner_manifest")), *map(_reference, references)]
 
 
-def selected(root: Path) -> list[Artifact]:
+def selected(root: Path) -> list[Artefact]:
     """Read every selected artefact from the repository's dependency provenance.
 
     Parameters
@@ -189,7 +189,7 @@ def selected(root: Path) -> list[Artifact]:
 
     Returns
     -------
-    list[Artifact]
+    list[Artefact]
         Every package's selected artefact, in provenance order, then each local package's
         vendored response record and the records it references, with unique names; a record
         two local packages share is selected once.
@@ -202,29 +202,29 @@ def selected(root: Path) -> list[Artifact]:
     packages = json_object(root, _PROVENANCE).get("packages")
     if not isinstance(packages, list) or not packages:
         raise Fault("policy_refusal", _PROVENANCE)
-    artifacts: list[Artifact] = []
+    artefacts: list[Artefact] = []
     for package in packages:
-        artifact = _artifact(package)
-        if any(known.filename == artifact.filename for known in artifacts):
+        artefact = _artefact(package)
+        if any(known.filename == artefact.filename for known in artefacts):
             raise Fault("duplicate_member", _PROVENANCE)
-        artifacts.append(artifact)
+        artefacts.append(artefact)
     for package in packages:
         if isinstance(package, dict) and "source_kind" in package:
             for record in _records(root, package):
-                if record in artifacts:
+                if record in artefacts:
                     continue
-                if any(known.filename == record.filename for known in artifacts):
+                if any(known.filename == record.filename for known in artefacts):
                     raise Fault("duplicate_member", _PROVENANCE)
-                artifacts.append(record)
-    return artifacts
+                artefacts.append(record)
+    return artefacts
 
 
-def _verified(artifact: Artifact, data: bytes) -> bytes:
+def _verified(artefact: Artefact, data: bytes) -> bytes:
     """Require the complete pinned length and digest.
 
     Parameters
     ----------
-    artifact : Artifact
+    artefact : Artefact
         Pinned identity selected by the repository, not by the received bytes.
     data : bytes
         Complete received or read bytes, at most one byte over the pinned length.
@@ -239,19 +239,19 @@ def _verified(artifact: Artifact, data: bytes) -> bytes:
     Fault
         ``source_identity_mismatch`` for any other length or digest.
     """
-    if len(data) != artifact.size or hashlib.sha256(data).hexdigest() != artifact.sha256:
-        raise Fault("source_identity_mismatch", artifact.filename)
+    if len(data) != artefact.size or hashlib.sha256(data).hexdigest() != artefact.sha256:
+        raise Fault("source_identity_mismatch", artefact.filename)
     return data
 
 
-def _tracked(root: Path, artifact: Artifact) -> bytes:
+def _tracked(root: Path, artefact: Artefact) -> bytes:
     """Read a tracked regular repository file without following links.
 
     Parameters
     ----------
     root : Path
         Validated repository root whose own Git index decides tracking.
-    artifact : Artifact
+    artefact : Artefact
         Pinned identity of the file; its origin is a safe relative path, and traversal,
         linked ancestors and untracked files are refused.
 
@@ -265,7 +265,7 @@ def _tracked(root: Path, artifact: Artifact) -> bytes:
     Fault
         An unsafe or untracked path, an unreadable file, or a different identity.
     """
-    name = artifact.origin
+    name = artefact.origin
     relative_path(root, name)
     observed = run_process(
         [
@@ -287,15 +287,15 @@ def _tracked(root: Path, artifact: Artifact) -> bytes:
     )
     if observed.exit_code or observed.stdout != name.encode() + b"\n":
         raise Fault("policy_refusal", name)
-    return _verified(artifact, read_bytes(root, name, artifact.size + 1))
+    return _verified(artefact, read_bytes(root, name, artefact.size + 1))
 
 
-def _download(artifact: Artifact, timeout: float) -> bytes:
+def _download(artefact: Artefact, timeout: float) -> bytes:
     """Fetch one artefact from the registry host over verified HTTPS.
 
     Parameters
     ----------
-    artifact : Artifact
+    artefact : Artefact
         Pinned identity of the artefact; its origin is the admitted request path.
     timeout : float
         Seconds allowed for the connection and for each read.
@@ -318,30 +318,30 @@ def _download(artifact: Artifact, timeout: float) -> bytes:
         REGISTRY_HOST, timeout=timeout, context=ssl.create_default_context()
     )
     try:
-        connection.request("GET", artifact.origin, headers={"Accept-Encoding": "identity"})
+        connection.request("GET", artefact.origin, headers={"Accept-Encoding": "identity"})
         response = connection.getresponse()
         if response.status != 200:
-            raise Fault("input_unavailable", artifact.filename, 3)
-        if response.getheader("Content-Length") != str(artifact.size):
-            raise Fault("source_identity_mismatch", artifact.filename)
+            raise Fault("input_unavailable", artefact.filename, 3)
+        if response.getheader("Content-Length") != str(artefact.size):
+            raise Fault("source_identity_mismatch", artefact.filename)
         data = bytearray()
-        while block := response.read(min(_CHUNK, artifact.size + 1 - len(data))):
+        while block := response.read(min(_CHUNK, artefact.size + 1 - len(data))):
             data.extend(block)
     except (OSError, http.client.HTTPException) as error:
-        raise Fault("input_unavailable", artifact.filename, 3) from error
+        raise Fault("input_unavailable", artefact.filename, 3) from error
     finally:
         connection.close()
-    return _verified(artifact, bytes(data))
+    return _verified(artefact, bytes(data))
 
 
-def _publish(directory: Path, artifact: Artifact, data: bytes) -> None:
+def _publish(directory: Path, artefact: Artefact, data: bytes) -> None:
     """Write complete bytes durably, then link them exclusively under the final name.
 
     Parameters
     ----------
     directory : Path
         Destination directory created by this invocation.
-    artifact : Artifact
+    artefact : Artefact
         Identity whose name is published.
     data : bytes
         Verified complete bytes.
@@ -352,13 +352,13 @@ def _publish(directory: Path, artifact: Artifact, data: bytes) -> None:
         ``output_failure`` for any write, durability or link failure. A partial temporary file
         is left for the caller, which removes the whole directory it created.
     """
-    temporary = directory / (".spike-log-input-" + artifact.filename)
+    temporary = directory / (".spike-log-input-" + artefact.filename)
     try:
         with temporary.open("xb") as stream:
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
-        os.link(temporary, directory / artifact.filename, follow_symlinks=False)
+        os.link(temporary, directory / artefact.filename, follow_symlinks=False)
         temporary.unlink()
         descriptor = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         try:
@@ -366,7 +366,7 @@ def _publish(directory: Path, artifact: Artifact, data: bytes) -> None:
         finally:
             os.close(descriptor)
     except OSError as error:
-        raise Fault("output_failure", artifact.filename) from error
+        raise Fault("output_failure", artefact.filename) from error
 
 
 def _new_directory(destination: str) -> Path:
@@ -393,9 +393,9 @@ def _new_directory(destination: str) -> Path:
     try:
         directory.mkdir(mode=0o755)
     except FileExistsError as error:
-        raise Fault("output_exists", "artifacts") from error
+        raise Fault("output_exists", "artefacts") from error
     except OSError as error:
-        raise Fault("output_failure", "artifacts") from error
+        raise Fault("output_failure", "artefacts") from error
     return directory
 
 
@@ -421,17 +421,17 @@ def acquire(root: Path, destination: str, timeout: float) -> None:
     Fault
         The first refusal; the destination then does not exist.
     """
-    artifacts = selected(root)
+    artefacts = selected(root)
     tracked = {
-        artifact.filename: _tracked(root, artifact) for artifact in artifacts if artifact.tracked
+        artefact.filename: _tracked(root, artefact) for artefact in artefacts if artefact.tracked
     }
     directory = _new_directory(destination)
     try:
-        for artifact in artifacts:
-            data = tracked.get(artifact.filename)
+        for artefact in artefacts:
+            data = tracked.get(artefact.filename)
             if data is None:
-                data = _download(artifact, timeout)
-            _publish(directory, artifact, data)
+                data = _download(artefact, timeout)
+            _publish(directory, artefact, data)
     except BaseException:
         shutil.rmtree(directory)
         raise

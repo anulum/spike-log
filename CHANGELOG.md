@@ -27,6 +27,15 @@ SPIKE-LOG — source and configuration provenance
 - The lint refuses a function with a cyclomatic complexity above 36, the highest value in the
   source. A test holds the ceiling to that value.
 
+### Changed
+
+- Texts, messages and names use British spelling. The development commands take `--artefacts`
+  instead of `--artifacts`, and `make test` reads `LOCAL_SOURCE_ARTEFACTS`. Fields and values of
+  recordings keep their published spelling.
+- The refusal of a timed delivery names the `modelled-seconds` timebase.
+- The internal module `spike_log.container.record_artifacts` is now
+  `spike_log.container.record_artefacts`. It has no public name.
+
 ## [0.1.1] - 2026-12-25
 
 ### Security

@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SPIKE-LOG — canonical local documentation fragment spellings
 
-"""Normalize equivalent unreserved fragment escapes before native validation."""
+"""Normalise equivalent unreserved fragment escapes before native validation."""
 
 from __future__ import annotations
 
@@ -70,7 +70,7 @@ class FragmentElement(Protocol):
         key : str
             Attribute name selected by the authored renderer hook.
         value : str
-            Normalized value assigned without parsing additional markup.
+            Normalised value assigned without parsing additional markup.
         """
         ...
 
@@ -96,7 +96,7 @@ class FragmentTreeprocessor(Treeprocessor):
     """Canonicalize local Markdown anchor fragments before MkDocs records them."""
 
     def run(self, root: FragmentElement) -> None:
-        """Normalize unreserved fragment escapes in place.
+        """Normalise unreserved fragment escapes in place.
 
         Parameters
         ----------
@@ -113,7 +113,7 @@ class FragmentTreeprocessor(Treeprocessor):
 
 
 class FragmentExtension(Extension):
-    """Register fragment normalization before the native relative-link processor."""
+    """Register fragment normalisation before the native relative-link processor."""
 
     def extendMarkdown(self, md: Markdown) -> None:
         """Install the processor without changing native validation settings.
@@ -144,7 +144,7 @@ def on_config(config: MkDocsConfig) -> MkDocsConfig:
 
 
 class AnchorDefinitions(HTMLParser):
-    """Require decoded site identifiers before admitting fragment normalization."""
+    """Require decoded site identifiers before admitting fragment normalisation."""
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         """Refuse percent escapes in actual id or legacy named-anchor definitions.

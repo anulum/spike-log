@@ -28,7 +28,7 @@ from typing import cast
 
 import pytest
 
-from local_scaffold.bootstrap_bindings import MAX_ARTIFACT_BYTES
+from local_scaffold.bootstrap_bindings import MAX_ARTEFACT_BYTES
 from local_scaffold.inputs import Json
 from tests.conftest import CHILD_SECONDS, SOURCE, payload, source_python
 
@@ -51,7 +51,7 @@ def _packages(*names: str) -> list[dict[str, Json]]:
     return [copy.deepcopy(records[name]) for name in names]
 
 
-def _artifact(package: dict[str, Json]) -> dict[str, Json]:
+def _artefact(package: dict[str, Json]) -> dict[str, Json]:
     """Return one package's selected artefact record."""
     return cast(dict[str, Json], package["source_artifact"])
 
@@ -80,7 +80,7 @@ def fetch(root: Path, destination: Path, *extra: str) -> subprocess.CompletedPro
     """Run the real public script with explicit selections and a JSON report."""
     return subprocess.run(
         source_python(
-            SCRIPT, "--root", str(root), "--artifacts", str(destination), "--json", *extra
+            SCRIPT, "--root", str(root), "--artefacts", str(destination), "--json", *extra
         ),
         cwd=SOURCE,
         capture_output=True,
@@ -106,9 +106,9 @@ def _contents(directory: Path) -> dict[str, tuple[int, str]]:
 def _pins(packages: list[dict[str, Json]]) -> dict[str, tuple[int, str]]:
     """Return the pinned length and digest of each selected artefact."""
     return {
-        cast(str, _artifact(p)["filename"]): (
-            cast(int, _artifact(p)["bytes"]),
-            cast(str, _artifact(p)["sha256"]),
+        cast(str, _artefact(p)["filename"]): (
+            cast(int, _artefact(p)["bytes"]),
+            cast(str, _artefact(p)["sha256"]),
         )
         for p in packages
     }
@@ -144,7 +144,7 @@ def _expected(packages: list[dict[str, Json]]) -> dict[str, tuple[int, str]]:
     return expected
 
 
-def test_selected_artifacts_are_acquired_from_their_pinned_origins(
+def test_selected_artefacts_are_acquired_from_their_pinned_origins(
     project: Path, tmp_path: Path
 ) -> None:
     """Two registry wheels, the vendored wheel and its records arrive whole, alone and verified."""
@@ -178,7 +178,7 @@ def test_text_report_names_the_gate_and_status(project: Path, tmp_path: Path) ->
     _select(project, _packages(TRACKED))
     destination = tmp_path / "inputs"
     result = subprocess.run(
-        source_python(SCRIPT, "--root", str(project), "--artifacts", str(destination)),
+        source_python(SCRIPT, "--root", str(project), "--artefacts", str(destination)),
         cwd=SOURCE,
         capture_output=True,
         timeout=CHILD_SECONDS,
@@ -227,7 +227,7 @@ def test_write_failure_removes_the_created_directory(project: Path, tmp_path: Pa
     name = "r" * 250 + ".whl"
     shutil.copyfile(project / WHEEL, project / VENDORED / name)
     subprocess.run(["git", "-C", str(project), "add", "--", VENDORED + "/" + name], check=True)
-    _artifact(packages[0])["filename"] = name
+    _artefact(packages[0])["filename"] = name
     _select(project, packages)
     destination = tmp_path / "inputs"
     assert codes(fetch(project, destination), 2) == ["output_failure"]
@@ -243,7 +243,7 @@ def test_write_failure_removes_the_created_directory(project: Path, tmp_path: Pa
         ["--timeout", "inf"],
         ["--timeout", "301"],
         ["--timeout", "soon"],
-        ["--artifacts", ""],
+        ["--artefacts", ""],
         ["--unknown"],
     ],
 )
@@ -257,7 +257,7 @@ def test_invalid_invocations_create_nothing(
     assert not destination.exists() and b"soon" not in result.stdout
 
 
-def test_missing_artifacts_selection_is_invalid(project: Path) -> None:
+def test_missing_artefacts_selection_is_invalid(project: Path) -> None:
     """The destination is an explicit selection with no default."""
     result = subprocess.run(
         source_python(SCRIPT, "--root", str(project), "--json"),
@@ -274,7 +274,7 @@ def test_missing_provenance_is_unavailable(project: Path, tmp_path: Path) -> Non
     assert codes(fetch(project, tmp_path / "inputs"), 3) == ["input_unavailable"]
 
 
-PINNED_URL = cast(str, _artifact(_packages(REGISTRY[0])[0])["url"])
+PINNED_URL = cast(str, _artefact(_packages(REGISTRY[0])[0])["url"])
 PINNED_PATH = PINNED_URL.removeprefix("https://files.pythonhosted.org")
 
 
@@ -294,7 +294,7 @@ PINNED_PATH = PINNED_URL.removeprefix("https://files.pythonhosted.org")
         (0, "kind", ["bdist_wheel"]),
         (0, "filename", "../rfc3986_validator-0.1.1-py2.py3-none-any.whl"),
         (0, "bytes", 0),
-        (0, "bytes", MAX_ARTIFACT_BYTES + 1),
+        (0, "bytes", MAX_ARTEFACT_BYTES + 1),
         (0, "bytes", True),
         (0, "sha256", "2F235C432EF459970B4306369336B9D5DBDDA31B510CA1E327636E01F528BFA9"),
         (2, "url", PINNED_URL),
@@ -309,7 +309,7 @@ def test_refused_origins_make_no_connection_and_no_directory(
         port = listener.getsockname()[1]
         packages = _packages(*REGISTRY, TRACKED)
         selected = value.replace("{port}", str(port)) if isinstance(value, str) else value
-        _artifact(packages[target])[key] = selected
+        _artefact(packages[target])[key] = selected
         _select(project, packages)
         destination = tmp_path / "inputs"
         assert codes(fetch(project, destination), 2) == ["policy_refusal"]
@@ -362,7 +362,7 @@ def test_vendored_wheel_identity_is_checked_before_any_directory(
 ) -> None:
     """A tracked file of another length is refused before the destination exists."""
     packages = _packages(*REGISTRY, TRACKED)
-    _artifact(packages[2])["bytes"] = 23460
+    _artefact(packages[2])["bytes"] = 23460
     _select(project, packages)
     assert codes(fetch(project, tmp_path / "inputs"), 2) == ["source_identity_mismatch"]
     assert not (tmp_path / "inputs").exists()
@@ -443,8 +443,8 @@ def test_vendored_records_are_bound_before_any_directory(
 def test_absent_registry_path_is_unavailable(project: Path, tmp_path: Path) -> None:
     """A status other than 200 is never followed and leaves no directory."""
     packages = _packages(REGISTRY[1])
-    name = cast(str, _artifact(packages[0])["filename"])
-    _artifact(packages[0])["url"] = (
+    name = cast(str, _artefact(packages[0])["filename"])
+    _artefact(packages[0])["url"] = (
         "https://files.pythonhosted.org/packages/00/00/" + "0" * 60 + "/" + name
     )
     _select(project, packages)
@@ -455,17 +455,17 @@ def test_absent_registry_path_is_unavailable(project: Path, tmp_path: Path) -> N
 def test_declared_length_other_than_the_pin_is_refused(project: Path, tmp_path: Path) -> None:
     """The registry's declared length must equal the pin before any body byte is kept."""
     packages = _packages(REGISTRY[1])
-    _artifact(packages[0])["bytes"] = cast(int, _artifact(packages[0])["bytes"]) - 1
+    _artefact(packages[0])["bytes"] = cast(int, _artefact(packages[0])["bytes"]) - 1
     _select(project, packages)
     assert codes(fetch(project, tmp_path / "inputs"), 2) == ["source_identity_mismatch"]
     assert not (tmp_path / "inputs").exists()
 
 
-def test_other_bytes_remove_every_artifact_already_written(project: Path, tmp_path: Path) -> None:
+def test_other_bytes_remove_every_artefact_already_written(project: Path, tmp_path: Path) -> None:
     """A digest mismatch after a verified artefact leaves neither of them."""
     packages = _packages(*REGISTRY)
-    digest = cast(str, _artifact(packages[1])["sha256"])
-    _artifact(packages[1])["sha256"] = ("0" if digest[0] != "0" else "1") + digest[1:]
+    digest = cast(str, _artefact(packages[1])["sha256"])
+    _artefact(packages[1])["sha256"] = ("0" if digest[0] != "0" else "1") + digest[1:]
     _select(project, packages)
     assert codes(fetch(project, tmp_path / "inputs"), 2) == ["source_identity_mismatch"]
     assert not (tmp_path / "inputs").exists()
@@ -505,7 +505,7 @@ def test_public_function_returns_the_native_exit(
 
     _select(project, _packages(TRACKED))
     destination = tmp_path / "inputs"
-    arguments = ["--root", str(project), "--artifacts", str(destination), "--json"]
+    arguments = ["--root", str(project), "--artefacts", str(destination), "--json"]
     assert main(arguments) == 0
     assert json.loads(capsys.readouterr().out)["status"] == "passed"
     assert _contents(destination) == _expected(_packages(TRACKED))

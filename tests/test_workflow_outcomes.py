@@ -291,7 +291,7 @@ def test_actual_filesystem_admission(root: Path, case: str) -> None:
         ("duplicate-option", ["--outcomes", INPUT, "--outcomes", INPUT]),
         ("duplicate-mixed-option", ["--outcomes=" + INPUT, "--outcomes", "conflicting.json"]),
         ("duplicate-equals-option", ["--outcomes=" + INPUT, "--outcomes=" + INPUT]),
-        ("unknown-option", ["--outcomes", INPUT, "--unrecognized-private-value"]),
+        ("unknown-option", ["--outcomes", INPUT, "--unrecognised-private-value"]),
         ("abbreviated-option", ["--outcome", INPUT]),
         ("positional-input", [INPUT]),
         ("precedence-invalid-invocation", ["--unknown-private-value", "--outcomes", "absent.json"]),

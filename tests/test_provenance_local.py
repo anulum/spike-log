@@ -27,7 +27,7 @@ from local_scaffold.provenance_reproduction import package_record
 from local_scaffold.reports import Fault
 from tests.conftest import CHILD_SECONDS, SOURCE
 
-ARTIFACTS = Path(os.environ.get("SPIKE_LOG_TEST_ARTIFACTS", str(SOURCE))).absolute()
+ARTEFACTS = Path(os.environ.get("SPIKE_LOG_TEST_ARTEFACTS", str(SOURCE))).absolute()
 INPUTS = Path(
     os.environ.get("SPIKE_LOG_TEST_LOCAL_INPUTS", str(SOURCE / ".tool-cache/environment-inputs"))
 ).absolute()
@@ -39,7 +39,7 @@ def reference(path: Path) -> dict[str, Json]:
     """Bind actual original source bytes without copying the artefact."""
     raw = path.read_bytes()
     return {
-        "path": path.relative_to(ARTIFACTS).as_posix(),
+        "path": path.relative_to(ARTEFACTS).as_posix(),
         "bytes": len(raw),
         "sha256": hashlib.sha256(raw).hexdigest(),
     }
@@ -150,13 +150,13 @@ def reconstruct(
     expected: dict[str, Json],
     response: dict[str, Json],
     *,
-    artifacts: Path | None = ARTIFACTS,
+    artefacts: Path | None = ARTEFACTS,
     owner: Path | None = OWNER,
 ) -> dict[str, Json]:
     """Invoke the genuine public record boundary with independently supplied roots."""
     name = cast(str, expected["name"])
     digest = hashlib.sha256(json.dumps(response, sort_keys=True).encode()).hexdigest()
-    return package_record(expected, {name: (digest, response)}, artifacts=artifacts, owner=owner)
+    return package_record(expected, {name: (digest, response)}, artefacts=artefacts, owner=owner)
 
 
 def test_actual_local_source_record_has_no_invented_registry(
@@ -169,7 +169,7 @@ def test_actual_local_source_record_has_no_invented_registry(
     assert "url" not in cast(dict[str, Json], expected["source_artifact"])
 
 
-@pytest.mark.parametrize("missing", ["artifacts", "owner"])
+@pytest.mark.parametrize("missing", ["artefacts", "owner"])
 def test_missing_independent_source_roots_refuse(
     local_source: tuple[dict[str, Json], dict[str, Json]],
     missing: str,
@@ -180,7 +180,7 @@ def test_missing_independent_source_roots_refuse(
         reconstruct(
             expected,
             response,
-            artifacts=None if missing == "artifacts" else ARTIFACTS,
+            artefacts=None if missing == "artefacts" else ARTEFACTS,
             owner=None if missing == "owner" else OWNER,
         )
     assert raised.value.exit_code == 3
@@ -253,7 +253,7 @@ def test_genuine_wheel_corruption_refuses(
     """Adverse derivatives of the actual wheel never change the retained original."""
     expected, response = local_source
     wheel_ref = cast(dict[str, Json], response["wheel"])
-    original = ARTIFACTS / cast(str, wheel_ref["path"])
+    original = ARTEFACTS / cast(str, wheel_ref["path"])
     before = original.read_bytes()
     destination = tmp_path / original.name
     if change == "bytes":
@@ -272,12 +272,12 @@ def test_genuine_wheel_corruption_refuses(
             if change == "duplicate":
                 with pytest.warns(UserWarning, match="Duplicate name"):
                     output.writestr(archive.namelist()[0], archive.read(archive.namelist()[0]))
-    wheel_ref["path"] = destination.relative_to(ARTIFACTS).as_posix()
+    wheel_ref["path"] = destination.relative_to(ARTEFACTS).as_posix()
     if destination.exists() and change != "bytes":
-        artifact = cast(dict[str, Json], expected["source_artifact"])
+        artefact = cast(dict[str, Json], expected["source_artifact"])
         for key, value in reference(destination).items():
             if key != "path":
-                artifact[key] = value
+                artefact[key] = value
                 wheel_ref[key] = value
     expected["source_input_sha256"] = hashlib.sha256(
         json.dumps(response, sort_keys=True).encode()

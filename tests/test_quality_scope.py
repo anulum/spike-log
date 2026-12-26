@@ -36,7 +36,7 @@ from tests.test_atomic_publication import actual_strace as actual_strace
         ("tests/received.pyi", 0),
     ],
 )
-def test_python_source_requires_current_native_enrollment(
+def test_python_source_requires_current_native_enrolment(
     root: Path, relative: str, expected: int
 ) -> None:
     """Refuse uncollected Python instead of silently certifying a smaller scope.
@@ -46,7 +46,7 @@ def test_python_source_requires_current_native_enrollment(
     root : Path
         Actual isolated repository input to the maintained inventory CLI.
     relative : str
-        Source spelling whose native enrollment is independently expected.
+        Source spelling whose native enrolment is independently expected.
     expected : int
         Zero for supported current roots or two for unexamined source.
     """

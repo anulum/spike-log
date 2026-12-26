@@ -67,8 +67,8 @@ def invoke(root: Path, inputs: Path, *arguments: str) -> subprocess.CompletedPro
     The local artefact and owner roots are passed unless the arguments name their own:
     a complete snapshot holds owner-source responses, which are read against them.
     """
-    if "--artifacts" not in arguments and "--owner-source" not in arguments:
-        arguments = (*arguments, "--artifacts", str(INPUTS), "--owner-source", str(OWNER))
+    if "--artefacts" not in arguments and "--owner-source" not in arguments:
+        arguments = (*arguments, "--artefacts", str(INPUTS), "--owner-source", str(OWNER))
     return subprocess.run(
         source_python(
             str(SOURCE / "tools/reproduce_dependency_provenance.py"),

@@ -78,7 +78,7 @@ PROVENANCE_OUTPUT ?= .tool-cache/dependency-provenance.prospective.json
 PROVENANCE_REFERENCE ?= dependency-provenance.json
 PROVENANCE_ARTIFACTS ?=
 PROVENANCE_OWNER_SOURCE ?=
-PROVENANCE_SOURCE_ROOTS = $(if $(strip $(PROVENANCE_ARTIFACTS)),--artifacts "$(PROVENANCE_ARTIFACTS)") $(if $(strip $(PROVENANCE_OWNER_SOURCE)),--owner-source "$(PROVENANCE_OWNER_SOURCE)")
+PROVENANCE_SOURCE_ROOTS = $(if $(strip $(PROVENANCE_ARTIFACTS)),--artefacts "$(PROVENANCE_ARTIFACTS)") $(if $(strip $(PROVENANCE_OWNER_SOURCE)),--owner-source "$(PROVENANCE_OWNER_SOURCE)")
 PROVENANCE_CAPTURE_SECONDS ?=
 
 .PHONY: provenance-generate provenance-verify

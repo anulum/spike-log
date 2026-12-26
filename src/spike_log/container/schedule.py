@@ -31,7 +31,7 @@ class DeliveryRequest:
     Attributes
     ----------
     mode : ReplayMode
-        Immediate, native modeled seconds or exact rational scaled time.
+        Immediate, native modelled seconds or exact rational scaled time.
     max_schedule_ns : int
         Inclusive positive-offset limit before any output is opened.
     time_scale : Fraction
@@ -61,7 +61,7 @@ class ReplaySchedule:
     Attributes
     ----------
     origin_tick : int
-        Selected original coordinate of modeled time zero.
+        Selected original coordinate of modelled time zero.
     ns_per_tick : Fraction
         Exact nanosecond duration of one source tick.
     """
@@ -111,7 +111,7 @@ def schedule_replay(replay: TimedReplay, request: DeliveryRequest) -> ReplaySche
         return ReplaySchedule(0, Fraction(0))
     timebase = json.loads(replay.header).get("timebase")
     if not isinstance(timebase, dict) or timebase.get("source_unit") != "modeled_time_step":
-        raise ValueError("timed delivery requires the selected modeled-seconds timebase")
+        raise ValueError("timed delivery requires the selected modelled-seconds timebase")
     origin = _coordinate(timebase.get("origin_ticks"), signed=True)
     rate = _coordinate(timebase.get("ticks_per_second"), signed=False)
     schedule = ReplaySchedule(origin, request.time_scale * Fraction(_NANOSECONDS, rate))

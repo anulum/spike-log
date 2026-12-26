@@ -185,8 +185,8 @@ def test_real_changed_audit_semantics_remain_refused(root: Path, case: str) -> N
         ("name-type", 4, "configuration_invalid"),
         ("name-empty", 4, "configuration_invalid"),
         ("name-invalid", 4, "configuration_invalid"),
-        ("artifact-shape", 2, "dependency_alignment.mutable-download"),
-        ("artifact-url-type", 2, "dependency_alignment.mutable-download"),
+        ("artefact-shape", 2, "dependency_alignment.mutable-download"),
+        ("artefact-url-type", 2, "dependency_alignment.mutable-download"),
     ],
 )
 def test_actual_provenance_field_boundaries(
@@ -205,7 +205,7 @@ def test_actual_provenance_field_boundaries(
         value["packages"][0]["name"] = ""
     elif case == "name-invalid":
         value["packages"][0]["name"] = "package with spaces"
-    elif case == "artifact-shape":
+    elif case == "artefact-shape":
         value["packages"][0]["source_artifact"] = None
     else:
         value["packages"][0]["source_artifact"]["url"] = 7

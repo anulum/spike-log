@@ -36,7 +36,7 @@ WORKER_PROGRAM = (
     "raise SystemExit(main(*sys.argv[1:]))"
 )
 ROOTS = (str(INPUTS), str(OWNER))
-"""The local artifact and owner roots every capture of owner-source packages reads."""
+"""The local artefact and owner roots every capture of owner-source packages reads."""
 
 
 def test_native_worker_api_and_closed_scope(reproduction_root: Path) -> None:

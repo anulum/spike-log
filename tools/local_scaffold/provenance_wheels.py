@@ -88,7 +88,7 @@ def product_files(root: Path) -> set[str]:
 
 
 def wheel_members(
-    directory: Path, artifact: dict[str, Json], distribution: Distribution, *, namespace: str
+    directory: Path, artefact: dict[str, Json], distribution: Distribution, *, namespace: str
 ) -> dict[str, bytes]:
     """Check the complete selected ZIP, RECORD and native installed member bytes.
 
@@ -96,7 +96,7 @@ def wheel_members(
     ----------
     directory : Path
         Independently chosen artefact directory. The descriptor names one regular leaf.
-    artifact : dict[str, Json]
+    artefact : dict[str, Json]
         Exact filename, byte length, SHA-256 and bdist_wheel kind; no download URL.
     distribution : Distribution
         Actual selected native distribution, never imported wheel code.
@@ -117,20 +117,20 @@ def wheel_members(
     if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", namespace) is None:
         raise Fault("configuration_invalid", "local-wheel-namespace", 4)
     if (
-        set(artifact) != {"filename", "bytes", "sha256", "kind"}
-        or artifact["kind"] != "bdist_wheel"
-        or not isinstance(artifact["filename"], str)
-        or "/" in artifact["filename"]
-        or not _member(artifact["filename"])
-        or type(artifact["bytes"]) is not int
-        or not 0 < artifact["bytes"] <= MAX_FILE
-        or not isinstance(artifact["sha256"], str)
-        or re.fullmatch(r"[0-9a-f]{64}", artifact["sha256"]) is None
+        set(artefact) != {"filename", "bytes", "sha256", "kind"}
+        or artefact["kind"] != "bdist_wheel"
+        or not isinstance(artefact["filename"], str)
+        or "/" in artefact["filename"]
+        or not _member(artefact["filename"])
+        or type(artefact["bytes"]) is not int
+        or not 0 < artefact["bytes"] <= MAX_FILE
+        or not isinstance(artefact["sha256"], str)
+        or re.fullmatch(r"[0-9a-f]{64}", artefact["sha256"]) is None
     ):
         raise Fault("configuration_invalid", "local-wheel", 4)
-    filename = artifact["filename"]
+    filename = artefact["filename"]
     data = read_bytes(directory, filename, MAX_FILE)
-    if len(data) != artifact["bytes"] or hashlib.sha256(data).hexdigest() != artifact["sha256"]:
+    if len(data) != artefact["bytes"] or hashlib.sha256(data).hexdigest() != artefact["sha256"]:
         raise Fault("source_identity_mismatch", filename)
     try:
         name, version, _, _ = parse_wheel_filename(filename)

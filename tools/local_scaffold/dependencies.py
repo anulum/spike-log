@@ -70,7 +70,7 @@ def verify_sources_and_producers(root: Path, report: Report) -> None:
     root : Path
         Repository directory supplying bounded local inputs; it does not supply executable tool paths.
     report : Report
-        Receives lock/direct-input, installed graph, producer licence/artifact, hook and security-snapshot refusals.
+        Receives lock/direct-input, installed graph, producer licence/artefact, hook and security-snapshot refusals.
 
     Raises
     ------
@@ -132,14 +132,14 @@ def verify_sources_and_producers(root: Path, report: Report) -> None:
             raise Fault("dependency_alignment.wrong-producer", "dependency-provenance.json")
         elif hashlib.sha256(metadata.encode()).hexdigest() != record.get("metadata_sha256"):
             report.add("dependency_alignment.wrong-producer", "dependency-provenance.json")
-        artifact = record.get("source_artifact")
+        artefact = record.get("source_artifact")
         if "source_kind" in record:
             check_local_dependency(record, lock, report)
-        elif not isinstance(artifact, dict) or not isinstance(artifact.get("url"), str):
+        elif not isinstance(artefact, dict) or not isinstance(artefact.get("url"), str):
             report.add("dependency_alignment.mutable-download", "dependency-provenance.json")
-        elif not str(artifact["url"]).startswith("https://files.pythonhosted.org/packages/"):
+        elif not str(artefact["url"]).startswith("https://files.pythonhosted.org/packages/"):
             report.add("dependency_alignment.mutable-download", "dependency-provenance.json")
-        elif "--hash=sha256:" + str(artifact.get("sha256")) not in lock:
+        elif "--hash=sha256:" + str(artefact.get("sha256")) not in lock:
             report.add("dependency_alignment.missing-hash", "requirements-dev.txt")
     try:
         configuration = tomllib.loads(read_text(root, "pyproject.toml"))

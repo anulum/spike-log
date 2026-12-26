@@ -30,7 +30,7 @@ from local_scaffold.limits import MAX_FILE, MAX_TREE
 from local_scaffold.provenance_reproduction import package_record
 from local_scaffold.provenance_wheels import product_files, wheel_members
 from local_scaffold.reports import Fault
-from tests.test_provenance_local import ARTIFACTS, MANIFEST, OWNER, reconstruct, reference
+from tests.test_provenance_local import ARTEFACTS, MANIFEST, OWNER, reconstruct, reference
 from tests.test_provenance_local import local_source as local_source
 
 
@@ -53,7 +53,7 @@ def test_public_local_selection_refuses_invalid_or_missing_identity(
         expected["source_input_sha256"] = "invalid"
         sources[name] = ("invalid", response)
     with pytest.raises(Fault) as raised:
-        package_record(expected, sources, artifacts=ARTIFACTS, owner=OWNER)
+        package_record(expected, sources, artefacts=ARTEFACTS, owner=OWNER)
     assert raised.value.exit_code == (3 if change == "missing-response" else 4)
 
 
@@ -223,7 +223,7 @@ def test_original_wheel_structure_and_installed_body_boundaries(
 ) -> None:
     """Real ZIP and RECORD derivatives fail independently of their selected outer hashes."""
     expected, response = local_source
-    original = ARTIFACTS / cast(str, cast(dict[str, Json], response["wheel"])["path"])
+    original = ARTEFACTS / cast(str, cast(dict[str, Json], response["wheel"])["path"])
     distribution = importlib.metadata.distribution(cast(str, expected["name"]))
     filename = (
         "invalid.whl"
@@ -358,7 +358,7 @@ def test_native_distribution_files_are_checked_without_importing_package_code(
 ) -> None:
     """Real native metadata and product-file derivatives refuse through the record API."""
     expected, response = local_source
-    wheel = ARTIFACTS / cast(str, cast(dict[str, Json], response["wheel"])["path"])
+    wheel = ARTEFACTS / cast(str, cast(dict[str, Json], response["wheel"])["path"])
     site = tmp_path / "native"
     with zipfile.ZipFile(wheel) as archive:
         names = archive.namelist()
@@ -454,11 +454,11 @@ def test_wheel_namespace_requires_an_independent_safe_package_name(
 ) -> None:
     """The selected namespace is one package directory, never a path traversal."""
     expected, response = local_source
-    artifact = cast(dict[str, Json], expected["source_artifact"])
-    original = ARTIFACTS / cast(str, cast(dict[str, Json], response["wheel"])["path"])
+    artefact = cast(dict[str, Json], expected["source_artifact"])
+    original = ARTEFACTS / cast(str, cast(dict[str, Json], response["wheel"])["path"])
     native = importlib.metadata.distribution(cast(str, expected["name"]))
     with pytest.raises(Fault) as raised:
-        wheel_members(original.parent, artifact, native, namespace=namespace)
+        wheel_members(original.parent, artefact, native, namespace=namespace)
     assert raised.value.code == "configuration_invalid" and raised.value.exit_code == 4
 
 
@@ -467,7 +467,7 @@ def test_empty_structural_wheel_directories_preserve_record_file_identity(
 ) -> None:
     """Real empty ZIP directories are inert while all recorded file bytes stay checked."""
     expected, response = local_source
-    original = ARTIFACTS / cast(str, cast(dict[str, Json], response["wheel"])["path"])
+    original = ARTEFACTS / cast(str, cast(dict[str, Json], response["wheel"])["path"])
     target = tmp_path / original.name
     with zipfile.ZipFile(original) as archive, zipfile.ZipFile(target, "w") as output:
         for entry in archive.infolist():
@@ -475,9 +475,9 @@ def test_empty_structural_wheel_directories_preserve_record_file_identity(
         output.writestr("structural-only/", b"")
     wheel_ref = reference(target)
     response["wheel"] = wheel_ref
-    artifact = cast(dict[str, Json], expected["source_artifact"])
-    artifact["bytes"] = wheel_ref["bytes"]
-    artifact["sha256"] = wheel_ref["sha256"]
+    artefact = cast(dict[str, Json], expected["source_artifact"])
+    artefact["bytes"] = wheel_ref["bytes"]
+    artefact["sha256"] = wheel_ref["sha256"]
     expected["source_input_sha256"] = hashlib.sha256(
         json.dumps(response, sort_keys=True).encode()
     ).hexdigest()

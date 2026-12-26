@@ -140,11 +140,11 @@ The source roles of the preflight read `src`, `tools` and `tests`, as
 combined data of the last `make test` or `make test-coverage` run and refuses
 missing data and data older than any source, tool or test file, so `make test`
 comes first.
-The required coverage gate measures <code>src</code>, <code>tools</code> and
-<code>tests</code>, with branches and a 100% floor. <code>TEST_SELECTION</code> selects an
-authorised targeted test or cohort and <code>TEST_BASETEMP</code> selects its
-owned temporary directory. Defaults remain the complete <code>tests</code>
-tree and <code>.tool-cache/tests</code>. Selecting fewer tests preserves the
+The required coverage gate measures `src`, `tools` and
+`tests`, with branches and a 100% floor. `TEST_SELECTION` selects an
+authorised targeted test or cohort and `TEST_BASETEMP` selects its
+owned temporary directory. Defaults remain the complete `tests`
+tree and `.tool-cache/tests`. Selecting fewer tests preserves the
 complete coverage denominator and floor: passing selected tests can therefore
 still produce a failing coverage exit. Targeted pass counts do not establish
 that the complete gate has passed.
@@ -315,7 +315,6 @@ its transport contract; the result retains the operation's declared scope.
 
 ::: local_scaffold.yaml_inputs
 
-
 The prepared workflow references use `$/.github/workflows/{filename}` on
 github.com, as specified by the [GitHub workflow syntax reference](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_iduses).
 GitHub Enterprise Server is outside this prepared profile. References bind
@@ -417,11 +416,9 @@ publication tests retain that boundary's existing acceptance scope.
 
 The sparse-tool availability fixture installs exactly packaging, coverage and PyYAML from the verified wheel cache. `make prepare-test-wheels` downloads a missing original artefact through its pinned HTTPS URL and checks every wheel digest, including existing cached files. Symbolic wheel paths and corrupt cached bytes are refused. This prepares an intentionally incomplete graph for refusal tests; it does not qualify that graph as the complete development environment.
 
-
 The dedicated tests/test_static_security.py boundary runs actual Make and the configured native scanner on clean source and a known assert finding, including inline/received INI suppression attempts. Its public finite-plan case uses genuine configured Bandit and 17 explicit harmless children solely for orchestration; this does not execute or qualify the other native tools.
 
-
-Current native Python collection covers tools, tests and the enrolled src/spike_log namespace. The exact empty py.typed marker is data and has its own ownership notice. Python outside those roots, hidden source path components and uppercase Python extensions refuse as scan_incomplete; adding another runtime, example root or language requires native gate enrollment in the same change. Required Ruff lint, format and documentation checks ignore received Git exclusions: a received ignore rule cannot hide maintained source from those native roles, Make quality or the corresponding hooks.
+Current native Python collection covers tools, tests and the enrolled src/spike_log namespace. The exact empty py.typed marker is data and has its own ownership notice. Python outside those roots, hidden source path components and uppercase Python extensions refuse as scan_incomplete; adding another runtime, example root or language requires native gate enrolment in the same change. Required Ruff lint, format and documentation checks ignore received Git exclusions: a received ignore rule cannot hide maintained source from those native roles, Make quality or the corresponding hooks.
 
 The inventory and dependency checks use the same exact reviewed Poetry builder, project metadata, source package and typed-marker includes. Extra package files, dependencies, altered namespaces/build hooks and private include paths remain refused. This source/configuration check is separate from actual wheel-content and installed-consumer checks, full native qualification, release and publication.
 
@@ -503,7 +500,6 @@ content and `LicenseRef-PyPI-Metadata` as the licence.
 
 ::: local_scaffold.provenance_cli
 
-
 ### Prepare a complete prospective source snapshot
 
 From the installed hash-locked environment, run:
@@ -572,7 +568,6 @@ bytes used by the fixed lock. A changed, removed or additional direct declaratio
 refuses before a candidate or capture directory is created. Direct-input changes
 need their lock, provenance and source bindings reviewed together.
 
-
 ## Local wheel source records
 
 The independently bound provenance baseline selects a local source with
@@ -591,7 +586,7 @@ same complete independently selected graph, interpreter and lock bindings.
 The original v1 registry snapshots remain registry-only. Neither version
 changes the expected graph or admits another installed distribution.
 
-The command accepts `--artifacts` for the explicit input-file root and
+The command accepts `--artefacts` for the explicit input-file root and
 `--owner-source` for the owning source tree. Make forwards these as
 `PROVENANCE_ARTIFACTS` and `PROVENANCE_OWNER_SOURCE`. Descriptor paths select
 bounded input bytes, never executable callbacks, imports or network locations.
@@ -642,14 +637,14 @@ modules, combines all coverage data and applies the 100% threshold once
 Actions cache. The local default of `make test` is serial and runs the whole
 suite.
 
-For `make test`, set `LOCAL_SOURCE_ARTIFACTS`, `LOCAL_SOURCE_INPUTS` and
+For `make test`, set `LOCAL_SOURCE_ARTEFACTS`, `LOCAL_SOURCE_INPUTS` and
 `LOCAL_SOURCE_OWNER` when the supplied inputs use other locations. They default
 to the repository root and `.tool-cache/environment-inputs`. The owner
 source is explicitly selected by `ENVIRONMENT_OWNER_SOURCE` or
 `LOCAL_SOURCE_OWNER`; it is never inferred from received inputs. Keep the supplied input files and
-`TEST_BASETEMP` beneath `LOCAL_SOURCE_ARTIFACTS`; the owner tree is selected
+`TEST_BASETEMP` beneath `LOCAL_SOURCE_ARTEFACTS`; the owner tree is selected
 separately. Direct pytest invocation uses the corresponding environment
-variables `SPIKE_LOG_TEST_ARTIFACTS`, `SPIKE_LOG_TEST_LOCAL_INPUTS` and
+variables `SPIKE_LOG_TEST_ARTEFACTS`, `SPIKE_LOG_TEST_LOCAL_INPUTS` and
 `SPIKE_LOG_TEST_OWNER_SOURCE`.
 
 The input directory preserves these original bytes under portable leaf names:
@@ -692,11 +687,10 @@ Redirects and other statuses remain unavailable; they do not select another
 scheme, host or metadata source. Connections close on success and failure,
 while the existing inclusive capture deadline and raw-response bounds remain.
 
-
 ## Environment input readiness
 
 The stdlib-only `tools/check_environment_inputs.py` command runs before the
-development environment exists. Its required data arguments are `--artifacts`,
+development environment exists. Its required data arguments are `--artefacts`,
 `--owner-source` and `--environment`. `--root` selects inspected project data;
 it never selects executable modules. `--max-input-bytes` is a positive integer
 no greater than 134217728. `--json` selects the standard seven-field diagnostic.
@@ -738,9 +732,8 @@ the public API/CLI and actual Make commands. It checks unchanged destination
 trees on both successful reads and refusals. For a targeted run, supply
 SPIKE_LOG_TEST_LOCAL_INPUTS and SPIKE_LOG_TEST_OWNER_SOURCE as described under
 local source fixtures, plus SPIKE_LOG_TEST_ENVIRONMENT_SOURCE containing the
-four exact frozen project inputs. SPIKE_LOG_TEST_ARTIFACTS retains its existing
+four exact frozen project inputs. SPIKE_LOG_TEST_ARTEFACTS retains its existing
 artefact-root meaning. Missing required originals remain failures.
-
 
 ## Committed local producer qualification
 
@@ -754,7 +747,7 @@ Supply the complete flat original input directory at
 `.tool-cache/environment-inputs`. The dependency guard validates both local
 wheel digests, their exact lock hashes, complete RECORD and actual installed
 member bytes from this trusted cache. It refuses a WIP local source. Explicit
-source reproduction still requires `--artifacts` and `--owner-source`;
+source reproduction still requires `--artefacts` and `--owner-source`;
 those roots never come from received descriptors. Committed reproduction reads
 the complete native Git tree under a shared deadline, disables executable
 callbacks and replacement objects, and checks every verified original source

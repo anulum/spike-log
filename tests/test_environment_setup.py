@@ -75,9 +75,9 @@ def test_sparse_environment_installs_only_selected_shared_producers(tmp_path: Pa
     ]
     wheels = []
     for record in records:
-        artifact = record["source_artifact"]
-        wheel = INPUTS / artifact["filename"]
-        assert hashlib.sha256(wheel.read_bytes()).hexdigest() == artifact["sha256"]
+        artefact = record["source_artifact"]
+        wheel = INPUTS / artefact["filename"]
+        assert hashlib.sha256(wheel.read_bytes()).hexdigest() == artefact["sha256"]
         wheels.append(wheel)
     python = producer_environment(tmp_path / "environment", wheels)
     result = subprocess.run(
@@ -123,7 +123,7 @@ def test_cold_bootstrap_creates_the_complete_locked_environment(inputs: Environm
             "--no-print-directory",
             "environment",
             "BASE_PYTHON=" + sys.executable,
-            f"ENVIRONMENT_INPUTS={inputs.artifacts}",
+            f"ENVIRONMENT_INPUTS={inputs.artefacts}",
             f"ENVIRONMENT_OWNER_SOURCE={inputs.owner}",
             f"UV_CACHE_DIR={SOURCE / '.tool-cache/uv-cache'}",
         ],

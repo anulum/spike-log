@@ -24,11 +24,11 @@ SHARD_PLAN := .tool-cache/shard-plan
 SHARD_TIMINGS := .tool-cache/shard-timings/timings.json
 SHARD_REPORTS := .tool-cache/shard-reports
 SHARD_COVERAGE := .tool-cache/shard-coverage
-LOCAL_SOURCE_ARTIFACTS ?= .
+LOCAL_SOURCE_ARTEFACTS ?= .
 LOCAL_SOURCE_INPUTS ?= .tool-cache/environment-inputs
 LOCAL_SOURCE_OWNER ?= $(ENVIRONMENT_OWNER_SOURCE)
 
-export SPIKE_LOG_TEST_ARTIFACTS := $(abspath $(LOCAL_SOURCE_ARTIFACTS))
+export SPIKE_LOG_TEST_ARTEFACTS := $(abspath $(LOCAL_SOURCE_ARTEFACTS))
 export SPIKE_LOG_TEST_LOCAL_INPUTS := $(abspath $(LOCAL_SOURCE_INPUTS))
 export SPIKE_LOG_TEST_OWNER_SOURCE := $(abspath $(LOCAL_SOURCE_OWNER))
 

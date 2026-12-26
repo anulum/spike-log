@@ -112,7 +112,6 @@ assert (
 
 ::: spike_log.logical_records
 
-
 ## Container integrity components
 
 The package also exposes the container's five digest calculations.

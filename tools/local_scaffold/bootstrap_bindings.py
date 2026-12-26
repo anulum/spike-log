@@ -11,7 +11,7 @@
 from typing import Final
 
 PYTHON_VERSION: Final = "3.13.18"
-MAX_ARTIFACT_BYTES: Final = 20_000_000
+MAX_ARTEFACT_BYTES: Final = 20_000_000
 
 SOURCE_PINS: Final = {
     "requirements-dev.in": "571782d3fba73f982a2a11b8d0fdbd0c84ade407713070823e5da4a3061d9514",

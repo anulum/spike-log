@@ -26,7 +26,7 @@ class _Arguments(argparse.Namespace):
     """Retain only the explicit operator selections."""
 
     root: str
-    artifacts: str
+    artefacts: str
     timeout: float
     json: bool
 
@@ -69,19 +69,19 @@ def main(arguments: list[str] | None = None) -> Exit:
     json_mode = "--json" in (sys.argv[1:] if arguments is None else arguments)
     parser = _Parser(add_help=False, allow_abbrev=False)
     parser.add_argument("--root", default=".")
-    parser.add_argument("--artifacts", required=True)
+    parser.add_argument("--artefacts", required=True)
     parser.add_argument("--timeout", type=float, default=60.0)
     parser.add_argument("--json", action="store_true")
     parsed = _Arguments()
     try:
         parser.parse_args(arguments, namespace=parsed)
         if not (
-            parsed.artifacts
+            parsed.artefacts
             and math.isfinite(parsed.timeout)
             and 0 < parsed.timeout <= MAX_TIMEOUT_SECONDS
         ):
             raise Fault("configuration_invalid", exit_code=4)
-        acquire(root_directory(parsed.root), parsed.artifacts, parsed.timeout)
+        acquire(root_directory(parsed.root), parsed.artefacts, parsed.timeout)
     except Fault as fault:
         report.observe(fault)
     return report.emit(json_mode)

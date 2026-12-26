@@ -28,7 +28,6 @@ DVS columns and source-native APS/IMU/trigger/external bytes remain distinct. An
 
 The production surfaces are record, replay, inspect, verify and slice. Each exists with its producer and consumer boundaries, strict checks, dedicated tests and [documentation](docs/native-payloads.md#installed-recording-commands), and none is qualified. Recording reads a retained simulator observation; the file-conversion and hardware capture lanes have no adapter, and partial recovery is not implemented.
 
-
 A timed event population and a typed metadata population have separate counts. A known auxiliary codec may carry nonempty metadata with zero timed records; that chunk and its index row retain null tick bounds. It uses a separate metadata hash domain with no signed tick fields. Timed chunks keep their existing framing and actual tick extrema. Both kinds contribute to the index, integrity chain and total chunk count. Slicing preserves or explicitly transforms required metadata through the selected codec, otherwise it refuses.
 
 The `.slog` transport binds its exact ordered raw bytes, including real chunk offsets. Its enclosing evidence manifest references those raw bytes; signing applies to that manifest. Converting the container to a different JSON serialisation would change its identity. Earlier format-conversion layout and codec sources are explicit inputs; generic evidence validation does not establish their numerical or source semantics.

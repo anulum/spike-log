@@ -77,7 +77,7 @@ After readiness, the target extracts the exact uv executable from its selected
 wheel and verifies its digest. It installs the locked pip and Poetry builders,
 then the complete hash-required development graph with `--no-index` and
 `--find-links` pointing only at the selected artefact directory. It runs native
-`uv pip check` afterward. There is no registry fallback for local packages.
+`uv pip check` afterwards. There is no registry fallback for local packages.
 Hardlink installation uses the configured shared uv cache; the cache and
 environment must share a filesystem. UV_CACHE_DIR selects the shared cache.
 
@@ -132,7 +132,6 @@ object or a reserialised JSON document. Preserve those original response bytes
 as regeneration inputs: a later response for the same version can differ.
 Installed dependency and licence fields retain their recorded source and
 ordering rather than being replaced with current registry values.
-
 
 ## Preserve source inputs when regenerating provenance
 

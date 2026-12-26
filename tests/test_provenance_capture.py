@@ -50,7 +50,7 @@ def test_actual_capture_then_make_offline_reuse(repository_scratch: Callable[[st
             name,
             "--mode",
             "capture",
-            "--artifacts",
+            "--artefacts",
             str(INPUTS),
             "--owner-source",
             str(OWNER),

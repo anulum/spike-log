@@ -63,11 +63,11 @@ def test_cohort_mismatch_refuses(reproduction_root: Path, source_cohort: Path, c
     assert not (reproduction_root / ".tool-cache/candidate.json").exists()
 
 
-@pytest.mark.parametrize("change", ["wrong-version", "missing-artifact", "artifact-size"])
+@pytest.mark.parametrize("change", ["wrong-version", "missing-artefact", "artefact-size"])
 def test_changed_registry_record_refuses(
     reproduction_root: Path, source_cohort: Path, change: str
 ) -> None:
-    """A byte-bound response still needs the selected package/artifact semantics."""
+    """A byte-bound response still needs the selected package/artefact semantics."""
     index_path = source_cohort / "inputs.json"
     index = json.loads(index_path.read_bytes())
     selected = index["packages"][0]
@@ -75,13 +75,13 @@ def test_changed_registry_record_refuses(
     response = json.loads(path.read_bytes())
     if change == "wrong-version":
         response["info"]["version"] = "0"
-    elif change == "missing-artifact":
+    elif change == "missing-artefact":
         response["urls"] = []
     else:
         baseline = json.loads((reproduction_root / "dependency-provenance.json").read_bytes())
         filename = baseline["packages"][0]["source_artifact"]["filename"]
-        artifact = next(row for row in response["urls"] if row["filename"] == filename)
-        artifact["size"] += 1
+        artefact = next(row for row in response["urls"] if row["filename"] == filename)
+        artefact["size"] += 1
     path.write_text(json.dumps(response) + "\n")
     selected["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
     index_path.write_text(json.dumps(index) + "\n")
@@ -107,7 +107,7 @@ def test_missing_response_is_unavailable(reproduction_root: Path, source_cohort:
     assert cast(list[dict[str, Json]], result["reasons"])[0]["code"] == "input_unavailable"
 
 
-@pytest.mark.parametrize("change", ["record-value-type", "response-array", "artifact-digests"])
+@pytest.mark.parametrize("change", ["record-value-type", "response-array", "artefact-digests"])
 def test_invalid_cohort_shapes(reproduction_root: Path, source_cohort: Path, change: str) -> None:
     """Supported JSON shapes remain mandatory after their raw bytes are bound."""
     index_path = source_cohort / "inputs.json"
@@ -123,8 +123,8 @@ def test_invalid_cohort_shapes(reproduction_root: Path, source_cohort: Path, cha
         else:
             baseline = json.loads((reproduction_root / "dependency-provenance.json").read_bytes())
             filename = baseline["packages"][0]["source_artifact"]["filename"]
-            artifact = next(row for row in response["urls"] if row["filename"] == filename)
-            artifact["digests"] = []
+            artefact = next(row for row in response["urls"] if row["filename"] == filename)
+            artefact["digests"] = []
         path.write_text(json.dumps(response) + "\n")
         entry["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
     index_path.write_text(json.dumps(index) + "\n")

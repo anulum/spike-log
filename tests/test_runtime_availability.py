@@ -33,10 +33,10 @@ def partial_tool_python(tmp_path_factory: pytest.TempPathFactory) -> Path:
     assert len(records) == 3
     wheels = []
     for record in records:
-        artifact = record["source_artifact"]
-        wheel = SOURCE / ".tool-cache/wheelhouse" / artifact["filename"]
+        artefact = record["source_artifact"]
+        wheel = SOURCE / ".tool-cache/wheelhouse" / artefact["filename"]
         assert wheel.is_file() and not wheel.is_symlink()
-        assert hashlib.sha256(wheel.read_bytes()).hexdigest() == artifact["sha256"]
+        assert hashlib.sha256(wheel.read_bytes()).hexdigest() == artefact["sha256"]
         wheels.append(str(wheel))
     python = producer_environment(directory, [Path(wheel) for wheel in wheels])
     observed = subprocess.run(

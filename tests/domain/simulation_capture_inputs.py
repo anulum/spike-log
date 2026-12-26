@@ -199,8 +199,8 @@ def retained_capture(
         "ticks_per_second": "1000" if layout == "neuron_by_step_matrix" else "1",
         "origin_ticks": str(_TICK_ORIGIN),
         "source_unit": profile.source_unit,
-        "clock_identity": "modeled-simulation-clock",
-        "clock_uncertainty": {"state": "unavailable", "reason": "modeled time has no clock"},
+        "clock_identity": "modelled-simulation-clock",
+        "clock_uncertainty": {"state": "unavailable", "reason": "modelled time has no clock"},
     }
     timebase_ref = keep(finish("timebase", timebase), _JSON)
     configuration = keep(canonical({"network": "two-unit feedforward", "seed": "7"}), _JSON)
@@ -217,7 +217,7 @@ def retained_capture(
         finish(
             "law",
             {
-                "selection": mapping(keep(b"time law: one modeled step")),
+                "selection": mapping(keep(b"time law: one modelled step")),
                 "correction": mapping(keep(b"time law correction: none")),
             },
         ),
@@ -384,7 +384,7 @@ def retained_capture(
                     "evidence_maturity": "simulated",
                     "validation": {"status": "not_claimed"},
                     "verdict": "not_evaluated",
-                    "limitations": ["modeled time only"],
+                    "limitations": ["modelled time only"],
                 }
             ]
         },

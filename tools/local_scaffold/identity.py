@@ -211,7 +211,7 @@ NATIVE_FILE_PURPOSES: Final = {
     "src/spike_log/container/manifest.py": "SPIKE-LOG — detached manifest binding",
     "src/spike_log/container/native.py": "SPIKE-LOG — native payload verification",
     "src/spike_log/container/reader.py": "SPIKE-LOG — ordered wire inspection",
-    "src/spike_log/container/record_artifacts.py": "SPIKE-LOG — verified recording receipts",
+    "src/spike_log/container/record_artefacts.py": "SPIKE-LOG — verified recording receipts",
     "src/spike_log/container/recording.py": "SPIKE-LOG — simulator record publication",
     "src/spike_log/container/replay.py": "SPIKE-LOG — bounded logical replay",
     "src/spike_log/container/schedule.py": "SPIKE-LOG — exact replay scheduling",

@@ -24,7 +24,7 @@ class _Arguments(argparse.Namespace):
     """Retain only the explicit operator data selections."""
 
     root: str
-    artifacts: str
+    artefacts: str
     owner_source: str
     environment: str
     max_input_bytes: int
@@ -67,7 +67,7 @@ def main(arguments: list[str] | None = None) -> Exit:
     json_mode = "--json" in (sys.argv[1:] if arguments is None else arguments)
     parser = _Parser(add_help=False, allow_abbrev=False)
     parser.add_argument("--root", default=".")
-    parser.add_argument("--artifacts", required=True)
+    parser.add_argument("--artefacts", required=True)
     parser.add_argument("--owner-source", required=True)
     parser.add_argument("--environment", required=True)
     parser.add_argument("--max-input-bytes", type=int, default=MAX_TREE)
@@ -75,11 +75,11 @@ def main(arguments: list[str] | None = None) -> Exit:
     parsed = _Arguments()
     try:
         parser.parse_args(arguments, namespace=parsed)
-        if not parsed.artifacts or not parsed.owner_source:
+        if not parsed.artefacts or not parsed.owner_source:
             raise Fault("input_unavailable", "environment-inputs", 3)
         verify(
             root_directory(parsed.root),
-            root_directory(parsed.artifacts),
+            root_directory(parsed.artefacts),
             root_directory(parsed.owner_source),
             parsed.environment,
             max_input_bytes=parsed.max_input_bytes,

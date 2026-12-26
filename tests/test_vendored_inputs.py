@@ -104,10 +104,10 @@ def test_locks_and_provenance_pin_the_vendored_wheels() -> None:
         ("rfc8785", "rfc8785-0.1.4+emt.1-py3-none-any.whl"),
     ):
         digest = hashlib.sha256((VENDORED / filename).read_bytes()).hexdigest()
-        artifact = cast(
+        artefact = cast(
             dict[str, Json], next(p for p in packages if p["name"] == name)["source_artifact"]
         )
-        assert (artifact["filename"], artifact["sha256"]) == (filename, digest)
+        assert (artefact["filename"], artefact["sha256"]) == (filename, digest)
         for lock in ("requirements-dev.txt", "requirements-runtime.txt"):
             assert "--hash=sha256:" + digest in (SOURCE / lock).read_text(encoding="utf-8")
     lock_digest = hashlib.sha256((SOURCE / "requirements-dev.txt").read_bytes()).hexdigest()

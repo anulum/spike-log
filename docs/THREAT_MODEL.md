@@ -43,7 +43,7 @@ Required Python quality collection covers the admitted tools and tests
 roots. Out-of-root, hidden, case-mismatched, native-skipped and stub-shadowed
 implementation populations cannot silently obtain complete collection.
 Introducing a runtime, language or generated interface requires matching native
-gate enrollment. Unknown inspected language surfaces remain unqualified.
+gate enrolment. Unknown inspected language surfaces remain unqualified.
 
 Received Git exclusions cannot hide source from required Ruff lint, format or
 documentation checks. Native Ruff exclusions use the same declared private
@@ -58,7 +58,6 @@ change its fixed policy; local hashes and process leases do not provide a
 sandbox or remote attestation against that party.
 
 Received-file reads hold every parent directory open and open each subsequent component relative to its descriptor with O_NOFOLLOW. A parent replaced by a symbolic link before it is opened is refused; substitution after opening retains the original directory binding. The final input is opened nonblocking with O_NOFOLLOW, checked as a regular file and bounded both before and after reading. These checks prevent pathname redirection through replaced parents; they do not provide a snapshot against in-place changes to an admitted regular file.
-
 
 ## Registry snapshots and prospective manifests
 

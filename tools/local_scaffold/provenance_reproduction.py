@@ -30,7 +30,7 @@ def package_record(
     original: dict[str, Json],
     sources: SourceResponses,
     *,
-    artifacts: Path | None = None,
+    artefacts: Path | None = None,
     owner: Path | None = None,
 ) -> dict[str, Json]:
     """Rebuild one record from installed bytes and its selected source evidence.
@@ -42,7 +42,7 @@ def package_record(
     sources : SourceResponses
         Verified source responses indexed by canonical package name. The selected
         package must be present; a capture may supply only that record.
-    artifacts : Path | None
+    artefacts : Path | None
         Independently chosen local artefact root; required for local wheel records.
     owner : Path | None
         Independently chosen owning source tree; required for local wheel records.
@@ -66,7 +66,7 @@ def package_record(
         kind = original["source_kind"]
         if not isinstance(kind, str) or kind not in LOCAL_KINDS:
             raise Fault("configuration_invalid", "local-source", 4)
-        if artifacts is None or owner is None:
+        if artefacts is None or owner is None:
             raise Fault("input_unavailable", "local-source", 3)
         name = original.get("name")
         if not isinstance(name, str):
@@ -74,7 +74,7 @@ def package_record(
         if name not in sources:
             raise Fault("input_unavailable", "local-source", 3)
         digest, response = sources[name]
-        return local_record(original, digest, response, artifacts=artifacts, owner=owner)
+        return local_record(original, digest, response, artefacts=artefacts, owner=owner)
     name = cast(str, original["name"])
     version = cast(str, original["version"])
     digest, response = sources[name]
@@ -87,11 +87,11 @@ def package_record(
         or not isinstance(urls, list)
     ):
         raise Fault("source_identity_mismatch", name)
-    artifact = cast(dict[str, Json], original["source_artifact"])
+    artefact = cast(dict[str, Json], original["source_artifact"])
     matches = [
         entry
         for entry in urls
-        if isinstance(entry, dict) and entry.get("filename") == artifact["filename"]
+        if isinstance(entry, dict) and entry.get("filename") == artefact["filename"]
     ]
     if len(matches) != 1:
         raise Fault("source_identity_mismatch", name)
@@ -99,14 +99,14 @@ def package_record(
     hashes = selected.get("digests")
     if not isinstance(hashes, dict):
         raise Fault("configuration_invalid", name, 4)
-    reconstructed_artifact: dict[str, Json] = {
+    reconstructed_artefact: dict[str, Json] = {
         "bytes": selected.get("size"),
         "filename": selected.get("filename"),
         "kind": selected.get("packagetype"),
         "sha256": hashes.get("sha256"),
         "url": selected.get("url"),
     }
-    if reconstructed_artifact != artifact:
+    if reconstructed_artefact != artefact:
         raise Fault("source_identity_mismatch", name)
     distribution = importlib.metadata.distribution(name)
     metadata = distribution.read_text("METADATA")
@@ -135,7 +135,7 @@ def package_record(
             if value.startswith("License ::")
         ],
         license_files=licences,
-        source_artifact=reconstructed_artifact,
+        source_artifact=reconstructed_artefact,
     )
     return result
 
@@ -147,7 +147,7 @@ def reproduce(
     *,
     output: str | None = None,
     reference: str = "dependency-provenance.json",
-    artifacts: Path | None = None,
+    artefacts: Path | None = None,
     owner: Path | None = None,
 ) -> None:
     """Generate a separate candidate or compare the complete reconstructed manifest.
@@ -165,7 +165,7 @@ def reproduce(
     reference : str
         Root-relative comparison manifest, defaulting to the current repository baseline.
 
-    artifacts : Path | None
+    artefacts : Path | None
         Explicit local artefact root, defaulting to the independently selected input root.
     owner : Path | None
         Explicit source owner root; missing local sources refuse rather than querying a registry.
@@ -187,7 +187,7 @@ def reproduce(
     packages = cast(list[dict[str, Json]], original["packages"])
     result = original.copy()
     result["packages"] = [
-        package_record(record, sources, artifacts=artifacts or inputs, owner=owner)
+        package_record(record, sources, artefacts=artefacts or inputs, owner=owner)
         for record in packages
     ]
     if output is None:

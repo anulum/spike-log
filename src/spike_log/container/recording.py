@@ -29,7 +29,7 @@ from .framing import Chunk, WireLimits
 from .local_input import read_file
 from .manifest import DetachedBinding, _bind_manifest, _raw_payload_reference
 from .native import NativeSelection, TimedEvent, _verify_native
-from .record_artifacts import _json_bytes, _manifest, _receipt, _RecordingObjects, _store_new
+from .record_artefacts import _json_bytes, _manifest, _receipt, _RecordingObjects, _store_new
 from .sim_capture import Capture, prepare_capture
 from .sim_observation import document
 from .writer import write_container

@@ -96,7 +96,7 @@ def package_record(
     digest: str,
     response: dict[str, Json],
     *,
-    artifacts: Path,
+    artefacts: Path,
     owner: Path,
 ) -> dict[str, Json]:
     """Reconstruct a local record from its complete original wheel/source evidence.
@@ -110,7 +110,7 @@ def package_record(
         SHA-256 of the original local-source response bytes.
     response : dict[str, Json]
         Closed input descriptors for the wheel, owner manifest and build evidence.
-    artifacts : Path
+    artefacts : Path
         Independently selected input root; descriptor paths never select code.
     owner : Path
         Independently selected owning source tree, read only.
@@ -172,7 +172,7 @@ def package_record(
         or len(response["build_inputs"]) != len(source["build_inputs"])
     ):
         raise Fault("configuration_invalid", name, 4)
-    manifest_bytes = _reference(artifacts, response["owner_manifest"], source["manifest"])
+    manifest_bytes = _reference(artefacts, response["owner_manifest"], source["manifest"])
     manifest = parse_json(manifest_bytes, name)
     if not isinstance(manifest, dict) or not isinstance(manifest.get("files"), list):
         raise Fault("configuration_invalid", name, 4)
@@ -195,19 +195,19 @@ def package_record(
     if source["state"] == "committed":
         verify_committed_source(owner, manifest, source_files)
     for reference, expected in zip(response["build_inputs"], source["build_inputs"], strict=True):
-        _reference(artifacts, reference, expected)
+        _reference(artefacts, reference, expected)
     wheel = response["wheel"]
-    artifact = original["source_artifact"]
+    artefact = original["source_artifact"]
     if (
         not isinstance(wheel, dict)
         or set(wheel) != {"path", "bytes", "sha256"}
         or not isinstance(wheel["path"], str)
-        or not isinstance(artifact, dict)
+        or not isinstance(artefact, dict)
     ):
         raise Fault("configuration_invalid", name, 4)
-    _reference(artifacts, wheel, {key: artifact.get(key) for key in ("bytes", "sha256")})
-    wheel_path = relative_path(artifacts, wheel["path"])
-    if wheel_path.name != artifact.get("filename"):
+    _reference(artefacts, wheel, {key: artefact.get(key) for key in ("bytes", "sha256")})
+    wheel_path = relative_path(artefacts, wheel["path"])
+    if wheel_path.name != artefact.get("filename"):
         raise Fault("source_identity_mismatch", name)
     try:
         distribution = importlib.metadata.distribution(name)
@@ -221,7 +221,7 @@ def package_record(
     if distribution.version != original["version"]:
         raise Fault("source_identity_mismatch", name)
     members = wheel_members(
-        wheel_path.parent, artifact, distribution, namespace=source["product_namespace"]
+        wheel_path.parent, artefact, distribution, namespace=source["product_namespace"]
     )
     namespace = source["product_namespace"] + "/"
     product = {path: data for path, data in members.items() if path.startswith(namespace)}

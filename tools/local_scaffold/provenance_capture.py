@@ -27,7 +27,7 @@ def capture(
     report: Report,
     *,
     budget: float = LEAF_SECONDS,
-    artifacts: Path | None = None,
+    artefacts: Path | None = None,
     owner: Path | None = None,
 ) -> None:
     """Own one complete capture worker and its inclusive execution deadline.
@@ -43,7 +43,7 @@ def capture(
     budget : float
         Positive finite inclusive execution/cleanup seconds, at most LEAF_SECONDS.
 
-    artifacts : Path | None
+    artefacts : Path | None
         Explicit local artefact root for prepared-source revalidation.
     owner : Path | None
         Explicit owner tree, passed only as data to the fixed worker.
@@ -71,7 +71,7 @@ def capture(
             program,
             os.path.abspath(root),
             name,
-            os.path.abspath(artifacts) if artifacts is not None else "",
+            os.path.abspath(artefacts) if artefacts is not None else "",
             os.path.abspath(owner) if owner is not None else "",
         ],
         tools.parent,

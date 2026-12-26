@@ -41,7 +41,7 @@ def check_local_dependency(record: dict[str, Json], lock: str, report: Report) -
     remain separate required qualification operations. Cached bytes cannot renew
     them, select an owner root or manufacture publisher metadata.
     """
-    name, kind, source, artifact = (
+    name, kind, source, artefact = (
         record.get(key) for key in ("name", "source_kind", "owner_source", "source_artifact")
     )
     if (
@@ -53,12 +53,12 @@ def check_local_dependency(record: dict[str, Json], lock: str, report: Report) -
         or not isinstance(source, dict)
         or source.get("state") != "committed"
         or not isinstance(source.get("product_namespace"), str)
-        or not isinstance(artifact, dict)
-        or set(artifact) != {"filename", "bytes", "sha256", "kind"}
+        or not isinstance(artefact, dict)
+        or set(artefact) != {"filename", "bytes", "sha256", "kind"}
     ):
         report.add("dependency_alignment.wrong-producer", "dependency-provenance.json")
         return
-    if "--hash=sha256:" + str(artifact.get("sha256")) not in lock:
+    if "--hash=sha256:" + str(artefact.get("sha256")) not in lock:
         report.add("dependency_alignment.missing-hash", "requirements-dev.txt")
         return
     try:
@@ -67,7 +67,7 @@ def check_local_dependency(record: dict[str, Json], lock: str, report: Report) -
         raise Fault("dependency_alignment.wrong-producer", "dependency-provenance.json") from error
     wheel_members(
         relative_path(trusted_root(), ".tool-cache/environment-inputs"),
-        artifact,
+        artefact,
         distribution,
         namespace=cast(str, source["product_namespace"]),
     )

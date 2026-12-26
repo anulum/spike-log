@@ -161,24 +161,24 @@ EXPECTED_GRAPH: Final = {
 NATIVE_TOOLS: Final = [
     {
         "role": "actionlint",
-        "artifact_url": "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz",
-        "artifact_sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
+        "artefact_url": "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz",
+        "artefact_sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
         "bytes": 2353908,
         "binary_relative_path": ".tool-cache/native/actionlint/actionlint",
         "binary_sha256": "c872d6db8c6bf83a8eaa704fc93999f027d55dffbc63b8a6abdccb47df5f4cd4",
     },
     {
         "role": "gitleaks",
-        "artifact_url": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz",
-        "artifact_sha256": "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb",
+        "artefact_url": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz",
+        "artefact_sha256": "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb",
         "bytes": 8230402,
         "binary_relative_path": ".tool-cache/native/gitleaks/gitleaks",
         "binary_sha256": "88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509",
     },
     {
         "role": "codeql",
-        "artifact_url": "https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.7/codeql-bundle-python-linux64.tar.zst",
-        "artifact_sha256": "b64de518545115d428d2acce0f500bf9e34e29f29f92c782863cce59e4f290e8",
+        "artefact_url": "https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.7/codeql-bundle-python-linux64.tar.zst",
+        "artefact_sha256": "b64de518545115d428d2acce0f500bf9e34e29f29f92c782863cce59e4f290e8",
         "bytes": 111376644,
         "binary_relative_path": ".tool-cache/native/codeql/codeql/codeql",
         "binary_sha256": "4cc0b30cb027a9e162bb7b2ae71a8de688ba5cb71b06fa46e5903d538e5e119c",
@@ -199,7 +199,7 @@ DOCUMENTATION_TEMPLATE_SHA256: Final = (
 )
 
 DOCUMENTATION_FRAGMENT_HOOK_SHA256: Final = (
-    "c441ee5f921ab848051ffac7dd276fbb2888f8e1322776f9aec175fd7349e61c"
+    "9f5a4b3b57e4f27eea4c959ce4f1cc2f32da13c520ef795a8ff92d1b3f9e9cc2"
 )
 
 

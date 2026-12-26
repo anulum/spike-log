@@ -139,7 +139,7 @@ def test_genuine_missing_worker_is_unavailable(
         ".tool-cache/inputs",
         "--mode",
         "capture",
-        "--artifacts",
+        "--artefacts",
         str(INPUTS),
         "--owner-source",
         str(OWNER),

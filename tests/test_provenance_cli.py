@@ -37,9 +37,9 @@ __all__ = ["reproduction_root", "source_cohort"]
         ["--inputs", ".", "--output", "candidate.json"],
         ["--inputs", ".", "--mode", "generate", "--output", "candidate.json", "--reference", "x"],
         ["--inputs", ".", "--unknown-option"],
-        ["--inputs", ".", "--artifacts", ""],
+        ["--inputs", ".", "--artefacts", ""],
         ["--inputs", ".", "--owner-source", ""],
-        ["--inputs", ".", "--artifacts", ".", "--artifacts", "."],
+        ["--inputs", ".", "--artefacts", ".", "--artefacts", "."],
         ["--inputs", ".", "--owner-source", ".", "--owner-source", "."],
         ["--inputs", ".", "--mode", "capture", "--output", "candidate.json"],
         ["--inputs", ".", "--mode", "capture", "--reference", "candidate.json"],
@@ -73,7 +73,7 @@ def test_invalid_cli_options(arguments: list[str]) -> None:
 
 
 def test_public_function_invalid_invocation() -> None:
-    """The public Python entry point preserves maintained invocation behavior."""
+    """The public Python entry point preserves maintained invocation behaviour."""
     from reproduce_dependency_provenance import main
 
     assert main(["--json"]) == 4
@@ -252,7 +252,7 @@ def test_explicit_local_roots_keep_complete_registry_generation(
             "generate",
             "--output",
             output,
-            "--artifacts",
+            "--artefacts",
             str(INPUTS),
             "--owner-source",
             str(OWNER),

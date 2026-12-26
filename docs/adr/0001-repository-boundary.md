@@ -18,7 +18,6 @@ SPIKE-LOG owns the `.slog` recording/replay container and record, replay, inspec
 
 Capture uses an existing immutable plan; output containers and final results follow in acyclic order. Slices and partial recovery are new identities. Requested replay timing is not a physical guarantee. Shared evidence primitives are consumed through their genuine installed APIs instead of copied into the container product.
 
-
 Local tooling keeps four metadata-writing operations explicit: inventory,
 audit admission, registry-source snapshot and prospective provenance.
 Their outputs have separate owners and purposes. Offline verification does

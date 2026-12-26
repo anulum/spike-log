@@ -27,7 +27,7 @@ from evidence_manifest_toolkit.offline import OfflineStore, decode_registry
 from spike_log.cli.main import main
 from spike_log.container.capture_window import CaptureWindow
 from spike_log.container.framing import Chunk
-from spike_log.container.record_artifacts import _RecordingObjects
+from spike_log.container.record_artefacts import _RecordingObjects
 from spike_log.container.recording import CaptureFiles, record_simulation
 from spike_log.container.selection_wire import selection_bytes
 from spike_log.container.writer import write_container

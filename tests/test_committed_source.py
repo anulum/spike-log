@@ -51,7 +51,7 @@ def test_actual_committed_source_and_both_complete_local_records() -> None:
         digest = hashlib.sha256(raw).hexdigest()
         assert digest == record["source_input_sha256"]
         actual = package_record(
-            record, {record["name"]: (digest, json.loads(raw))}, artifacts=INPUTS, owner=OWNER
+            record, {record["name"]: (digest, json.loads(raw))}, artefacts=INPUTS, owner=OWNER
         )
         assert actual == record
 

@@ -202,7 +202,7 @@ def test_immediate_replay_acknowledges_every_recorded_event(
 def test_timed_replay_delivers_within_its_schedule(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], timing: tuple[str, ...]
 ) -> None:
-    """Wait for each modeled offset within the selected budget and acknowledge every event."""
+    """Wait for each modelled offset within the selected budget and acknowledge every event."""
     capture, files, launch = _launched(tmp_path)
     output = tmp_path / "delivered"
     assert main(_replay(files, launch, output, *timing)) == 0
@@ -336,13 +336,13 @@ def test_a_refused_common_report_withholds_verification(
 def test_timed_replay_of_an_ordinal_capture_is_refused(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Refuse native timing for a capture whose source has no modeled-seconds timebase."""
+    """Refuse native timing for a capture whose source has no modelled-seconds timebase."""
     _, files, launch = _launched(tmp_path, "binary_channel")
     output = tmp_path / "delivered"
     timing = ("--mode", "native", "--max-schedule-ns", "1000000000000")
     assert main(_replay(files, launch, output, *timing)) == 2
     finding = _refusal(capsys)
-    assert finding["detail"] == "timed delivery requires the selected modeled-seconds timebase"
+    assert finding["detail"] == "timed delivery requires the selected modelled-seconds timebase"
     assert not output.exists()
 
 

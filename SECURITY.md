@@ -10,7 +10,7 @@ SPIKE-LOG — source and configuration provenance
 
 # Security
 
-Report suspected vulnerabilities privately to protoscience@anulum.li or [ANULUM contact](https://anulum.li/contact.html). Include a finite safe reproduction, affected command and source/lock identity. Do not publish credentials, keys, private recordings or personal data.
+Report suspected vulnerabilities privately to <protoscience@anulum.li> or [ANULUM contact](https://anulum.li/contact.html). Include a finite safe reproduction, affected command and source/lock identity. Do not publish credentials, keys, private recordings or personal data.
 
 Current supported scope is Linux with the locked Python 3.13 environment: the recording commands, the payload codecs and the local repository validation. Fixes go into the main branch and the next release. Diagnostic output is bounded and contains fixed authored reasons. Missing tooling, incomplete scans, interruptions and invalid provenance refuse acceptance. See [the threat model](docs/THREAT_MODEL.md) for residual risks and process ownership.
 

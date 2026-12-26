@@ -45,7 +45,7 @@ class EnvironmentInputs:
     ----------
     root : Path
         Source-identical tool checkout with the frozen proposed input files.
-    artifacts : Path
+    artefacts : Path
         Owned hardlinks to original artefacts; derivatives unlink before writing.
     owner : Path
         Independently supplied original owner tree.
@@ -54,7 +54,7 @@ class EnvironmentInputs:
     """
 
     root: Path
-    artifacts: Path
+    artefacts: Path
     owner: Path
     environment: Path
 
@@ -71,12 +71,12 @@ def inputs(tmp_path: Path) -> EnvironmentInputs:
         original = SOURCE_INPUTS / name
         assert hashlib.sha256(original.read_bytes()).hexdigest() == digest
         shutil.copyfile(original, root / name)
-    artifacts = tmp_path / "artifacts"
-    artifacts.mkdir()
+    artefacts = tmp_path / "artefacts"
+    artefacts.mkdir()
     for original in INPUTS.iterdir():
         assert original.is_file() and not original.is_symlink()
-        os.link(original, artifacts / original.name)
-    return EnvironmentInputs(root, artifacts, OWNER, root / ".venv")
+        os.link(original, artefacts / original.name)
+    return EnvironmentInputs(root, artefacts, OWNER, root / ".venv")
 
 
 def snapshot(root: Path) -> dict[str, tuple[str, bytes]]:
@@ -98,8 +98,8 @@ def arguments(inputs: EnvironmentInputs) -> list[str]:
     return [
         "--root",
         str(inputs.root),
-        "--artifacts",
-        str(inputs.artifacts),
+        "--artefacts",
+        str(inputs.artefacts),
         "--owner-source",
         str(inputs.owner),
         "--environment",
@@ -140,7 +140,7 @@ def test_public_api_and_actual_make_check_leave_all_state_unchanged(
             "--no-print-directory",
             "check-environment-inputs",
             "BASE_PYTHON=" + sys.executable,
-            "ENVIRONMENT_INPUTS=" + str(inputs.artifacts),
+            "ENVIRONMENT_INPUTS=" + str(inputs.artefacts),
             "ENVIRONMENT_OWNER_SOURCE=" + str(inputs.owner),
         ],
         cwd=inputs.root,
@@ -156,7 +156,7 @@ def test_public_api_and_actual_make_check_leave_all_state_unchanged(
 @pytest.mark.parametrize("target", ["environment", "prepare-uv", "check-environment-inputs"])
 @pytest.mark.parametrize("package", ["evidence-manifest-toolkit", "rfc8785"])
 @pytest.mark.parametrize("change", ["absent", "corrupt"])
-def test_actual_bootstrap_local_artifact_failure_precedes_every_write(
+def test_actual_bootstrap_local_artefact_failure_precedes_every_write(
     inputs: EnvironmentInputs, target: str, package: str, change: str
 ) -> None:
     """Missing or corrupt original local wheels stop real targets before UV or env writes."""
@@ -164,12 +164,12 @@ def test_actual_bootstrap_local_artifact_failure_precedes_every_write(
     selected = next(row for row in baseline["packages"] if row["name"] == package)[
         "source_artifact"
     ]
-    artifact = inputs.artifacts / selected["filename"]
-    original = INPUTS / artifact.name
+    artefact = inputs.artefacts / selected["filename"]
+    original = INPUTS / artefact.name
     digest = hashlib.sha256(original.read_bytes()).hexdigest()
-    artifact.unlink()
+    artefact.unlink()
     if change == "corrupt":
-        artifact.write_bytes(b"Actual corrupt selected wheel bytes.\n")
+        artefact.write_bytes(b"Actual corrupt selected wheel bytes.\n")
     before = snapshot(inputs.root)
     result = subprocess.run(
         [
@@ -177,7 +177,7 @@ def test_actual_bootstrap_local_artifact_failure_precedes_every_write(
             "--no-print-directory",
             target,
             "BASE_PYTHON=" + sys.executable,
-            "ENVIRONMENT_INPUTS=" + str(inputs.artifacts),
+            "ENVIRONMENT_INPUTS=" + str(inputs.artefacts),
             "ENVIRONMENT_OWNER_SOURCE=" + str(inputs.owner),
         ],
         cwd=inputs.root,
@@ -216,14 +216,14 @@ def test_full_selected_input_and_resource_failures(inputs: EnvironmentInputs, ch
     if change in {"missing-uv", "missing-builder"}:
         name = "uv" if change == "missing-uv" else "poetry-core"
         selected = next(row for row in baseline["packages"] if row["name"] == name)
-        (inputs.artifacts / selected["source_artifact"]["filename"]).unlink()
+        (inputs.artefacts / selected["source_artifact"]["filename"]).unlink()
     elif change in {"bad-manifest", "missing-build-evidence", "missing-response"}:
         name = {
             "bad-manifest": "owner-source-inputs.json",
             "missing-build-evidence": "common-build-producer.json",
             "missing-response": "evidence-manifest-toolkit.json",
         }[change]
-        path = inputs.artifacts / name
+        path = inputs.artefacts / name
         path.unlink()
         if change == "bad-manifest":
             path.write_bytes(b"Actual changed original source manifest.\n")
@@ -248,9 +248,9 @@ def test_full_selected_input_and_resource_failures(inputs: EnvironmentInputs, ch
         "file",
         "nonempty",
         "linked",
-        "inside-artifacts",
+        "inside-artefacts",
         "inside-owner",
-        "contains-artifacts",
+        "contains-artefacts",
         "contains-owner",
         "matching",
         "missing-interpreter",
@@ -269,17 +269,17 @@ def test_existing_destination_is_checked_without_execution(
         target.write_bytes(b"Existing unrelated file.\n")
     elif state == "linked":
         target.symlink_to(inputs.root, target_is_directory=True)
-    elif state == "inside-artifacts":
+    elif state == "inside-artefacts":
         inputs = EnvironmentInputs(
-            inputs.root, inputs.artifacts, inputs.owner, inputs.artifacts / "env"
+            inputs.root, inputs.artefacts, inputs.owner, inputs.artefacts / "env"
         )
     elif state == "inside-owner":
         inputs = EnvironmentInputs(
-            inputs.root, inputs.artifacts, inputs.owner, inputs.owner / "env"
+            inputs.root, inputs.artefacts, inputs.owner, inputs.owner / "env"
         )
-    elif state in {"contains-artifacts", "contains-owner"}:
-        tree = inputs.artifacts if state == "contains-artifacts" else inputs.owner
-        inputs = EnvironmentInputs(inputs.root, inputs.artifacts, inputs.owner, tree.parent)
+    elif state in {"contains-artefacts", "contains-owner"}:
+        tree = inputs.artefacts if state == "contains-artefacts" else inputs.owner
+        inputs = EnvironmentInputs(inputs.root, inputs.artefacts, inputs.owner, tree.parent)
     else:
         target.mkdir()
         if state == "nonempty":
@@ -336,7 +336,7 @@ def test_boolean_api_budget_refuses(inputs: EnvironmentInputs) -> None:
     with pytest.raises(Fault) as raised:
         verify(
             inputs.root,
-            inputs.artifacts,
+            inputs.artefacts,
             inputs.owner,
             str(inputs.environment),
             max_input_bytes=True,
@@ -362,7 +362,7 @@ def test_actual_unsupported_interpreter_refuses_before_any_write(inputs: Environ
     assert snapshot(inputs.root) == before
 
 
-@pytest.mark.parametrize("name", ["--owner-source", "--artifacts"])
+@pytest.mark.parametrize("name", ["--owner-source", "--artefacts"])
 def test_missing_operator_root_refuses_without_writes(inputs: EnvironmentInputs, name: str) -> None:
     """Empty required data roots remain unavailable rather than inferred."""
     before = snapshot(inputs.root)
@@ -376,7 +376,7 @@ def test_missing_operator_root_refuses_without_writes(inputs: EnvironmentInputs,
 def test_changed_actual_owner_source_refuses_without_writes(inputs: EnvironmentInputs) -> None:
     """A corrupted derivative of the genuine selected owner tree fails its binding."""
     owner = inputs.root / "owner-derivative"
-    manifest = json.loads((inputs.artifacts / "owner-source-inputs.json").read_bytes())
+    manifest = json.loads((inputs.artefacts / "owner-source-inputs.json").read_bytes())
     for item in manifest["files"]:
         target = owner / item["path"]
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -386,7 +386,7 @@ def test_changed_actual_owner_source_refuses_without_writes(inputs: EnvironmentI
     damaged = owner / first["path"]
     damaged.unlink()
     damaged.write_bytes(b"Changed actual owner input.\n")
-    selected = EnvironmentInputs(inputs.root, inputs.artifacts, owner, inputs.environment)
+    selected = EnvironmentInputs(inputs.root, inputs.artefacts, owner, inputs.environment)
     before = snapshot(inputs.root)
     result = invoke(selected)
     assert result.returncode == 2, (result.stdout, result.stderr)
@@ -405,7 +405,7 @@ def test_actual_prepare_uv_extracts_and_retains_the_selected_native_producer(
         "--no-print-directory",
         "prepare-uv",
         "BASE_PYTHON=" + sys.executable,
-        "ENVIRONMENT_INPUTS=" + str(inputs.artifacts),
+        "ENVIRONMENT_INPUTS=" + str(inputs.artefacts),
         "ENVIRONMENT_OWNER_SOURCE=" + str(inputs.owner),
     ]
     first = subprocess.run(command, cwd=inputs.root, capture_output=True, timeout=CHILD_SECONDS)

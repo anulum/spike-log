@@ -21,7 +21,6 @@ Start with [first local checks](validation-tooling.md#first-local-checks) to ins
 
 Read [architecture](ARCHITECTURE.md), [validation tooling](validation-tooling.md), [coverage debt](coverage-debt.md), [threat model](THREAT_MODEL.md) and [repository boundary](adr/0001-repository-boundary.md).
 
-
 For dependency-source work, follow the [source workflow](validation-tooling.md#offline-source-workflow).
 It separates explicit registry capture from offline reconstruction and
 comparison. A passing candidate comparison does not adopt source bindings

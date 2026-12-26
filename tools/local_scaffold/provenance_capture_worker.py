@@ -37,7 +37,7 @@ def capture_once(
     name: str,
     report: Report,
     *,
-    artifacts: Path | None = None,
+    artefacts: Path | None = None,
     owner: Path | None = None,
 ) -> None:
     """Capture registry responses or revalidate a complete prepared source cohort.
@@ -51,7 +51,7 @@ def capture_once(
     report : Report
         Receives repository failures; capture itself never produces trusted audit evidence.
 
-    artifacts : Path | None
+    artefacts : Path | None
         Explicit local artefact root for revalidating a complete prepared cohort.
     owner : Path | None
         Explicit owner source tree; local wheel sources are never fetched from PyPI.
@@ -82,13 +82,13 @@ def capture_once(
     if directory.exists():
         sources = load(directory)
         for record in packages:
-            package_record(record, sources, artifacts=artifacts or directory, owner=owner)
+            package_record(record, sources, artefacts=artefacts or directory, owner=owner)
         return
     for record in packages:
         kind = record.get("source_kind")
         if kind is not None:
             require_local_kind(kind)
-            if artifacts is None or owner is None:
+            if artefacts is None or owner is None:
                 raise Fault("input_unavailable", str(record["name"]), 3)
     try:
         directory.mkdir()
@@ -99,7 +99,7 @@ def capture_once(
         package = cast(str, record["name"])
         version = cast(str, record["version"])
         if "source_kind" in record:
-            data = read_bytes(cast(Path, artifacts), package + ".json")
+            data = read_bytes(cast(Path, artefacts), package + ".json")
         else:
             data = _registry_response(package, version)
         require_byte_budget(len(data), MAX_INPUT)
@@ -108,7 +108,7 @@ def capture_once(
         value = json_object(directory, path, MAX_RESPONSE_STRING)
         digest = hashlib.sha256(data).hexdigest()
         current: SourceResponses = {package: (digest, value)}
-        package_record(record, current, artifacts=artifacts, owner=owner)
+        package_record(record, current, artefacts=artefacts, owner=owner)
         entries.append({"name": package, "version": version, "path": path, "sha256": digest})
     index: dict[str, Json] = {
         "input_schema": "spike_log.dependency-source-inputs.v2",
@@ -158,7 +158,7 @@ def _registry_response(package: str, version: str) -> bytes:
     return data
 
 
-def main(raw_root: str, name: str, raw_artifacts: str = "", raw_owner: str = "") -> int:
+def main(raw_root: str, name: str, raw_artefacts: str = "", raw_owner: str = "") -> int:
     """Emit one closed worker result after actual capture or source validation.
 
     Parameters
@@ -168,7 +168,7 @@ def main(raw_root: str, name: str, raw_artifacts: str = "", raw_owner: str = "")
     name : str
         Root-relative snapshot destination, never an executable or source-module selector.
 
-    raw_artifacts : str
+    raw_artefacts : str
         Optional explicit artefact directory, passed only as bounded source data.
     raw_owner : str
         Optional explicit owning source directory, never an executable selector.
@@ -185,7 +185,7 @@ def main(raw_root: str, name: str, raw_artifacts: str = "", raw_owner: str = "")
             root_directory(raw_root),
             name,
             report,
-            artifacts=root_directory(raw_artifacts) if raw_artifacts else None,
+            artefacts=root_directory(raw_artefacts) if raw_artefacts else None,
             owner=root_directory(raw_owner) if raw_owner else None,
         )
     except Fault as fault:

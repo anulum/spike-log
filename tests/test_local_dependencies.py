@@ -73,8 +73,8 @@ def test_original_local_record_disagreements_refuse(case: str) -> None:
     elif case == "url":
         cast(dict[str, Json], record["source_artifact"])["url"] = "https://invalid.example/"
     else:
-        artifact = cast(dict[str, Json], record["source_artifact"])
-        lock = lock.replace(str(artifact["sha256"]), "0" * 64)
+        artefact = cast(dict[str, Json], record["source_artifact"])
+        lock = lock.replace(str(artefact["sha256"]), "0" * 64)
     report = Report("dependency_alignment")
     check_local_dependency(record, lock, report)
     assert report.exit_code == 2
@@ -92,9 +92,9 @@ def test_actual_trusted_local_wheel_failure_refuses_and_recovers(
     """
     payload(clone_dependency(audited_clone, "--produce-audit"), 0)
     record = local_records()[0]
-    artifact = cast(dict[str, Json], record["source_artifact"])
-    shared = SOURCE / ".tool-cache/environment-inputs" / cast(str, artifact["filename"])
-    wheel = audited_clone / ".tool-cache/environment-inputs" / cast(str, artifact["filename"])
+    artefact = cast(dict[str, Json], record["source_artifact"])
+    shared = SOURCE / ".tool-cache/environment-inputs" / cast(str, artefact["filename"])
+    wheel = audited_clone / ".tool-cache/environment-inputs" / cast(str, artefact["filename"])
     held = wheel.with_name(wheel.name + ".retained-negative")
     assert not held.exists()
     original = wheel.read_bytes()
