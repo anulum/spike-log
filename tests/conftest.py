@@ -35,6 +35,14 @@ CHILD_SECONDS = 120
 """Seconds after which a child process counts as hung; the limit does not measure speed."""
 
 
+def pytest_configure() -> None:
+    """Take the default interrupt handler, so that the children of the tests start with it.
+
+    A shell starts a background command with SIGINT ignored, and a child would inherit that.
+    """
+    signal.signal(signal.SIGINT, signal.default_int_handler)
+
+
 def pytest_runtest_logreport(report: pytest.TestReport) -> None:
     """Retain actual per-case timings even when the complete native leaf times out."""
     worker = os.environ.get("PYTEST_XDIST_WORKER", "controller")

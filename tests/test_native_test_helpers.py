@@ -17,6 +17,7 @@ import pytest
 
 from tests.conftest import (
     CHILD_SECONDS,
+    SOURCE,
     close_descriptor,
     poll_until,
     require_native,
@@ -209,3 +210,32 @@ def test_traced_calls_join_what_another_process_interrupted(tmp_path: Path) -> N
     assert lines[3] == b"1982375 +++ exited with 0 +++"
     assert lines[4] == b"1982373 wait4(-1,  <unfinished ...>"
     assert lines[5] == b'1982380 <... read resumed>"", 1)            = 0'
+
+
+CHILD_HANDLER = "import signal;print(signal.getsignal(signal.SIGINT) is signal.default_int_handler)"
+
+
+def test_a_child_starts_with_the_default_interrupt_handler() -> None:
+    """A child of a test can be interrupted, whatever the caller of the suite does with the signal."""
+    child = subprocess.run(
+        [sys.executable, "-I", "-c", CHILD_HANDLER],
+        capture_output=True,
+        check=True,
+        timeout=CHILD_SECONDS,
+    )
+    assert child.stdout == b"True\n"
+
+
+@pytest.mark.parametrize("option", ["--default-signal=INT", "--ignore-signal=INT"])
+def test_the_suite_does_not_pass_on_an_ignored_interrupt(option: str, tmp_path: Path) -> None:
+    """A shell starts a background command with SIGINT ignored; the interruption tests still run."""
+    name = test_a_child_starts_with_the_default_interrupt_handler.__name__
+    suite = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+    nested = subprocess.run(
+        ["env", option, *suite, f"--basetemp={tmp_path / 'nested'}", f"{Path(__file__)}::{name}"],
+        cwd=SOURCE,
+        capture_output=True,
+        check=False,
+        timeout=CHILD_SECONDS,
+    )
+    assert nested.returncode == 0, (nested.stdout, nested.stderr)
