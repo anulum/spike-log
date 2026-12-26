@@ -18,7 +18,7 @@ from evidence_manifest_toolkit import BlobRef, Limits, canonicalize_json
 
 from ..container_schema import CONTAINER_SCHEMA_ID
 from .framing import UINT64_MAX
-from .manifest import CONTAINER_MEDIA_TYPE, MANIFEST_SCHEMA_ID
+from .identities import CONTAINER_MEDIA_TYPE, MANIFEST_SCHEMA_ID
 from .selection_wire import _decimal, _items, _object, _reference
 
 

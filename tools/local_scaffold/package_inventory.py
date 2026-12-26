@@ -60,6 +60,7 @@ PACKAGE_FILES: Final = frozenset(
         "src/spike_log/container/cursor.py",
         "src/spike_log/container/delivery.py",
         "src/spike_log/container/framing.py",
+        "src/spike_log/container/identities.py",
         "src/spike_log/container/limits.py",
         "src/spike_log/container/local_input.py",
         "src/spike_log/container/manifest.py",

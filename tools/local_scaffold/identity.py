@@ -208,6 +208,7 @@ NATIVE_FILE_PURPOSES: Final = {
     "src/spike_log/container/cursor.py": "SPIKE-LOG — bounded raw JSON traversal",
     "src/spike_log/container/delivery.py": "SPIKE-LOG — local timed delivery",
     "src/spike_log/container/framing.py": "SPIKE-LOG — container framing",
+    "src/spike_log/container/identities.py": "SPIKE-LOG — names of the container and manifest formats",
     "src/spike_log/container/limits.py": "SPIKE-LOG — resource failures",
     "src/spike_log/container/local_input.py": "SPIKE-LOG — bounded native file acquisition",
     "src/spike_log/container/manifest.py": "SPIKE-LOG — detached manifest binding",

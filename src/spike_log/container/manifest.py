@@ -26,12 +26,11 @@ from evidence_manifest_toolkit import (
 
 from ..container_schema import CONTAINER_SCHEMA_ID
 from .framing import WireLimits
+from .identities import CONTAINER_MEDIA_TYPE as CONTAINER_MEDIA_TYPE
+from .identities import MANIFEST_SCHEMA_ID as MANIFEST_SCHEMA_ID
 from .native import NativeSelection, verify_native
 from .reader import WireInspection
 from .structural_slice_claim import require_unsigned_slice_claim
-
-CONTAINER_MEDIA_TYPE = "application/vnd.gotm.slog+json"
-MANIFEST_SCHEMA_ID = "evidence_manifest_toolkit.manifest.v1"
 
 
 @dataclass(frozen=True, slots=True)

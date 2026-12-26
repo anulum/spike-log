@@ -17,6 +17,7 @@ from evidence_manifest_toolkit import BlobRef, Limits, Resolver, reference_bytes
 
 from .native import NativeSelection
 from .selection_wire import selection_bytes
+from .slice_plan import decode_slice_plan
 
 _LIMITATION = (
     "authenticity=unsigned; Common eligible, current refused, domain not evaluated; "
@@ -112,8 +113,6 @@ def _require_input_plan(
     limits: Limits,
 ) -> None:
     """Require the original input-only plan and its exact parent identities."""
-    from .slice_plan import decode_slice_plan
-
     raw = resolver.resolve(reference, max_bytes=limits.max_json_bytes)
     plan = decode_slice_plan(raw, limits=limits)
     actual = reference_bytes(
