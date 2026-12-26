@@ -52,7 +52,7 @@ def test_configured_static_security_checks_received_source(root: Path, kind: str
     assert any(item["test_id"] == "B101" for item in findings) == (kind != "clean")
     roles = configured_roles(root)
     security = next(role for role in roles if role.name == "python_security")
-    result = run_process(list(security.command), security.working_directory or root, 15)
+    result = run_process(list(security.command), security.working_directory or root, CHILD_SECONDS)
     assert result.exit_code == (0 if kind == "clean" else 1)
     assert any(item["test_id"] == "B101" for item in json.loads(result.stdout)["results"]) == (
         kind != "clean"
@@ -64,7 +64,7 @@ def test_configured_static_security_checks_received_source(root: Path, kind: str
         else Role(role.name, (sys.executable, "-I", "-c", "pass"))
         for role in roles
     )
-    run_plan(root, report, finite, 15)
+    run_plan(root, report, finite, CHILD_SECONDS)
     expected = 0 if kind == "clean" else 2
     assert report.exit_code == expected
     value = validate_child(report.payload(), "preflight", expected)

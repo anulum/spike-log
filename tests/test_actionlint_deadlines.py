@@ -17,16 +17,14 @@ from local_scaffold.dependencies import native_tool
 from tests.conftest import CHILD_SECONDS, SOURCE, snapshots, source_python, traced_lines
 from tests.test_atomic_publication import actual_strace as actual_strace
 
+#: Seconds that the check may take in all. Git and Actionlint have to end within them on a busy
+#: machine as well; the delay of one second more then uses them up in the cleanup.
+BUDGET_SECONDS = 40
 
-@pytest.mark.parametrize(
-    "stage,fault",
-    [
-        ("setup-reaping", "kill:delay_enter=6s:when=1"),
-        ("view-cleanup", "unlinkat:delay_enter=6s:when=1"),
-    ],
-)
+
+@pytest.mark.parametrize("stage,call", [("setup-reaping", "kill"), ("view-cleanup", "unlinkat")])
 def test_actual_inclusive_adapter_cleanup(
-    root: Path, tmp_path: Path, actual_strace: Path, stage: str, fault: str
+    root: Path, tmp_path: Path, actual_strace: Path, stage: str, call: str
 ) -> None:
     """Native successful children cannot erase an expired inclusive adapter budget."""
     before = snapshots(root)
@@ -37,7 +35,7 @@ sys.path.insert(0,sys.argv[1])
 from local_scaffold.actionlint_view import analyse
 from local_scaffold.reports import Fault
 try:
-    analyse(Path(sys.argv[2]),5.0)
+    analyse(Path(sys.argv[2]),float(sys.argv[3]))
 except Fault as fault:
     print(fault.code)
     sys.exit(fault.exit_code)
@@ -55,8 +53,8 @@ raise AssertionError('Actual delayed cleanup exceeded the inclusive deadline')
         "-e",
         "trace=kill,unlinkat,execve,exit_group",
         "-e",
-        "inject=" + fault,
-        *source_python("-B", "-c", program, str(SOURCE / "tools"), str(root)),
+        f"inject={call}:delay_enter={BUDGET_SECONDS + 1}s:when=1",
+        *source_python("-B", "-c", program, str(SOURCE / "tools"), str(root), str(BUDGET_SECONDS)),
     ]
     result = subprocess.run(argv, cwd=SOURCE, capture_output=True, timeout=CHILD_SECONDS)
     assert result.returncode == 3 and result.stdout == b"tool_timeout\n", (

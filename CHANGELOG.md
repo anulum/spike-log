@@ -65,6 +65,8 @@ SPIKE-LOG — source and configuration provenance
   of a finding.
 - The package declares `jsonschema` 4.26.0 and `referencing` 0.37.0, which it imports. Before, they
   came only with the evidence toolkit, in the same versions.
+- Three tests give the outside tool that they run 40 or 120 seconds instead of 5, 15 and 20. The
+  shortest limit failed on a busy machine.
 
 ## [0.1.1] - 2026-12-25
 

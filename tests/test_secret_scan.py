@@ -131,12 +131,16 @@ def test_make_secret_scan_refuses_missing_producer(root: Path) -> None:
 def test_configured_secret_role_scans_received_cache_source(native_secret_root: Path) -> None:
     """A cache ancestor must not hide received public inputs from the genuine role."""
     role = {role.name: role for role in configured_roles(native_secret_root)}["secret_scan"]
-    clean = run_process(list(role.command), role.working_directory or native_secret_root, 20)
+    clean = run_process(
+        list(role.command), role.working_directory or native_secret_root, CHILD_SECONDS
+    )
     assert clean.exit_code == 0, (clean.stdout, clean.stderr)
     marker = "gh" + "p_" + hashlib.sha256(b"non-credential scanner boundary").hexdigest()[:36]
     (native_secret_root / "credential-boundary.txt").write_text('token = "' + marker + '"\n')
     before = snapshots(native_secret_root)
-    result = run_process(list(role.command), role.working_directory or native_secret_root, 20)
+    result = run_process(
+        list(role.command), role.working_directory or native_secret_root, CHILD_SECONDS
+    )
     assert result.exit_code == 1, (result.stdout, result.stderr)
     assert marker.encode() not in result.stdout + result.stderr
     assert snapshots(native_secret_root) == before
