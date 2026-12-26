@@ -196,6 +196,19 @@ def test_unexamined_or_unbounded_inputs_cannot_pass(root: Path, kind: str) -> No
     assert expected in reason_codes(value)
 
 
+@pytest.mark.parametrize("private", [False, True], ids=["maintained-script", "private-name"])
+def test_shell_scripts_use_the_public_naming_boundary(root: Path, private: bool) -> None:
+    """Inspect the text of a real shell script without running it."""
+    path = root / "tools/semgrep_check.sh"
+    addition = rejected_identifier() if private else "ordinary_scaffold_check"
+    path.write_text(path.read_text() + "\n# " + addition + "\n")
+    before = snapshots(root)
+    value = payload(run_guard("repository_inventory", root), 2 if private else 0)
+    assert ("policy_refusal" in reason_codes(value)) is private
+    assert "scan_incomplete" not in reason_codes(value)
+    assert snapshots(root) == before
+
+
 @pytest.mark.parametrize(
     ("prefix", "number"),
     [("WS", "1"), ("QWC", "12"), ("CO1_WEB", "008"), ("ARCH_Q", "06"), ("INFRA_SCHEMA", "4")],

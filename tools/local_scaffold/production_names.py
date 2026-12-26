@@ -38,6 +38,7 @@ INSPECTED_SUFFIXES = {
     ".cff",
     ".md",
     ".mk",
+    ".sh",
     ".html",
     ".license",
     ".txt",

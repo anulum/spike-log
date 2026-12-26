@@ -45,6 +45,8 @@ jobs:
         run: make fetch-environment-inputs
       - name: Install the complete hash-locked development graph
         run: make environment
+      - name: Ask the OSV database about every locked package
+        run: make lock-advisories
       - name: Produce an explicit network-backed audit input
         run: make produce-audit
       - name: Validate local infrastructure
@@ -149,3 +151,19 @@ jobs:
         run: make prepare-native
       - name: Validate local infrastructure
         run: make workflow-security
+  rules:
+    name: Code rules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Audit the runner's network egress
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test the code rules and hold the source to them
+        run: make code-rules

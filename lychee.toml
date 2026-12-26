@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SPIKE-LOG — source and configuration provenance
+
+# Only external web links are checked here; local links and anchors are checked offline by tools/check_documentation.py
+# on every change. A link that still fails after three bounded retries, each with a 60-second timeout, fails the run.
+# Every public link is asked. A 429 answer counts as reachable: it says the server limits automated checkers, not
+# that the page is gone; 404, 410 and every 5xx answer still fail.
+scheme = ["https", "http"]
+max_retries = 3
+retry_wait_time = 10
+timeout = 60
+max_concurrency = 4
+accept = ["200..=299", "429"]
+# Addresses of the own machine and of private networks lead nowhere on a runner.
+exclude_all_private = true
+# The page of an ORCID record answers some automated checkers with 403. ORCID's public interface is made for programs:
+# it answers 200 for a record that exists and 404 for one that does not, so an ORCID link is checked there.
+remap = ['^https://orcid\.org/(\d{4}-\d{4}-\d{4}-\d{3}[\dX])$ https://pub.orcid.org/v3.0/$1']
+host_concurrency = 2
+
+# Hosts that every repository of the group links to are asked one request at a time, at most one a second.
+[hosts."doi.org"]
+concurrency = 1
+request_interval = "1s"
+
+[hosts."pub.orcid.org"]
+concurrency = 1
+request_interval = "1s"

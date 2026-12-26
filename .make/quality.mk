@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SPIKE-LOG — source and configuration provenance
 
-.PHONY: quality structure import-layers declared-dependencies documented-signatures dead-code text test test-plan test-shard test-coverage docs inventory-generate inventory preflight source-analysis static-security dependency-security secret-scan workflow-security sbom supply-chain
+.PHONY: quality structure import-layers declared-dependencies documented-signatures dead-code text test test-plan test-shard test-coverage docs inventory-generate inventory preflight source-analysis static-security dependency-security lock-advisories secret-scan code-rules link-check workflow-security sbom supply-chain
 
 quality:
 	$(PYTHON) -m ruff check --no-respect-gitignore src tools tests
@@ -78,10 +78,36 @@ static-security: source-analysis
 dependency-security:
 	$(PYTHON) tools/check_dependency_alignment.py --root . --json
 
+lock-advisories:
+	test ! -L .tool-cache
+	test ! -L .tool-cache/osv
+	mkdir -p .tool-cache/osv
+	if test ! -e .tool-cache/osv/osv-scanner-2.8.1; then $(DOWNLOAD) --max-time 180 --max-filesize 62931104 --output .tool-cache/osv/osv-scanner-2.8.1 https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64; fi
+	printf '%s  %s\n' 57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f .tool-cache/osv/osv-scanner-2.8.1 | sha256sum --check --status
+	chmod u+x .tool-cache/osv/osv-scanner-2.8.1
+	printf 'urllib3==1.26.4\n' > .tool-cache/osv/known-fault.txt
+	.tool-cache/osv/osv-scanner-2.8.1 scan source --config=/dev/null --no-resolve --all-vulns --lockfile requirements.txt:.tool-cache/osv/known-fault.txt > .tool-cache/osv/known-fault.log 2>&1; test $$? -eq 1
+	grep -q GHSA- .tool-cache/osv/known-fault.log
+	.tool-cache/osv/osv-scanner-2.8.1 scan source --config=/dev/null --no-resolve --all-vulns --lockfile requirements.txt:requirements-dev.txt --lockfile requirements.txt:requirements-runtime.txt
+
 secret-scan:
 	test ! -e .gitleaksignore
 	test ! -L .gitleaksignore
 	.tool-cache/native/gitleaks/gitleaks dir --redact --no-banner --log-level error --ignore-gitleaks-allow --gitleaks-ignore-path /dev/null --config gitleaks.toml .
+
+code-rules:
+	test ! -L .tool-cache
+	bash tools/semgrep_check.sh
+
+link-check:
+	test ! -L .tool-cache
+	test ! -L .tool-cache/lychee
+	mkdir -p .tool-cache/lychee
+	if test ! -e .tool-cache/lychee/lychee-0.24.2.tar.gz; then $(DOWNLOAD) --max-filesize 7626970 --output .tool-cache/lychee/lychee-0.24.2.tar.gz https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz; fi
+	printf '%s  %s\n' 1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a .tool-cache/lychee/lychee-0.24.2.tar.gz | sha256sum --check --status
+	tar --extract --gzip --file .tool-cache/lychee/lychee-0.24.2.tar.gz --directory .tool-cache/lychee --strip-components=1 lychee-x86_64-unknown-linux-gnu/lychee
+	printf '%s  %s\n' 87e6e75195df5753f08c53b5c0a13694b8328edd8df009914ae9e29b5000162d .tool-cache/lychee/lychee | sha256sum --check --status
+	.tool-cache/lychee/lychee --config lychee.toml --no-progress -- $$(git ls-files '*.md')
 
 workflow-security:
 	$(PYTHON) -I -c 'import sys;sys.path.insert(0,"tools");from local_scaffold.actionlint_view import main;sys.exit(main())'

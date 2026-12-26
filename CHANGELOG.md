@@ -40,6 +40,11 @@ SPIKE-LOG — source and configuration provenance
   declared or not used, and a docstring that does not agree with its signature. `make quality` runs
   it. `make dead-code` lists unused names and refuses nothing.
 - The tests run in a random order. Every run prints the seed that repeats it.
+- `make code-rules` holds the source to six Semgrep rules, among them no shell, no `eval` and no
+  pickle. It runs with every change.
+- `make lock-advisories` asks the OSV database about every package of both locks, with osv-scanner. It
+  runs with every change.
+- `make link-check` asks the external links of the documentation. It runs every Monday.
 
 ### Changed
 
@@ -65,6 +70,8 @@ SPIKE-LOG — source and configuration provenance
   of a finding.
 - The package declares `jsonschema` 4.26.0 and `referencing` 0.37.0, which it imports. Before, they
   came only with the evidence toolkit, in the same versions.
+- The guide to the validation tools no longer implies an independent security review of the two
+  packages from local sources. None exists.
 - Three tests give the outside tool that they run 40 or 120 seconds instead of 5, 15 and 20. The
   shortest limit failed on a busy machine.
 

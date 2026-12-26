@@ -479,14 +479,14 @@ def test_a_called_workflow_with_the_caller_group_is_refused(root: Path) -> None:
 
 
 def test_every_hosted_job_first_records_the_network_egress() -> None:
-    """The step that records outgoing connections precedes every other step of all fourteen jobs."""
+    """The step that records outgoing connections precedes every other step of all sixteen jobs."""
     jobs = {
         path.name + "/" + name: cast(list[dict[str, Json]], job["steps"])
         for path in sorted((SOURCE / ".github/workflows").glob("*.yml"))
         for name, job in yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"].items()
         if "steps" in job
     }
-    assert len(jobs) == 14
+    assert len(jobs) == 16
     expected = {
         "name": "Audit the runner's network egress",
         "uses": "step-security/harden-runner@" + ACTIONS["step-security/harden-runner"],
@@ -510,3 +510,25 @@ def test_pull_requests_alone_run_the_dependency_review_at_every_severity() -> No
         "uses": action + "@" + ACTIONS[action],
         "with": {"fail-on-severity": "low", "comment-summary-in-pr": "never"},
     }
+
+
+def test_the_external_links_are_checked_every_week_and_never_block_a_change() -> None:
+    """The check depends on hosts of others, so it runs on its own day and by hand alone."""
+    workflow = yaml.safe_load(
+        (SOURCE / ".github/workflows/link-check.yml").read_text(encoding="utf-8")
+    )
+    assert workflow[True] == {"schedule": [{"cron": "26 18 * * 1"}], "workflow_dispatch": None}
+    assert list(workflow["jobs"]) == ["links"]
+    job = workflow["jobs"]["links"]
+    assert job["permissions"] == {"contents": "read"}
+    assert job["steps"][-1]["run"] == "make link-check"
+
+
+def test_the_code_rules_run_in_the_required_security_audit() -> None:
+    """The rules start with every change, because the required result waits for this workflow."""
+    workflow = yaml.safe_load(
+        (SOURCE / ".github/workflows/security-audit.yml").read_text(encoding="utf-8")
+    )
+    job = workflow["jobs"]["rules"]
+    assert job["permissions"] == {"contents": "read"}
+    assert job["steps"][-1]["run"] == "make code-rules"

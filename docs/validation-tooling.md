@@ -649,8 +649,9 @@ towards the entry limit but are not files in RECORD. Nonempty directories and
 symbolic or special archive entries refuse.
 The maintained Metadata-Version 2.1 branch checks its explicitly
 selected LICENSE and NOTICE without inventing absent License-File headers.
-Source correspondence remains separate from runtime admission and the
-independent maintained-fork/upstream security review.
+Source correspondence remains separate from runtime admission. It is no
+security review of the maintained fork or of its upstream source; no independent
+review of them exists.
 
 ### Original inputs for local source tests
 
@@ -706,6 +707,25 @@ the complete step sequence of each job.
 
 The `dependency-review` workflow runs on pull requests alone. It compares their
 dependencies with those of the base and fails at an advisory of any severity.
+
+`make code-rules` holds every tracked Python file to the six rules of
+`.semgrep.yml`: no shell, no `eval` or `exec`, no unsafe YAML loader, no pickle,
+no `tempfile.mktemp` and no `os.system`. Each rule first has to find a planted
+fault and to admit the safe form. The check needs Docker. Its container is
+selected by digest and has no network, so it runs in the `security-audit`
+workflow and not in `make preflight`.
+
+`make lock-advisories` asks the OSV database about every package of
+`requirements-dev.txt` and `requirements-runtime.txt` with osv-scanner 2.8.1. It
+first has to find the advisories of an old `urllib3`. `make produce-audit` asks
+the same database with pip-audit about the registry packages that the tools have
+on record. This check reads the two locks themselves. The packages of the owner
+repository are on no public index, so the database knows nothing about them.
+
+`make link-check` asks every external link of the tracked Markdown files with
+lychee 0.24.2. The `link-check` workflow runs it every Monday and by hand. It
+stands outside the required result, because the answer comes from the hosts of
+others. The documentation guard checks local links and anchors with every change.
 
 Every hosted job that installs the environment checks out the owner repository
 at the pinned Common commit into `.tool-cache/owner-source` and selects it as
@@ -779,7 +799,7 @@ artefact-root meaning. Missing required originals remain failures.
 
 The current environment contains 121 producers. The native advisory query contains
 the exact 119 registry packages; Common and the maintained RFC wheel remain
-separately bound local sources, with independent source security review. The
+separately bound local sources, which no advisory query covers. The
 current receipt binds every one of the 121 installed metadata bodies and the
 registry graph. A local package is never assigned a fabricated registry clean row.
 

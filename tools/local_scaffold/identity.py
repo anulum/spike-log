@@ -85,6 +85,7 @@ REQUIRED: Final = [
     (".github/workflows/ci.yml", "file"),
     (".github/workflows/codeql.yml", "file"),
     (".github/workflows/dependency-review.yml", "file"),
+    (".github/workflows/link-check.yml", "file"),
     (".github/workflows/docs.yml", "file"),
     (".github/workflows/pre-commit.yml", "file"),
     (".github/workflows/sbom.yml", "file"),

@@ -327,7 +327,9 @@ SECURITY_TOOL_STEPS = {
     "CodeQL": r"uses: github/codeql-action/analyze@",
     "Bandit": r"run: make (?:source-analysis|static-security)$",
     "pip-audit": r"run: make (?:produce-audit|prepare-test-inputs)$",
+    "OSV-Scanner": r"run: make lock-advisories$",
     "Dependency review": r"uses: actions/dependency-review-action@",
+    "Semgrep": r"run: make code-rules$",
     "Gitleaks": r"run: make secret-scan$",
     "zizmor": r"run: make workflow-security$",
 }
