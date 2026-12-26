@@ -43,6 +43,12 @@ SPIKE-LOG — source and configuration provenance
 - The readiness check of the environment inputs reads at most 192 MiB instead of 128 MiB, because the
   selected development wheels alone take 126 MiB.
 
+### Fixed
+
+- `spike-log verify`, `replay` and `slice` refuse a derived recording whose manifest names a parent
+  without the manifest schema. If that parent was no manifest, they ended with a traceback instead
+  of a finding.
+
 ## [0.1.1] - 2026-12-25
 
 ### Security

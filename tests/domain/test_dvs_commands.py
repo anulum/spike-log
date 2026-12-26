@@ -50,8 +50,8 @@ def _launched(work: Path, *, origin_ticks: str = "100") -> tuple[CommandFiles, C
     return files, common_launch(files, work / "manifest.json", work / "launch")
 
 
-def _sources(files: CommandFiles, launch: CommonLaunch) -> list[str]:
-    """Return the source, context and launch arguments every command shares."""
+def _sources(files: CommandFiles, launch: CommonLaunch | None) -> list[str]:
+    """Return the source, context and any launch arguments every command shares."""
     return [
         str(files.work / "recording.slog"),
         *files.bounds(),
@@ -63,7 +63,7 @@ def _sources(files: CommandFiles, launch: CommonLaunch) -> list[str]:
         str(files.registry),
         "--objects",
         str(files.objects),
-        *launch.arguments(),
+        *(() if launch is None else launch.arguments()),
     ]
 
 
@@ -190,6 +190,7 @@ def _verified_derivative(
     *,
     statement: str | None = None,
     parent_manifest: bytes | None = None,
+    typed_parent: bool = True,
     plan_bytes: bytes | None = None,
     parent_objects: Path | None = None,
 ) -> tuple[CommandFiles, CommonLaunch]:
@@ -205,6 +206,7 @@ def _verified_derivative(
         work / "derived",
         statement=statement,
         parent_manifest=parent_manifest,
+        typed_parent=typed_parent,
         plan_bytes=plan_bytes,
     )
     (work / "launch").mkdir()
@@ -262,6 +264,35 @@ def test_a_derivative_that_differs_from_its_derivation_is_refused(
     assert not stdout
     (finding,) = json.loads(stderr)["findings"]
     assert finding["detail"] == detail
+
+
+@pytest.mark.parametrize("parent", [b"[]", b"{}"])
+def test_a_derivative_of_something_that_is_no_manifest_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], parent: bytes
+) -> None:
+    """Refuse a parent without a schema, whose form no earlier check has read."""
+    derived, launch = _verified_derivative(tmp_path, parent_manifest=parent, typed_parent=False)
+    assert main(["verify", *_sources(derived, launch)]) == 4
+    stdout, stderr = capsys.readouterr()
+    assert not stdout
+    (finding,) = json.loads(stderr)["findings"]
+    assert finding["detail"] == "unsigned slice requires its canonical input-only selection plan"
+
+
+def test_a_parent_that_names_the_manifest_schema_is_held_to_it(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Refuse a typed parent of another form without a launch: Toolkit applies its schema."""
+    for name in ("original", "derived"):
+        (tmp_path / name).mkdir()
+    original = dvs_recording(tmp_path / "original")
+    derived = derived_recording(original, tmp_path / "derived", parent_manifest=b"{}")
+    assert main(["verify", *_sources(derived, None)]) == 4
+    stdout, stderr = capsys.readouterr()
+    assert not stdout
+    (finding,) = json.loads(stderr)["findings"]
+    assert finding["detail"] == "Input violates its selected schema."
+    assert finding["location"]["subject_digest"] == reference(b"{}").digest
 
 
 def test_a_slice_of_a_header_that_declares_another_stream_is_refused(

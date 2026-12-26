@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Final
 
@@ -264,6 +264,7 @@ def derived_recording(
     *,
     statement: str | None = None,
     parent_manifest: bytes | None = None,
+    typed_parent: bool = True,
     plan_bytes: bytes | None = None,
     run_plan: bool = True,
 ) -> CommandFiles:
@@ -279,6 +280,9 @@ def derived_recording(
         A statement that replaces the structural claim's own in both claim arrays.
     parent_manifest : bytes or None
         Manifest bytes named as the parent instead of the original's manifest.
+    typed_parent : bool
+        Whether the derived manifest names the parent's schema. Without it Toolkit checks
+        the parent's identity only and never its form.
     plan_bytes : bytes or None
         Plan bytes named in the header instead of the plan's canonical bytes.
     run_plan : bool
@@ -306,7 +310,8 @@ def derived_recording(
     plan_ref = _keep(
         objects, plan.canonical_bytes(limits=LAUNCH_LIMITS) if plan_bytes is None else plan_bytes
     )
-    claim = slice_claim(parent, parent_recording, plan_ref)
+    named = parent if typed_parent else replace(parent, schema_id=None)
+    claim = slice_claim(named, parent_recording, plan_ref)
     if statement is not None:
         claim["statement"] = statement
     kept = tuple(event for event in EVENTS if 115 <= event.tick < 135)
@@ -316,6 +321,6 @@ def derived_recording(
         claims=[claim],
         events=kept,
         origin_ticks="100",
-        lineage=(parent_recording, parent, plan_ref),
+        lineage=(parent_recording, named, plan_ref),
         run_plan=run_plan,
     )

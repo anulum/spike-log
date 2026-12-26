@@ -75,10 +75,8 @@ def require_unsigned_slice_claim(
     plan_ref = BlobRef.from_mapping(raw_plan_ref)
     if claim != slice_claim(parent_manifest, parent_recording, plan_ref):
         raise ValueError("unsigned slice claim does not match its structural derivation")
-    raw_parent = resolver.resolve(raw_manifest, max_bytes=limits.max_json_bytes)
-    parent_document = json.loads(raw_parent)
-    if BlobRef.from_mapping(parent_document["payload_ref"]) != parent_recording:
-        raise ValueError("unsigned slice parent manifest identifies a different recording")
+    # The plan names its parent with the manifest schema, which Toolkit has already applied to the
+    # parent. A parent reference without it is refused here, before the parent's fields are read.
     _require_input_plan(
         plan_ref,
         parent_manifest,
@@ -87,6 +85,10 @@ def require_unsigned_slice_claim(
         resolver,
         limits,
     )
+    raw_parent = resolver.resolve(raw_manifest, max_bytes=limits.max_json_bytes)
+    parent_document = json.loads(raw_parent)
+    if BlobRef.from_mapping(parent_document["payload_ref"]) != parent_recording:
+        raise ValueError("unsigned slice parent manifest identifies a different recording")
     emitted = selection_bytes(selection, limits=limits)
     if selection_source is not None and selection_source != emitted:
         raise ValueError("unsigned slice selection differs from its exact emitted bytes")
