@@ -41,10 +41,10 @@ SCHEMA_SHA256: Final = "bd178e57133c3a205abf37111cc2929b71e42da24bd85b8c462cbabe
 LICENCE_SHA256: Final = "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee"
 
 
-PROVENANCE_SHA256: Final = "fcfd96318e1d97ff3b0717dacb00def9f708cd2f2d92f6dc1ba9081eac973523"
+PROVENANCE_SHA256: Final = "73b7277d5c4878022e5867aa2ced049e2def6c03432345ab0fc2b9eb1a3f5158"
 
 
-LOCK_SHA256: Final = "b4e3b696de193ab16bdb2df4215fbdb3ea0bb37c7878f76289d8539f00481945"
+LOCK_SHA256: Final = "dc097e96652c2667ea8da1a3eb0d75ed92363eed5801308872aac5e39bc60a17"
 
 
 EXPECTED_GRAPH: Final = {
@@ -67,16 +67,20 @@ EXPECTED_GRAPH: Final = {
     "cyclonedx-bom": "9.0.2",
     "cyclonedx-python-lib": "11.14.0",
     "defusedxml": "0.7.1",
+    "deptry": "0.25.1",
     "distlib": "0.4.5",
+    "docstring-parser-fork": "0.0.16",
     "evidence-manifest-toolkit": "0.1.0",
     "execnet": "2.1.2",
     "filelock": "4.7.0",
     "fqdn": "1.6.0",
     "ghp-import": "2.1.0",
     "griffelib": "2.5.0",
+    "grimp": "3.21",
     "hypothesis": "6.179.0",
     "identify": "2.6.20",
     "idna": "3.22",
+    "import-linter": "2.18",
     "iniconfig": "2.3.1",
     "isoduration": "20.11.0",
     "jinja2": "3.1.6",
@@ -117,11 +121,13 @@ EXPECTED_GRAPH: Final = {
     "pre-commit": "4.7.0",
     "py-serializable": "2.2.0",
     "pycryptodome": "4.8.0",
+    "pydoclint": "0.12.1",
     "pygments": "2.21.1",
     "pymdown-extensions": "14.0.1",
     "pyparsing": "3.3.4",
     "pytest": "9.2.0",
     "pytest-cov": "7.1.0",
+    "pytest-randomly": "5.1.0",
     "pytest-xdist": "3.9.0",
     "python-dateutil": "4.0.0",
     "python-debian": "1.1.1",
@@ -131,6 +137,7 @@ EXPECTED_GRAPH: Final = {
     "pyyaml-env-tag": "1.1",
     "referencing": "0.37.0",
     "requests": "2.34.2",
+    "requirements-parser": "0.13.1",
     "reuse": "6.3.0",
     "rfc3339-validator": "0.1.4",
     "rfc3986-validator": "0.1.1",
@@ -157,6 +164,7 @@ EXPECTED_GRAPH: Final = {
     "urllib3": "2.8.1",
     "uv": "0.14.0",
     "virtualenv": "21.19.0",
+    "vulture": "2.16",
     "watchdog": "7.1.1",
     "webcolors": "25.10.0",
     "yamllint": "1.38.0",

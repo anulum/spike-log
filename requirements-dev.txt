@@ -44,8 +44,12 @@ cyclonedx-python-lib==11.14.0 \
     --hash=sha256:c0ead422aba6888b749fa167e05fb08914d08eca54e68790099efd68637263f6
 defusedxml==0.7.1 \
     --hash=sha256:a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61
+deptry==0.25.1 \
+    --hash=sha256:14bfcc28b4326ed8c6abb30691b19077d4ef8613cfba6c37ef5b1f471775bf6f
 distlib==0.4.5 \
     --hash=sha256:5ecb9de421959c555a9c322614685c4584c5875030047663ae54042ffca80a61
+docstring-parser-fork==0.0.16 \
+    --hash=sha256:c024c97af582d6acf85a14f0b332b3a2ab08626648d251c25e47191f33064386
 evidence-manifest-toolkit==0.1.0 \
     --hash=sha256:b3af6f043791c6217dd9cb1fd068280daa6f755dd9c3e8d8defdc4027ce8052b
 execnet==2.1.2 \
@@ -58,12 +62,16 @@ ghp-import==2.1.0 \
     --hash=sha256:8337dd7b50877f163d4c0289bc1f1c7f127550241988d568c1db512c4324a619
 griffelib==2.5.0 \
     --hash=sha256:585fde796d3766998962a7cf9b7f8c4764087b54d53d40a1100611456552c1c8
+grimp==3.21 \
+    --hash=sha256:4b5af1cc6e417c860c75a9178f101779feab5409f962f1a7fb8de878cd53da63
 hypothesis==6.179.0 \
     --hash=sha256:5cf10e01eb51aa63fa818cf8b7ac25f00d0c371bd48b07453b5201abdd353d12
 identify==2.6.20 \
     --hash=sha256:6a16b69b93187244e0548cbfd25b3e4a6f9a7a2ad784625c3bec2b8d27b81aaa
 idna==3.22 \
     --hash=sha256:31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4
+import-linter==2.18 \
+    --hash=sha256:34977e6775593cbf33d687a89bb14416c2b64d17616fb133f960e33ea1883bac
 iniconfig==2.3.1 \
     --hash=sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7
 isoduration==20.11.0 \
@@ -144,6 +152,8 @@ py-serializable==2.2.0 \
     --hash=sha256:2cce775abc5aac12115f9ff572a145c7276d04a770090334bd4e51ed9c782415
 pycryptodome==4.8.0 \
     --hash=sha256:5e9e11bd78cd597c1b1c77097f5538c769de9fe3197619a83d089042359ba7d4
+pydoclint==0.12.1 \
+    --hash=sha256:b4db1244f981ca5ea4658d7969861dd8090a5ea0fd7a72bcff0bd9c15095fdcf
 pygments==2.21.1 \
     --hash=sha256:25abec17e464ad42ce80606a0f2f9d9097c59868e168ec41f28620c1d74f15e6
 pymdown-extensions==14.0.1 \
@@ -154,6 +164,8 @@ pytest==9.2.0 \
     --hash=sha256:07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588
 pytest-cov==7.1.0 \
     --hash=sha256:a0461110b7865f9a271aa1b51e516c9a95de9d696734a2f71e3e78f46e1d4678
+pytest-randomly==5.1.0 \
+    --hash=sha256:fb9004e6821422291087d0294fd62f45ff304094db11fbdff8f2fe1ed20764d8
 pytest-xdist==3.9.0 \
     --hash=sha256:e382b84c0dbd00d6183b03ca2e10a1f39778e0fadc9f36a50096417bbb577186
 python-dateutil==4.0.0 \
@@ -172,6 +184,8 @@ referencing==0.37.0 \
     --hash=sha256:381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231
 requests==2.34.2 \
     --hash=sha256:2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0
+requirements-parser==0.13.1 \
+    --hash=sha256:6e385663eb32589d16e5b22bb6e5251a57908e73803ffff438b53cd6ea2056e0
 reuse==6.3.0 \
     --hash=sha256:be6b598aa6d5cdf44af0da265572a72f0adcd30033857af874fd8607188259c1
 rfc3339-validator==0.1.4 \
@@ -224,6 +238,8 @@ uv==0.14.0 \
     --hash=sha256:db600d1278ae358b79cad74f956e1e147a9d234303dbf67c2749bb9f0446bb66
 virtualenv==21.19.0 \
     --hash=sha256:184ab6a8b4653ad148ab9bedab2c8b5c79c83736b3a7ece1d5c629780cccbb5b
+vulture==2.16 \
+    --hash=sha256:6e0f1c312cef1c87856957e5c2ca9608834a7c794c2180477f30bf0e4cc58eee
 watchdog==7.1.1 \
     --hash=sha256:32b4c6b7fa0700782756b9faf868071c2a95249bbce48df5c3e0840b98fe8af5
 webcolors==25.10.0 \

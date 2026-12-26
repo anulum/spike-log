@@ -1,6 +1,6 @@
 {
   "input_schema": "spike_log.dependency-source-inputs.v2",
-  "lock_sha256": "b4e3b696de193ab16bdb2df4215fbdb3ea0bb37c7878f76289d8539f00481945",
+  "lock_sha256": "dc097e96652c2667ea8da1a3eb0d75ed92363eed5801308872aac5e39bc60a17",
   "packages": [
     {
       "name": "arrow",
@@ -117,10 +117,22 @@
       "version": "0.7.1"
     },
     {
+      "name": "deptry",
+      "path": "registry/deptry.json",
+      "sha256": "6bbfcf4862107d69df6a66a0d292ca0f2f8300c1fcc854a359ca75a1c55d932c",
+      "version": "0.25.1"
+    },
+    {
       "name": "distlib",
       "path": "registry/distlib.json",
       "sha256": "4c9eff5ec0a43a273d7e914d40a6074fcea5ac7b7bfd30b157fee10b2de75361",
       "version": "0.4.5"
+    },
+    {
+      "name": "docstring-parser-fork",
+      "path": "registry/docstring-parser-fork.json",
+      "sha256": "6da1e42d7279ae4543f8a41468947ffe13c9e5b64cefe41fa748a62d4a7b7bae",
+      "version": "0.0.16"
     },
     {
       "name": "evidence-manifest-toolkit",
@@ -159,6 +171,12 @@
       "version": "2.5.0"
     },
     {
+      "name": "grimp",
+      "path": "registry/grimp.json",
+      "sha256": "aa2288b425f7db0f5929acd58c64496c7bf9405b95be03987f3fc4190a90225e",
+      "version": "3.21"
+    },
+    {
       "name": "hypothesis",
       "path": "registry/hypothesis.json",
       "sha256": "e9db59da6153b5bf017650e4a05ccd2ef356588537a7334aec26f8892885d711",
@@ -175,6 +193,12 @@
       "path": "registry/idna.json",
       "sha256": "5531931c1b9ebfab9d48de08f225f47eb5a6140aebb6d5858536b352a9e4c0cf",
       "version": "3.22"
+    },
+    {
+      "name": "import-linter",
+      "path": "registry/import-linter.json",
+      "sha256": "6939343a86904e2d36d0d3f47eace499067c44dd52aabfe9b0dabe6e6ffe1542",
+      "version": "2.18"
     },
     {
       "name": "iniconfig",
@@ -417,6 +441,12 @@
       "version": "4.8.0"
     },
     {
+      "name": "pydoclint",
+      "path": "registry/pydoclint.json",
+      "sha256": "aed49c9c7916ed2ad70571504511965bea3c26f2d99ac8c75dcd628d92490669",
+      "version": "0.12.1"
+    },
+    {
       "name": "pygments",
       "path": "registry/pygments.json",
       "sha256": "e53ef5c920dbe1aaffac800d6c698884ca10e5e9a775c23e5c0a00e8810a7a9c",
@@ -445,6 +475,12 @@
       "path": "registry/pytest-cov.json",
       "sha256": "2f14c20e86c2a4aece613433b31653ba37f4dd9dce122c9a66ba13df4d1adbaa",
       "version": "7.1.0"
+    },
+    {
+      "name": "pytest-randomly",
+      "path": "registry/pytest-randomly.json",
+      "sha256": "9aabcb0d907ccb2d4516f7ed6760b4a21dc420b6652d5f65798896525a5b9782",
+      "version": "5.1.0"
     },
     {
       "name": "pytest-xdist",
@@ -499,6 +535,12 @@
       "path": "registry/requests.json",
       "sha256": "8622e50ffd295ed759ec793f2a009172a4ed0204bbc5e948de23111bc3d2aeae",
       "version": "2.34.2"
+    },
+    {
+      "name": "requirements-parser",
+      "path": "registry/requirements-parser.json",
+      "sha256": "5b5ba762e042e302587b19339b4bce811357fdde3353f1b5c9bc5519900915d5",
+      "version": "0.13.1"
     },
     {
       "name": "reuse",
@@ -655,6 +697,12 @@
       "path": "registry/virtualenv.json",
       "sha256": "a87c63d3f96c9c42aac453774458cc0ebd412ee437d4daf949ea022a6e161603",
       "version": "21.19.0"
+    },
+    {
+      "name": "vulture",
+      "path": "registry/vulture.json",
+      "sha256": "80abc3f64fb9f99fa7f9992d2c40f71bf3035f22ff6b70d786a87170b8920756",
+      "version": "2.16"
     },
     {
       "name": "watchdog",

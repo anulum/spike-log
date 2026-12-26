@@ -148,6 +148,10 @@ settings are in `pyproject.toml`, `.yamllint.yaml` and `.taplo.toml`. Names
 that other programs or published records define keep their spelling; the
 settings list each of them.
 
+`pytest-randomly` shuffles the tests of every run and prints its seed in the
+first lines. `--randomly-seed=NUMBER` repeats that order and `-p no:randomly`
+keeps the order of the files.
+
 The required coverage gate measures `src`, `tools` and
 `tests`, with branches and a 100% floor. `TEST_SELECTION` selects an
 authorised targeted test or cohort and `TEST_BASETEMP` selects its
@@ -368,7 +372,7 @@ correspondence, not signatures, remote attestation or physical custody.
 
 The POSIX publication tests use the pinned Ubuntu strace 6.8 fixture on Linux amd64. `make prepare-test-fixtures` prepares that fixture independently. Preparation verifies the package, executable and original third-party copyright; `dpkg-deb` extracts into the repository cache without installing a host package. The fixture traces only its own child processes and exercises real syscall errors and interruption boundaries. A missing fixture is unavailable, and cannot yield a passing test result.
 
-The retained dependency-refusal cache was constructed from the original 103-producer graph. It cannot qualify the 113-producer profile until its actual native input preparation and complete readback are migrated. A qualified cache avoids copying that environment on every run. Each use verifies the interpreter, complete installed versions and original METADATA digests. Exclusive locks protect intentional producer changes, and each case restores and rechecks the complete graph. An incomplete or changed cache remains a failure; the tests preserve it for inspection.
+The retained dependency-refusal cache was constructed from the original 103-producer graph. It cannot qualify the 121-producer profile until its actual native input preparation and complete readback are migrated. A qualified cache avoids copying that environment on every run. Each use verifies the interpreter, complete installed versions and original METADATA digests. Exclusive locks protect intentional producer changes, and each case restores and rechecks the complete graph. An incomplete or changed cache remains a failure; the tests preserve it for inspection.
 
 Run `make prepare-interpreter-fixture` for the genuine unsupported-patch case. It first runs `make prepare-test-wheels`, which prepares the verified packaging, coverage and PyYAML artefacts. Its independently pinned CPython 3.13.15 archive and copied executable exercise refusal below the reviewed `>=3.13.18,<3.14` range. The isolated environment contains only the two real producers needed for that early boundary: packaging and coverage, both installed from verified wheel bytes. The dependency guard refuses the actual interpreter before treating missing package producers as an availability problem.
 
@@ -756,10 +760,10 @@ artefact-root meaning. Missing required originals remain failures.
 
 ## Committed local producer qualification
 
-The current environment contains 113 producers. The native advisory query contains
-the exact 111 registry packages; Common and the maintained RFC wheel remain
+The current environment contains 121 producers. The native advisory query contains
+the exact 119 registry packages; Common and the maintained RFC wheel remain
 separately bound local sources, with independent source security review. The
-current receipt binds every one of the 113 installed metadata bodies and the
+current receipt binds every one of the 121 installed metadata bodies and the
 registry graph. A local package is never assigned a fabricated registry clean row.
 
 Supply the complete flat original input directory at

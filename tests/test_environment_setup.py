@@ -38,7 +38,7 @@ def test_full_environment_preserves_graph_and_shared_metadata(genuine_graph_pyth
     site = directory / "lib/python3.13/site-packages"
     expected = json.loads((SOURCE / "dependency-provenance.json").read_text())["packages"]
     metadata = sorted(site.glob("*.dist-info/METADATA"))
-    assert len(metadata) == len(expected) == 113
+    assert len(metadata) == len(expected) == 121
     assert all(
         path.stat().st_nlink > 1
         for path in metadata
@@ -136,7 +136,7 @@ def test_cold_bootstrap_creates_the_complete_locked_environment(inputs: Environm
     assert b"Failed to hardlink" not in result.stderr
     assert b"-m pip install" not in result.stdout
     metadata = list((root / ".venv").glob("lib/python3.13/site-packages/*.dist-info/METADATA"))
-    assert len(metadata) == 113 and all(path.stat().st_nlink > 1 for path in metadata)
+    assert len(metadata) == 121 and all(path.stat().st_nlink > 1 for path in metadata)
     observed = subprocess.run(
         [
             str(root / ".venv/bin/python"),

@@ -1,5 +1,5 @@
 {
-  "lock_sha256": "b4e3b696de193ab16bdb2df4215fbdb3ea0bb37c7878f76289d8539f00481945",
+  "lock_sha256": "dc097e96652c2667ea8da1a3eb0d75ed92363eed5801308872aac5e39bc60a17",
   "native_tools": [
     {
       "artifact_sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
@@ -632,6 +632,37 @@
       "version": "0.7.1"
     },
     {
+      "license_classifiers": [],
+      "license_expression": "MIT",
+      "license_files": [
+        {
+          "bytes": 1070,
+          "path": "deptry-0.25.1.dist-info/licenses/LICENSE",
+          "sha256": "b2c8a7ad264c692fa27c6b619b905c0a9a3cff6ca3f6a9311f5d41e1f29374b0"
+        }
+      ],
+      "license_label": null,
+      "metadata_sha256": "32ade3038509b9fd7e51c402c3ac88fd82fb7acecf9d8b0553977bd2ff436690",
+      "name": "deptry",
+      "official_metadata_sha256": "6bbfcf4862107d69df6a66a0d292ca0f2f8300c1fcc854a359ca75a1c55d932c",
+      "requires_dist": [
+        "click>=8.0.0,<9",
+        "colorama>=0.4.6 ; sys_platform == 'win32'",
+        "packaging>=23.2",
+        "requirements-parser>=0.11.0,<1",
+        "tomli>=2.0.1 ; python_full_version < '3.15'"
+      ],
+      "role": "direct",
+      "source_artifact": {
+        "bytes": 1926575,
+        "filename": "deptry-0.25.1-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "kind": "bdist_wheel",
+        "sha256": "14bfcc28b4326ed8c6abb30691b19077d4ef8613cfba6c37ef5b1f471775bf6f",
+        "url": "https://files.pythonhosted.org/packages/72/9c/6f6f9125bac74b5d5d2af89536cbdb3fa159b6466aa097b74e7e85e8e030/deptry-0.25.1-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+      },
+      "version": "0.25.1"
+    },
+    {
       "license_classifiers": [
         "License :: OSI Approved :: Python Software Foundation License"
       ],
@@ -657,6 +688,39 @@
         "url": "https://files.pythonhosted.org/packages/1d/d5/c1a09b870fda9602ec8fd697dbf9db64c326221326739df18e40dc3c8e25/distlib-0.4.5-py2.py3-none-any.whl"
       },
       "version": "0.4.5"
+    },
+    {
+      "license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_expression": null,
+      "license_files": [
+        {
+          "bytes": 1084,
+          "path": "docstring_parser_fork-0.0.16.dist-info/licenses/LICENSE.md",
+          "sha256": "dfe514a337ae8417abd31a8af707bbd6172b03e5430bb083e145899ea97a3eea"
+        }
+      ],
+      "license_label": "MIT",
+      "metadata_sha256": "d9c2266e05cfb62e248e372a0cd8a3fbe8c24105940e0a8b7dbe272e63fc4479",
+      "name": "docstring-parser-fork",
+      "official_metadata_sha256": "6da1e42d7279ae4543f8a41468947ffe13c9e5b64cefe41fa748a62d4a7b7bae",
+      "requires_dist": [
+        "docstring-parser[docs]; extra == 'dev'",
+        "docstring-parser[test]; extra == 'dev'",
+        "pre-commit>=2.16.0; (python_version >= '3.9') and extra == 'dev'",
+        "pydoctor>=25.4.0; extra == 'docs'",
+        "pytest; extra == 'test'"
+      ],
+      "role": "transitive",
+      "source_artifact": {
+        "bytes": 25253,
+        "filename": "docstring_parser_fork-0.0.16-py3-none-any.whl",
+        "kind": "bdist_wheel",
+        "sha256": "c024c97af582d6acf85a14f0b332b3a2ab08626648d251c25e47191f33064386",
+        "url": "https://files.pythonhosted.org/packages/c1/69/427c34e61827818942b48ececd7c892b8f58ba4ce4cfc89ba9fd8dbe8a8d/docstring_parser_fork-0.0.16-py3-none-any.whl"
+      },
+      "version": "0.0.16"
     },
     {
       "license_classifiers": [],
@@ -876,6 +940,38 @@
       "version": "2.5.0"
     },
     {
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_expression": null,
+      "license_files": [
+        {
+          "bytes": 752,
+          "path": "grimp-3.21.dist-info/licenses/AUTHORS.rst",
+          "sha256": "fd16603997a8e5f00f150f4f582ca588b25fd39a16b67304d7f1e4bd83c04c03"
+        },
+        {
+          "bytes": 1315,
+          "path": "grimp-3.21.dist-info/licenses/LICENSE",
+          "sha256": "79e413debda5ce0a3d47690b7dc1328264d0efc0cd0ecd05dc90567059d53f3d"
+        }
+      ],
+      "license_label": "BSD 2-Clause License",
+      "metadata_sha256": "b0fce41017812be938dd21928ac5d142e79a9e3d9ccc039a68bd1e05defc7bbe",
+      "name": "grimp",
+      "official_metadata_sha256": "aa2288b425f7db0f5929acd58c64496c7bf9405b95be03987f3fc4190a90225e",
+      "requires_dist": [],
+      "role": "transitive",
+      "source_artifact": {
+        "bytes": 2296953,
+        "filename": "grimp-3.21-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "kind": "bdist_wheel",
+        "sha256": "4b5af1cc6e417c860c75a9178f101779feab5409f962f1a7fb8de878cd53da63",
+        "url": "https://files.pythonhosted.org/packages/cb/52/cd8665c5118acdc1f9334bf351bc367b2b972de1bf064aa08d6ac6b3bc77/grimp-3.21-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+      },
+      "version": "3.21"
+    },
+    {
       "license_classifiers": [],
       "license_expression": "MPL-2.0",
       "license_files": [
@@ -990,6 +1086,40 @@
         "url": "https://files.pythonhosted.org/packages/30/a7/caf58945e4b58d65a2e1600a58874c054186ed409c4ea39de423a0862dcb/idna-3.22-py3-none-any.whl"
       },
       "version": "3.22"
+    },
+    {
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_expression": null,
+      "license_files": [
+        {
+          "bytes": 1315,
+          "path": "import_linter-2.18.dist-info/licenses/LICENSE",
+          "sha256": "79148a8320bf8bffee734e39e334f52e373b06298d5e453b61d220c9fd36b273"
+        }
+      ],
+      "license_label": "BSD 2-Clause License",
+      "metadata_sha256": "f93b5f6d8d2f2310f9e46e49acc443bedb24d092c654807ffd601a89023e25ed",
+      "name": "import-linter",
+      "official_metadata_sha256": "6939343a86904e2d36d0d3f47eace499067c44dd52aabfe9b0dabe6e6ffe1542",
+      "requires_dist": [
+        "click>=8.2.0",
+        "grimp>=3.21",
+        "rich>=14.2.0",
+        "fastapi>=0.113; extra == 'ui'",
+        "typing-extensions>=4.10.0.0; extra == 'ui'",
+        "uvicorn>=0.17.1; extra == 'ui'"
+      ],
+      "role": "direct",
+      "source_artifact": {
+        "bytes": 655197,
+        "filename": "import_linter-2.18-py3-none-any.whl",
+        "kind": "bdist_wheel",
+        "sha256": "34977e6775593cbf33d687a89bb14416c2b64d17616fb133f960e33ea1883bac",
+        "url": "https://files.pythonhosted.org/packages/00/72/1dc6b7069adedc86620bd55f00a13d2c45681f61a6a1f8a3426d7ce2f0c5/import_linter-2.18-py3-none-any.whl"
+      },
+      "version": "2.18"
     },
     {
       "license_classifiers": [],
@@ -2478,6 +2608,38 @@
       "version": "4.8.0"
     },
     {
+      "license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_expression": null,
+      "license_files": [
+        {
+          "bytes": 1061,
+          "path": "pydoclint-0.12.1.dist-info/licenses/LICENSE",
+          "sha256": "30aa967fc963f0a5e085787a291509043960d8e54b701751c9253d4e59fe6b25"
+        }
+      ],
+      "license_label": "MIT",
+      "metadata_sha256": "3f096a580971518f9928912f85a5faa55ef27d1517ac278aaac57c4cf56fb903",
+      "name": "pydoclint",
+      "official_metadata_sha256": "aed49c9c7916ed2ad70571504511965bea3c26f2d99ac8c75dcd628d92490669",
+      "requires_dist": [
+        "click>=8.1.0",
+        "docstring_parser_fork==0.0.16",
+        "tomli>=2.0.1; python_version < \"3.11\"",
+        "flake8>=4; extra == \"flake8\""
+      ],
+      "role": "direct",
+      "source_artifact": {
+        "bytes": 102967,
+        "filename": "pydoclint-0.12.1-py3-none-any.whl",
+        "kind": "bdist_wheel",
+        "sha256": "b4db1244f981ca5ea4658d7969861dd8090a5ea0fd7a72bcff0bd9c15095fdcf",
+        "url": "https://files.pythonhosted.org/packages/20/dc/fd89109eb052b7fcffe9f2bdea4d8158aa612806566fd6864606bd1e1548/pydoclint-0.12.1-py3-none-any.whl"
+      },
+      "version": "0.12.1"
+    },
+    {
       "license_classifiers": [],
       "license_expression": "BSD-2-Clause",
       "license_files": [
@@ -2652,6 +2814,33 @@
         "url": "https://files.pythonhosted.org/packages/9d/7a/d968e294073affff457b041c2be9868a40c1c71f4a35fcc1e45e5493067b/pytest_cov-7.1.0-py3-none-any.whl"
       },
       "version": "7.1.0"
+    },
+    {
+      "license_classifiers": [],
+      "license_expression": "MIT",
+      "license_files": [
+        {
+          "bytes": 1069,
+          "path": "pytest_randomly-5.1.0.dist-info/licenses/LICENSE",
+          "sha256": "d9705af1319332f41bedb7845e1dc9e71d83c07c29cfb534f1ceb2f13d3f60dc"
+        }
+      ],
+      "license_label": null,
+      "metadata_sha256": "6f0ad52577fce1e7f8b9e42f92c3026cf44cccd63b0e5a34f258d37455c51c41",
+      "name": "pytest-randomly",
+      "official_metadata_sha256": "9aabcb0d907ccb2d4516f7ed6760b4a21dc420b6652d5f65798896525a5b9782",
+      "requires_dist": [
+        "pytest>=8"
+      ],
+      "role": "direct",
+      "source_artifact": {
+        "bytes": 8969,
+        "filename": "pytest_randomly-5.1.0-py3-none-any.whl",
+        "kind": "bdist_wheel",
+        "sha256": "fb9004e6821422291087d0294fd62f45ff304094db11fbdff8f2fe1ed20764d8",
+        "url": "https://files.pythonhosted.org/packages/67/ef/9979eae8db530930873d15fb16043ef6d72b5042f2636de4d85568eb3df4/pytest_randomly-5.1.0-py3-none-any.whl"
+      },
+      "version": "5.1.0"
     },
     {
       "license_classifiers": [],
@@ -2915,6 +3104,40 @@
         "url": "https://files.pythonhosted.org/packages/a0/f4/c67b0b3f1b9245e8d266f0f112c500d50e5b4e83cb6f3b71b6528104182a/requests-2.34.2-py3-none-any.whl"
       },
       "version": "2.34.2"
+    },
+    {
+      "license_classifiers": [
+        "License :: OSI Approved :: Apache Software License"
+      ],
+      "license_expression": null,
+      "license_files": [
+        {
+          "bytes": 269,
+          "path": "requirements_parser-0.13.1.dist-info/licenses/AUTHORS.md",
+          "sha256": "193080e3cf72a6c22cbde4b0baafc35b9d06159b08df1e05333f77b44963c373"
+        },
+        {
+          "bytes": 11356,
+          "path": "requirements_parser-0.13.1.dist-info/licenses/LICENSE",
+          "sha256": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
+        }
+      ],
+      "license_label": "Apache-2.0",
+      "metadata_sha256": "51553f613d28348a95d58fc840dc67f7f6d96e96ca17149994b4c4c905360487",
+      "name": "requirements-parser",
+      "official_metadata_sha256": "5b5ba762e042e302587b19339b4bce811357fdde3353f1b5c9bc5519900915d5",
+      "requires_dist": [
+        "packaging (>=23.2)"
+      ],
+      "role": "transitive",
+      "source_artifact": {
+        "bytes": 14926,
+        "filename": "requirements_parser-0.13.1-py3-none-any.whl",
+        "kind": "bdist_wheel",
+        "sha256": "6e385663eb32589d16e5b22bb6e5251a57908e73803ffff438b53cd6ea2056e0",
+        "url": "https://files.pythonhosted.org/packages/bb/f9/15b44d5e4401b0013bbcefe3c09d7bfddcce28cc3d41b1d3077bcedf5b1f/requirements_parser-0.13.1-py3-none-any.whl"
+      },
+      "version": "0.13.1"
     },
     {
       "license_classifiers": [
@@ -3716,6 +3939,35 @@
         "url": "https://files.pythonhosted.org/packages/03/a2/03d05e41314b1367e214637e4a0fd1d9da95f419fe79207302cb6f5635ea/virtualenv-21.19.0-py3-none-any.whl"
       },
       "version": "21.19.0"
+    },
+    {
+      "license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_expression": null,
+      "license_files": [
+        {
+          "bytes": 1110,
+          "path": "vulture-2.16.dist-info/licenses/LICENSE.txt",
+          "sha256": "2dd971a2f0bebbd30dd13be6d75ec37b89cf074410ee24f08aad628c41fe6a8e"
+        }
+      ],
+      "license_label": "The MIT License (MIT)\n\nCopyright (c) 2012-2020 Jendrik Seipp (jendrikseipp@gmail.com)\n\nPermission is hereby granted, free of charge, to any person obtaining a\ncopy of this software and associated documentation files (the\n\"Software\"), to deal in the Software without restriction, including\nwithout limitation the rights to use, copy, modify, merge, publish,\ndistribute, sublicense, and/or sell copies of the Software, and to\npermit persons to whom the Software is furnished to do so, subject to\nthe following conditions:\n\nThe above copyright notice and this permission notice shall be included\nin all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS\nOR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.\nIN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,\nTORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE\nSOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n",
+      "metadata_sha256": "dc0c645b6db7a384662649ded3137758a1319e07756e24b92b2f70e5d314c755",
+      "name": "vulture",
+      "official_metadata_sha256": "80abc3f64fb9f99fa7f9992d2c40f71bf3035f22ff6b70d786a87170b8920756",
+      "requires_dist": [
+        "tomli>=1.1.0; python_version < \"3.11\""
+      ],
+      "role": "direct",
+      "source_artifact": {
+        "bytes": 26993,
+        "filename": "vulture-2.16-py3-none-any.whl",
+        "kind": "bdist_wheel",
+        "sha256": "6e0f1c312cef1c87856957e5c2ca9608834a7c794c2180477f30bf0e4cc58eee",
+        "url": "https://files.pythonhosted.org/packages/f5/be/f935130312330614811dae2ea9df3f395f6d63889eb6c2e68c14507152ee/vulture-2.16-py3-none-any.whl"
+      },
+      "version": "2.16"
     },
     {
       "license_classifiers": [],
