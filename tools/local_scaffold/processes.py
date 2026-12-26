@@ -30,6 +30,9 @@ from .reports import Fault
 INTERRUPTS: Final = (signal.SIGINT, signal.SIGTERM)
 """Signals that interrupt a process operation; its own loop receives them while it runs."""
 
+READ_AHEAD: Final = 65_536
+"""Bytes that each pipe reader holds before it pauses the child; the default of asyncio."""
+
 
 @dataclass(frozen=True, slots=True)
 class ProcessResult:
@@ -229,8 +232,10 @@ async def execute(
     Fault
         Raised for native exec unavailability, timeout, capture overflow or cleanup timeout; interruption propagates through cleanup.
     """
+    loop = asyncio.get_running_loop()
     try:
-        child = await asyncio.create_subprocess_exec(
+        transport, protocol = await loop.subprocess_exec(
+            lambda: asyncio.subprocess.SubprocessStreamProtocol(limit=READ_AHEAD, loop=loop),
             *command,
             cwd=root,
             stdin=asyncio.subprocess.DEVNULL,
@@ -241,6 +246,7 @@ async def execute(
         )
     except OSError as error:
         raise Fault("tool_unavailable", exit_code=3) from error
+    child = asyncio.subprocess.Process(transport, protocol, loop)
     stdout = asyncio.create_task(
         capture(cast(asyncio.StreamReader, child.stdout), observation.stdout)
     )
@@ -266,6 +272,9 @@ async def execute(
         try:
             await terminate_group(child, total_deadline)
         finally:
+            if child.returncode is not None:
+                # A refused output is not read to its end, so its pipe does not close by itself.
+                transport.close()
             observation.native_exit = child.returncode
             if child.returncode is not None and observation.native_completed_at is None:
                 observation.native_completed_at = datetime.now(UTC)

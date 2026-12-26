@@ -222,9 +222,11 @@ def test_shared_budget_and_missing_program(root: Path) -> None:
         run_process([str(root / "nonexistent-program")], root)
     assert missing.value.exit_code == 3
     report = Report("preflight")
-    run_plan(root, report, plan("import time;time.sleep(1)"), 0.2)
+    run_plan(root, report, plan("import time;time.sleep(600)"), 4)
     assert report.exit_code == 3
-    assert any(check["status"] == "not_run" for check in report.checks)
+    # The first role ends after half of the budget; no role starts that could not be ended in time.
+    assert report.checks[0]["reason_codes"] == ["tool_timeout"]
+    assert [check["status"] for check in report.checks[1:]] == ["not_run"] * (len(ROLES) - 1)
 
 
 @pytest.mark.parametrize("duration", [0.0, -1.0, 121.0, math.nan, math.inf, True])
@@ -312,22 +314,22 @@ while not pathlib.Path(sys.argv[1]).exists():
         raise RuntimeError('Owned grandchild did not initialise.')
     time.sleep(0.005)
 """
-    program = """import json,sys
+    program = """import json,sys,time
 from pathlib import Path
 sys.path.insert(0,sys.argv[1])
 from local_scaffold.processes import ProcessObservation,run_process
 from local_scaffold.reports import Fault
 observation=ProcessObservation()
+started=time.monotonic()
 try:
     result=run_process([sys.executable,'-I','-c',sys.argv[3],sys.argv[4],sys.argv[5]],Path(sys.argv[2]),10,observation=observation)
-    print(json.dumps({'exit_code':result.exit_code,'native_exit':observation.native_exit}))
+    print(json.dumps({'exit_code':result.exit_code,'native_exit':observation.native_exit,'elapsed':time.monotonic()-started}))
 except Fault as fault:
-    print(json.dumps({'code':fault.code,'exit_code':fault.exit_code,'native_exit':observation.native_exit}))
+    print(json.dumps({'code':fault.code,'exit_code':fault.exit_code,'native_exit':observation.native_exit,'elapsed':time.monotonic()-started}))
     sys.exit(fault.exit_code)
 """
     trace = tmp_path / "actual_late_group_reaping.native-trace"
     before = snapshots(root)
-    started = time.monotonic()
     result = subprocess.run(
         [
             str(actual_strace),
@@ -346,9 +348,9 @@ except Fault as fault:
         capture_output=True,
         timeout=CHILD_SECONDS,
     )
-    elapsed = time.monotonic() - started
     assert not result.stderr, result.stderr
     record = json.loads(result.stdout)
+    elapsed = record.pop("elapsed")
     assert record == (
         {"exit_code": 0, "native_exit": 0}
         if recover
@@ -384,22 +386,22 @@ signal.signal(signal.SIGTERM,signal.SIG_IGN)
 pathlib.Path(sys.argv[1]).write_text(str(os.getpid()))
 time.sleep(30)
 """
-    program = """import json,sys
+    program = """import json,sys,time
 from pathlib import Path
 sys.path.insert(0,sys.argv[1])
 from local_scaffold.processes import ProcessObservation,run_process
 from local_scaffold.reports import Fault
 observation=ProcessObservation()
+started=time.monotonic()
 try:
     run_process([sys.executable,'-I','-c',sys.argv[3],sys.argv[4]],Path(sys.argv[2]),3,observation=observation)
 except Fault as fault:
-    print(json.dumps({'code':fault.code,'exit_code':fault.exit_code,'native_exit':observation.native_exit}))
+    print(json.dumps({'code':fault.code,'exit_code':fault.exit_code,'native_exit':observation.native_exit,'elapsed':time.monotonic()-started}))
     sys.exit(fault.exit_code)
 raise RuntimeError('Suppressed SIGKILL unexpectedly accepted.')
 """
     trace = tmp_path / "actual_suppressed_SIGKILL.native-trace"
     before = snapshots(root)
-    started = time.monotonic()
     result = subprocess.run(
         [
             str(actual_strace),
@@ -419,12 +421,10 @@ raise RuntimeError('Suppressed SIGKILL unexpectedly accepted.')
         timeout=CHILD_SECONDS,
     )
     assert result.returncode == 3 and not result.stderr, (result.stdout, result.stderr)
-    assert json.loads(result.stdout) == {
-        "code": "tool_timeout",
-        "exit_code": 3,
-        "native_exit": None,
-    }
-    assert 3 <= time.monotonic() - started < 8
+    record = json.loads(result.stdout)
+    elapsed = record.pop("elapsed")
+    assert record == {"code": "tool_timeout", "exit_code": 3, "native_exit": None}
+    assert 3 <= elapsed < 8
     pid = int(pidfile.read_text())
     injected = [line for line in trace.read_bytes().splitlines() if b"INJECTED" in line]
     group_kill = b"kill(-" + str(pid).encode() + b", SIGKILL) = 0 (INJECTED)"
@@ -525,19 +525,23 @@ def test_received_python_configuration_cannot_execute(root: Path) -> None:
 @pytest.mark.parametrize(
     "program",
     [
-        "import os,time;os.close(1);os.close(2);time.sleep(30)",
-        "import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)",
+        "import os,time;os.close(1);os.close(2);time.sleep(600)",
+        "import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(600)",
     ],
 )
 def test_actual_pipe_closure_and_forced_termination(root: Path, program: str) -> None:
-    """Closed pipes and ignored TERM preserve inclusive deadline and real reaping."""
+    """Closed pipes and ignored TERM preserve inclusive deadline and real reaping.
+
+    The program sleeps for ten minutes. The call has four seconds and keeps half of them for the
+    cleanup. It returns before twice its limit, so a busy machine has room to end the program.
+    """
     import time
 
     began = time.monotonic()
     with pytest.raises(Fault) as error:
-        run_process([sys.executable, "-c", program], root, 0.4)
+        run_process([sys.executable, "-c", program], root, 4)
     assert error.value.code == "tool_timeout"
-    assert time.monotonic() - began < 0.8
+    assert 2 <= time.monotonic() - began < 8
 
 
 def test_plan_adopts_exact_bound_native_role(root: Path) -> None:
@@ -577,9 +581,9 @@ def test_actual_failure_capture_stays_private(root: Path) -> None:
     from local_scaffold.processes import ProcessObservation
 
     observation = ProcessObservation()
-    program = "import os,time;os.write(1,b'private-output-sentinel');os.write(2,b'private-error-sentinel');time.sleep(30)"
+    program = "import os,time;os.write(1,b'private-output-sentinel');os.write(2,b'private-error-sentinel');time.sleep(600)"
     with pytest.raises(Fault) as error:
-        run_process([sys.executable, "-I", "-c", program], root, 2, observation=observation)
+        run_process([sys.executable, "-I", "-c", program], root, 10, observation=observation)
     assert error.value.code == "tool_timeout" and error.value.exit_code == 3
     assert bytes(observation.stdout) == b"private-output-sentinel"
     assert bytes(observation.stderr) == b"private-error-sentinel"

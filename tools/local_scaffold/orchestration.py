@@ -15,6 +15,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Final
 
 from .actionlint_view import analyse
 from .dependencies import native_tool
@@ -22,6 +23,9 @@ from .inputs import parse_json, relative_path, root_directory
 from .policy import LEAF_SECONDS, PREFLIGHT_SECONDS, ROLES
 from .processes import run_process
 from .reports import Check, DiagnosticLimit, Exit, Fault, Report, status_for, validate_child
+
+ROLE_SECONDS: Final = 2.0
+"""Least time in which a role can start, and be ended and reaped when it does not finish."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,6 +98,7 @@ def run_plan(
     exercise this orchestration API without claiming those children are genuine
     lint, test or security tools. Native guard reports additionally require exact
     schema, semantic, gate and native-exit agreement before being accepted.
+    A role with less than ROLE_SECONDS left does not start and is recorded as not_run.
     Each executed role is recorded before its diagnostics are aggregated. A full
     diagnostic budget stops further children while preserving all role outcomes.
     Unexpected native failures are recorded for the current executed role and
@@ -146,7 +151,7 @@ def run_plan(
             "exit_code": None,
             "reason_codes": ["required_not_run"],
         }
-        if remaining <= 0 or stopped:
+        if remaining < ROLE_SECONDS or stopped:
             report.checks.append(outcome)
             try:
                 report.add("required_not_run", exit_code=3)

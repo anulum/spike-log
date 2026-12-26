@@ -10,6 +10,7 @@
 
 import asyncio
 import gc
+import os
 import subprocess
 import sys
 import warnings
@@ -17,6 +18,7 @@ from pathlib import Path
 
 import pytest
 
+from local_scaffold.limits import MAX_CAPTURE
 from local_scaffold.orchestration import Role, run_plan, verify
 from local_scaffold.policy import ROLES
 from local_scaffold.processes import ProcessObservation, ProcessResult, run_process
@@ -90,6 +92,27 @@ def test_worker_without_loop_while_caller_loop_runs(tmp_path: Path) -> None:
 
     result = asyncio.run(call())
     assert (result.exit_code, result.stdout, result.stderr) == (0, b"worker-output\n", b"")
+
+
+@pytest.mark.parametrize("stream", ["stdout", "stderr"])
+def test_a_refused_output_leaves_no_pipe_open(tmp_path: Path, stream: str) -> None:
+    """Close both pipes of a child that writes too much before the refusal reaches the caller.
+
+    An unread pipe would stay open until the garbage collector finds it, and its warning would
+    appear in the work of a later caller.
+    """
+    program = f"import sys;sys.{stream}.write('x' * {2 * MAX_CAPTURE})"
+    gc.collect()
+    before = os.listdir("/proc/self/fd")
+    gc.disable()
+    try:
+        with pytest.raises(Fault) as error:
+            run_process([sys.executable, "-I", "-c", program], tmp_path)
+        after = os.listdir("/proc/self/fd")
+    finally:
+        gc.enable()
+    assert error.value.code == "tool_output_limit"
+    assert after == before
 
 
 def test_complete_finite_plan_retains_active_loop_invalidity(tmp_path: Path) -> None:

@@ -89,6 +89,10 @@ SPIKE-LOG — source and configuration provenance
   packages from local sources. None exists.
 - Three tests give the outside tool that they run 40 or 120 seconds instead of 5, 15 and 20. The
   shortest limit failed on a busy machine.
+- The runner of the checks closes both pipes of a child whose output it refuses. One stayed open until
+  the garbage collector found it.
+- A preflight role with less than two seconds of the shared time left does not start and is recorded as
+  not run. Before, it was started and killed, and nothing waited for its end.
 
 ## [0.1.1] - 2026-12-25
 
