@@ -58,10 +58,10 @@ prepare-native:
 	test ! -L .tool-cache/native-artifacts/gitleaks.tar.gz
 	mkdir -p .tool-cache/native-artifacts .tool-cache/native/actionlint .tool-cache/native/gitleaks
 	test ! -L .tool-cache/native-artifacts
-	curl --fail --silent --show-error --location --proto '=https' --max-time 90 --max-filesize 2353908 --output .tool-cache/native-artifacts/actionlint.tar.gz https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+	$(DOWNLOAD) --max-filesize 2353908 --output .tool-cache/native-artifacts/actionlint.tar.gz https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
 	printf '%s  %s\n' 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 .tool-cache/native-artifacts/actionlint.tar.gz | sha256sum --check --status
 	tar --no-same-owner --no-same-permissions -xzf .tool-cache/native-artifacts/actionlint.tar.gz -C .tool-cache/native/actionlint actionlint
-	curl --fail --silent --show-error --location --proto '=https' --max-time 90 --max-filesize 8230402 --output .tool-cache/native-artifacts/gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+	$(DOWNLOAD) --max-filesize 8230402 --output .tool-cache/native-artifacts/gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
 	printf '%s  %s\n' 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb .tool-cache/native-artifacts/gitleaks.tar.gz | sha256sum --check --status
 	tar --no-same-owner --no-same-permissions -xzf .tool-cache/native-artifacts/gitleaks.tar.gz -C .tool-cache/native/gitleaks gitleaks
 
@@ -71,7 +71,7 @@ prepare-codeql:
 	test ! -L .tool-cache/native-artifacts/codeql-bundle-python-linux64.tar.zst
 	mkdir -p .tool-cache/native-artifacts
 	test ! -L .tool-cache/native-artifacts
-	curl --fail --silent --show-error --location --proto '=https' --max-time 90 --max-filesize 111376644 --output .tool-cache/native-artifacts/codeql-bundle-python-linux64.tar.zst https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.7/codeql-bundle-python-linux64.tar.zst
+	$(DOWNLOAD) --max-filesize 111376644 --output .tool-cache/native-artifacts/codeql-bundle-python-linux64.tar.zst https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.7/codeql-bundle-python-linux64.tar.zst
 	printf '%s  %s\n' b64de518545115d428d2acce0f500bf9e34e29f29f92c782863cce59e4f290e8 .tool-cache/native-artifacts/codeql-bundle-python-linux64.tar.zst | sha256sum --check --status
 
 produce-audit:

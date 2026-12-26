@@ -15,6 +15,7 @@ ENVIRONMENT_INPUT_BYTES ?= 201326592
 UV := .tool-cache/bootstrap-uv/uv
 UV_CACHE_DIR ?=
 UV_CACHE = $(if $(UV_CACHE_DIR),$(UV_CACHE_DIR),$$($(UV) cache dir))
+DOWNLOAD := curl --fail --silent --show-error --location --proto '=https' --retry 4 --retry-max-time 120 --max-time 90
 TEST_WORKERS ?= 0
 TEST_SELECTION ?= tests
 TEST_BASETEMP ?= .tool-cache/tests
