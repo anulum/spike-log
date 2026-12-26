@@ -1,6 +1,6 @@
 {
   "input_schema": "spike_log.dependency-source-inputs.v2",
-  "lock_sha256": "cd80ea5a4bbc878a7be61e03af0dc843049e08e0c4eb00aa699b58541a1b87aa",
+  "lock_sha256": "b4e3b696de193ab16bdb2df4215fbdb3ea0bb37c7878f76289d8539f00481945",
   "packages": [
     {
       "name": "arrow",
@@ -157,6 +157,12 @@
       "path": "registry/griffelib.json",
       "sha256": "a3f7701c236e2a02566fecc9509e4fdf9e15a57431f1e08c9f8c1ec1b0597934",
       "version": "2.5.0"
+    },
+    {
+      "name": "hypothesis",
+      "path": "registry/hypothesis.json",
+      "sha256": "e9db59da6153b5bf017650e4a05ccd2ef356588537a7334aec26f8892885d711",
+      "version": "6.179.0"
     },
     {
       "name": "identify",

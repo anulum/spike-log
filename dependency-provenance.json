@@ -1,5 +1,5 @@
 {
-  "lock_sha256": "cd80ea5a4bbc878a7be61e03af0dc843049e08e0c4eb00aa699b58541a1b87aa",
+  "lock_sha256": "b4e3b696de193ab16bdb2df4215fbdb3ea0bb37c7878f76289d8539f00481945",
   "native_tools": [
     {
       "artifact_sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
@@ -874,6 +874,63 @@
         "url": "https://files.pythonhosted.org/packages/ca/32/3d23054a0c8d96fec75a3dfb5a9c3483ba227d9a3fc757b84afc2b6cc443/griffelib-2.5.0-py3-none-any.whl"
       },
       "version": "2.5.0"
+    },
+    {
+      "license_classifiers": [],
+      "license_expression": "MPL-2.0",
+      "license_files": [
+        {
+          "bytes": 17141,
+          "path": "hypothesis-6.179.0.dist-info/licenses/LICENSE.txt",
+          "sha256": "ac89037bac63550644dce8cf32c6765e5fab9dc1a1ce94b89f8a805f341a6750"
+        }
+      ],
+      "license_label": null,
+      "metadata_sha256": "04f1a241b09a5dca2948b64892c42f600fd8eb0f587b707eac381f7bab74a6c6",
+      "name": "hypothesis",
+      "official_metadata_sha256": "e9db59da6153b5bf017650e4a05ccd2ef356588537a7334aec26f8892885d711",
+      "requires_dist": [
+        "sortedcontainers>=2.1.0,<3.0.0",
+        "hypothesis[cli,codemods,crosshair,dateutil,django,dpcontracts,fuzz,ghostwriter,lark,numpy,pandas,pytest,pytz,redis,watchdog,zoneinfo] ; extra == 'all'",
+        "click>=7.0 ; extra == 'cli'",
+        "black>=20.8b0 ; extra == 'cli'",
+        "rich>=9.0.0 ; extra == 'cli'",
+        "libcst>=0.3.16 ; extra == 'codemods'",
+        "hypothesis-crosshair>=0.0.33 ; extra == 'crosshair'",
+        "crosshair-tool>=0.0.116 ; extra == 'crosshair'",
+        "python-dateutil>=1.4 ; extra == 'dateutil'",
+        "django>=5.2 ; extra == 'django'",
+        "hypothesis[zoneinfo] ; extra == 'django'",
+        "dpcontracts>=0.4 ; extra == 'dpcontracts'",
+        "black>=23.3.0 ; extra == 'fuzz'",
+        "click>=7.0 ; extra == 'fuzz'",
+        "hypercorn>=0.14.0 ; extra == 'fuzz'",
+        "libcst>=1.0.0 ; extra == 'fuzz'",
+        "psutil>=3.0.0 ; extra == 'fuzz'",
+        "pytest>=7.0.0 ; extra == 'fuzz'",
+        "rich>=9.0.0 ; extra == 'fuzz'",
+        "starlette>=0.16.0 ; extra == 'fuzz'",
+        "trio>=0.22.1 ; extra == 'fuzz'",
+        "watchdog>=4.0.0 ; extra == 'fuzz'",
+        "black>=20.8b0 ; extra == 'ghostwriter'",
+        "lark>=0.10.1 ; extra == 'lark'",
+        "numpy>=1.23.2 ; extra == 'numpy'",
+        "pandas>=1.5 ; extra == 'pandas'",
+        "pytest>=4.6 ; extra == 'pytest'",
+        "pytz>=2014.1 ; extra == 'pytz'",
+        "redis>=3.0.0 ; extra == 'redis'",
+        "watchdog>=4.0.0 ; extra == 'watchdog'",
+        "tzdata>=2026.6 ; (sys_platform == 'emscripten' and extra == 'zoneinfo') or (sys_platform == 'win32' and extra == 'zoneinfo')"
+      ],
+      "role": "direct",
+      "source_artifact": {
+        "bytes": 1516719,
+        "filename": "hypothesis-6.179.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "kind": "bdist_wheel",
+        "sha256": "5cf10e01eb51aa63fa818cf8b7ac25f00d0c371bd48b07453b5201abdd353d12",
+        "url": "https://files.pythonhosted.org/packages/5c/3f/967133cb9effd3296e33fc82fd8de4bbe85f0d8b3cf4e39dd113e85e011c/hypothesis-6.179.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+      },
+      "version": "6.179.0"
     },
     {
       "license_classifiers": [],

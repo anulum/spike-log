@@ -12,6 +12,7 @@ bandit==1.9.4
 conventional-pre-commit==4.5.0
 coverage==7.18.0
 cyclonedx-bom==9.0.2
+hypothesis==6.179.0
 jsonschema==4.26.0
 markdown==3.11.5
 mkdocs==1.6.1

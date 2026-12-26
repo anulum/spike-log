@@ -38,8 +38,9 @@ SPIKE-LOG — source and configuration provenance
 - The refusal of a timed delivery names the `modelled-seconds` timebase.
 - The internal module `spike_log.container.record_artifacts` is now
   `spike_log.container.record_artefacts`. It has no public name.
-- The development lock adds conventional-pre-commit 4.5.0, rumdl 0.4.4, taplo 0.9.3, typos 1.53.0
-  and yamllint 1.38.0, and moves types-PyYAML to 6.0.12.20261226. None is a runtime dependency.
+- The development lock adds conventional-pre-commit 4.5.0, hypothesis 6.179.0, rumdl 0.4.4, taplo
+  0.9.3, typos 1.53.0 and yamllint 1.38.0, and moves types-PyYAML to 6.0.12.20261226. None is a
+  runtime dependency.
 - The downloads of the make files repeat a request up to four times within two minutes after a
   time-out or an answer of 408, 429, 500, 502, 503 or 504. A missing file still fails at once.
 - The readiness check of the environment inputs reads at most 192 MiB instead of 128 MiB, because the

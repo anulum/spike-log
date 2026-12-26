@@ -41,10 +41,10 @@ SCHEMA_SHA256: Final = "bd178e57133c3a205abf37111cc2929b71e42da24bd85b8c462cbabe
 LICENCE_SHA256: Final = "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee"
 
 
-PROVENANCE_SHA256: Final = "a5a67d714b5fd53fb8e7b35e13c5189f7362a88fd42be67abdc0ca63291f4aee"
+PROVENANCE_SHA256: Final = "fcfd96318e1d97ff3b0717dacb00def9f708cd2f2d92f6dc1ba9081eac973523"
 
 
-LOCK_SHA256: Final = "cd80ea5a4bbc878a7be61e03af0dc843049e08e0c4eb00aa699b58541a1b87aa"
+LOCK_SHA256: Final = "b4e3b696de193ab16bdb2df4215fbdb3ea0bb37c7878f76289d8539f00481945"
 
 
 EXPECTED_GRAPH: Final = {
@@ -74,6 +74,7 @@ EXPECTED_GRAPH: Final = {
     "fqdn": "1.6.0",
     "ghp-import": "2.1.0",
     "griffelib": "2.5.0",
+    "hypothesis": "6.179.0",
     "identify": "2.6.20",
     "idna": "3.22",
     "iniconfig": "2.3.1",
