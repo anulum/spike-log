@@ -48,5 +48,6 @@ poetry-core==2.5.0
 # Parallel execution for the real public-boundary test suite.
 pytest-xdist==3.9.0
 
-# Shared evidence tooling and its actual original-source tests.
+# Runtime dependencies of the package; jsonschema stands above.
 evidence-manifest-toolkit==0.1.0
+referencing==0.37.0

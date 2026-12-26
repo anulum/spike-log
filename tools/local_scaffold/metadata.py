@@ -23,6 +23,7 @@ from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.utils import canonicalize_name
 
 from .inputs import Json, json_object, parse_json, read_bytes
+from .package_inventory import PROJECT
 from .policy import (
     EXPECTED_GRAPH,
     GROUP,
@@ -138,7 +139,7 @@ def check(root: Path, report: Report) -> dict[str, Json] | None:
         (
             "wrong-profile",
             metadata.get("domain_runtime_dependencies"),
-            ["evidence-manifest-toolkit==0.1.0"],
+            PROJECT["dependencies"],
         ),
     ]
     for condition, actual, expected in checks:

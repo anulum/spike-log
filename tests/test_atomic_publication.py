@@ -25,7 +25,7 @@ from tests.conftest import (
     source_python,
 )
 
-DESCRIPTOR_SHA256 = "9d56d73fb832255e9ef436e460597a1f30a5426b0e91688c1e3e13d3eb195ff5"
+DESCRIPTOR_SHA256 = "c9f75f7b17009efca78cc4795b1db66cab4f43fc3abab0828474ae28f30d1a59"
 GOLDEN = (
     b'{"capabilities": [], "claims": [], "evidence_maturity": "architecture_only", '
     b'"lifecycle": "public_repository", "qualified_owned_schema_ids": [], '

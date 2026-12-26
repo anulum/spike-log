@@ -3056,7 +3056,7 @@
         "rpds-py>=0.7.0",
         "typing-extensions>=4.4.0; python_version < '3.13'"
       ],
-      "role": "transitive",
+      "role": "direct",
       "source_artifact": {
         "bytes": 26766,
         "filename": "referencing-0.37.0-py3-none-any.whl",

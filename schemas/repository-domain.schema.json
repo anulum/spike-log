@@ -79,7 +79,9 @@
     },
     "domain_runtime_dependencies": {
       "const": [
-        "evidence-manifest-toolkit==0.1.0"
+        "evidence-manifest-toolkit==0.1.0",
+        "jsonschema==4.26.0",
+        "referencing==0.37.0"
       ]
     }
   }

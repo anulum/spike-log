@@ -7,3 +7,5 @@
 # SPIKE-LOG — source and configuration provenance
 
 evidence-manifest-toolkit==0.1.0
+jsonschema==4.26.0
+referencing==0.37.0
