@@ -27,6 +27,7 @@ from typing import cast
 
 import pytest
 from coverage import Coverage
+from hypothesis import settings
 
 from local_scaffold.inputs import Json
 
@@ -36,11 +37,17 @@ CHILD_SECONDS = 120
 
 
 def pytest_configure() -> None:
-    """Take the default interrupt handler, so that the children of the tests start with it.
+    """Take the default interrupt handler and draw the same generated cases in every run.
 
-    A shell starts a background command with SIGINT ignored, and a child would inherit that.
+    A shell starts a background command with SIGINT ignored, and the children of the tests
+    would inherit that. The profile derives the cases from each test, without a time limit
+    or a stored database, so a hosted run and a local one check the same cases.
     """
     signal.signal(signal.SIGINT, signal.default_int_handler)
+    os.environ.setdefault(
+        "HYPOTHESIS_STORAGE_DIRECTORY", str(SOURCE / ".tool-cache" / "hypothesis")
+    )
+    settings.load_profile("ci")
 
 
 def pytest_runtest_logreport(report: pytest.TestReport) -> None:
