@@ -19,7 +19,8 @@ SPIKE-LOG — source and configuration provenance
 - `CONTRIBUTING.md` replays the lock with the vendored wheels; the former command asked PyPI for the
   same name.
 - The documentation check refuses a command that installs `spike-log` or `evidence-manifest-toolkit`
-  by the bare name, and a test refuses a declared package without a known source.
+  by the bare name, wherever the name stands in the command, and a test refuses a declared package
+  without a known source.
 
 ### Added
 

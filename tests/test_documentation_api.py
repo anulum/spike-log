@@ -123,6 +123,9 @@ def test_payload_support_does_not_advertise_future_cli(root: Path, verb: str) ->
         "pip install --upgrade 'evidence-manifest-toolkit==0.1.0'",
         "pipx install spike_log",
         "uv add spike-log",
+        "pip install numpy spike-log",
+        "pip install --index-url https://pypi.org/simple spike-log",
+        "pip install \\\n  numpy \\\n  spike-log",
     ],
 )
 def test_no_page_installs_a_package_by_a_name_that_the_registry_does_not_know(
