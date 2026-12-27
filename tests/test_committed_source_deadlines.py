@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import ast
 import json
-import os
 import re
 import subprocess
 import time
@@ -21,7 +20,14 @@ from pathlib import Path
 import pytest
 
 from local_scaffold.limits import MAX_CAPTURE
-from tests.conftest import CHILD_SECONDS, SOURCE, source_python, stop, traced_calls
+from tests.conftest import (
+    CHILD_SECONDS,
+    SOURCE,
+    advance,
+    source_python,
+    stop,
+    traced_calls,
+)
 from tests.test_atomic_publication import actual_strace as actual_strace
 from tests.test_provenance_local import MANIFEST, OWNER
 
@@ -117,7 +123,7 @@ def test_actual_cleanup_delay_preserves_shared_leaf_deadline(
         command, cwd=SOURCE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True
     ) as child:
         try:
-            stdout, stderr = child.communicate(timeout=160)
+            stdout, stderr = child.communicate(timeout=CHILD_SECONDS)
         finally:
             stop(child, group=True, timeout=None)
     assert time.monotonic() - started >= 125
@@ -159,7 +165,6 @@ def test_original_native_tree_and_adverse_pipe_are_separate(
     command = [
         str(actual_strace),
         "-f",
-        "-qq",
         "--kill-on-exit",
         "-s",
         str(MAX_CAPTURE),
@@ -168,62 +173,45 @@ def test_original_native_tree_and_adverse_pipe_are_separate(
         "-e",
         "trace=execve,write,exit_group",
         "-e",
-        "inject=exit_group:delay_enter=2s",
+        "inject=execve,write:signal=SIGSTOP",
         *source_python("-B", "-c", _PROGRAM, str(SOURCE / "tools"), str(OWNER), str(MANIFEST)),
     ]
-    target = None
+    target: int | None = None
     wrote = False
     genuine = b""
-    started = time.monotonic()
+
+    def meet(lines: list[bytes], stopped: int) -> None:
+        """Add a record to the pipe while Git stands behind the write of its last record."""
+        nonlocal genuine, target, wrote
+        for line in lines:
+            if b'execve("/usr/bin/git"' in line and b'"ls-tree"' in line and b"= 0" in line:
+                target = int(line.split()[0])
+        if wrote or stopped != target:
+            return
+        pattern = re.compile(
+            rb"^"
+            + str(stopped).encode()
+            + rb'\s+write\(1, ("(?:[^"\\]|\\.)*"), (\d+)\)\s+=\s+(\d+)',
+            re.MULTILINE,
+        )
+        chunks = []
+        for match in pattern.finditer(b"\n".join(lines)):
+            data = ast.literal_eval("b" + match[1].decode("ascii"))
+            assert isinstance(data, bytes) and len(data) == int(match[2]) == int(match[3])
+            chunks.append(data)
+        genuine = b"".join(chunks)
+        if genuine == baseline:
+            process = Path("/proc") / str(stopped)
+            assert b"ls-tree" in (process / "cmdline").read_bytes()
+            with (process / "fd/1").open("wb", buffering=0) as stream:
+                assert stream.write(adverse) == len(adverse)
+            wrote = True
+
     with subprocess.Popen(
         command, cwd=SOURCE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True
     ) as child:
         try:
-            while child.poll() is None:
-                assert time.monotonic() - started < CHILD_SECONDS
-                if trace.exists():
-                    original_trace = b"\n".join(traced_calls(trace))
-                    if target is None:
-                        executions = [
-                            line
-                            for line in original_trace.splitlines()
-                            if b'execve("/usr/bin/git"' in line
-                            and b'"ls-tree"' in line
-                            and b"= 0" in line
-                        ]
-                        if executions:
-                            target = int(executions[-1].split()[0])
-                    if target is not None and not wrote:
-                        pattern = re.compile(
-                            rb"^"
-                            + str(target).encode()
-                            + rb'\s+write\(1, ("(?:[^"\\]|\\.)*"), (\d+)\)\s+=\s+(\d+)',
-                            re.MULTILINE,
-                        )
-                        chunks = []
-                        for match in pattern.finditer(original_trace):
-                            data = ast.literal_eval("b" + match[1].decode("ascii"))
-                            assert isinstance(data, bytes) and len(data) == int(match[2]) == int(
-                                match[3]
-                            )
-                            chunks.append(data)
-                        genuine = b"".join(chunks)
-                    # One condition: polls before git runs, on partial output and after the
-                    # write all take its false outcome, so its measurement needs no timing.
-                    if target is not None and not wrote and genuine == baseline:
-                        process = Path("/proc") / str(target)
-                        identity = (process / "stat").read_text().rsplit(") ", 1)[1].split()[19]
-                        assert b"ls-tree" in (process / "cmdline").read_bytes()
-                        descriptor = os.open(process / "fd/1", os.O_WRONLY)
-                        try:
-                            assert (process / "stat").read_text().rsplit(") ", 1)[1].split()[
-                                19
-                            ] == identity
-                            assert os.write(descriptor, adverse) == len(adverse)
-                            wrote = True
-                        finally:
-                            os.close(descriptor)
-                time.sleep(0.01)
+            advance(child, trace, meet)
             stdout, stderr = child.communicate(timeout=CHILD_SECONDS)
         finally:
             stop(child, group=True, timeout=None)

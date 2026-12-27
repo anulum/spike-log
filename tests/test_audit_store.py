@@ -167,7 +167,7 @@ finally:
         ),
         cwd=audited_clone,
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
     )
     observed = payload(result, 2)
     assert "output_failure" in str(observed["reasons"])

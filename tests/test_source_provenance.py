@@ -408,7 +408,7 @@ def test_real_native_licence_input_change_is_refused(
     held = root.parent / "actual-retained-original-cache"
     assert not held.exists()
     # The operation keeps four seconds for its cleanup; the licence checker gets the rest.
-    limit = 60 if case == "deadline" else 90
+    limit = 110
     program = """import json,sys
 from pathlib import Path
 sys.path.insert(0,sys.argv[1])
@@ -460,7 +460,7 @@ except Fault as fault:
         else:
             time.sleep(limit + 1)
         os.kill(tracee, signal.SIGCONT)
-        stdout, stderr = process.communicate(timeout=limit + 10)
+        stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
         expected = 3 if case == "deadline" else 2
         assert process.returncode == expected, (stdout, stderr)
         notice = b'%s: Requested path "VALIDATION.md" resolved into "%s"\n' % (

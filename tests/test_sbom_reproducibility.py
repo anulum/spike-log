@@ -13,7 +13,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from tests.conftest import SOURCE
+from tests.conftest import CHILD_SECONDS, SOURCE
 from tests.test_sbom_publication import native_sbom_root as native_sbom_root
 
 
@@ -33,7 +33,7 @@ def test_make_sbom_repeats_exact_bytes(native_sbom_root: Path) -> None:
             cwd=native_sbom_root,
             env=environment,
             capture_output=True,
-            timeout=120,
+            timeout=CHILD_SECONDS,
         )
         assert result.returncode == 0, (result.stdout, result.stderr)
         produced = (native_sbom_root / ".tool-cache/sbom.json").read_bytes()

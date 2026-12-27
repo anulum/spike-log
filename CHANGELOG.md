@@ -87,14 +87,18 @@ SPIKE-LOG — source and configuration provenance
   came only with the evidence toolkit, in the same versions.
 - The guide to the validation tools no longer implies an independent security review of the two
   packages from local sources. None exists.
-- Three tests give the outside tool that they run 40 or 120 seconds instead of 5, 15 and 20. The
-  shortest limit failed on a busy machine.
-- The runner of the checks closes both pipes of a child whose output it refuses. One stayed open until
-  the garbage collector found it.
+- The limit after which the tests end a child process is ten minutes, and it only ends a child that
+  hangs. Shorter limits ended tests on a busy machine.
+- The tests of the runner's own time limits use 4 to 60 seconds instead of 0.2 to 10.
+- The runner of the checks closes both pipes of a child whose output it refuses, and of a child that
+  has not ended when the time for its cleanup is over. They stayed open until the garbage collector
+  found them.
+- A test that ends a child also closes the pipes of that child. An open one made a later test fail.
 - A preflight role with less than two seconds of the shared time left does not start and is recorded as
   not run. Before, it was started and killed, and nothing waited for its end.
-- Six tests that change a file during a check stop the process first. Before, they had one or two
-  seconds for the change, which a slow disk does not always allow.
+- The tests that act while a check runs stop the process first. Before, they had one or two seconds
+  for it, which a busy machine does not always allow.
+- The test of the complete environment waits for the tests that change a package record in it.
 
 ## [0.1.1] - 2026-12-25
 

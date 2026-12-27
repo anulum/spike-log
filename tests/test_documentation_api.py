@@ -14,7 +14,7 @@ from typing import cast
 
 import pytest
 
-from tests.conftest import SOURCE, payload, snapshots, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, payload, snapshots, source_python
 
 
 def run_documentation(root: Path) -> subprocess.CompletedProcess[bytes]:
@@ -29,7 +29,7 @@ def run_documentation(root: Path) -> subprocess.CompletedProcess[bytes]:
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
     )
 
 

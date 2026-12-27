@@ -100,7 +100,7 @@ sys.exit(result)
             source_python("-c", program, str(SOURCE / "tools"), condition),
             cwd=SOURCE,
             capture_output=True,
-            timeout=120,
+            timeout=CHILD_SECONDS,
             check=False,
         )
         assert set((SOURCE / ".tool-cache").glob("actionlint-view-*")) == before

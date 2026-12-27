@@ -8,6 +8,7 @@
 """Exercise the shared helpers that stop, await and require native test children."""
 
 import os
+import select
 import signal
 import subprocess
 import sys
@@ -72,15 +73,25 @@ def test_stop_kills_the_whole_process_group() -> None:
         "print('started', flush=True);"
         f"import time; time.sleep({seconds})"
     )
-    child = subprocess.Popen(
-        [sys.executable, "-c", program], stdout=subprocess.PIPE, start_new_session=True
-    )
-    assert child.stdout is not None
-    assert child.stdout.readline() == b"started\n"
-    stop(child, group=True, timeout=None)
-    assert child.returncode == -signal.SIGKILL
-    # The grandchild holds the pipe too, so its end proves the whole group was killed.
-    assert child.communicate(timeout=CHILD_SECONDS)[0] == b""
+    reader, writer = os.pipe()
+    with os.fdopen(reader, "rb") as output:
+        with os.fdopen(writer, "wb") as given:
+            child = subprocess.Popen(
+                [sys.executable, "-c", program], stdout=given, start_new_session=True
+            )
+        assert output.readline() == b"started\n"
+        stop(child, group=True, timeout=None)
+        assert child.returncode == -signal.SIGKILL
+        # The grandchild holds the pipe too, so its end proves the whole group was killed.
+        assert select.select([output], [], [], CHILD_SECONDS)[0] and output.read() == b""
+
+
+def test_stop_closes_the_pipes_of_the_child() -> None:
+    """No pipe of the child stays open, neither read to its end nor abandoned."""
+    child = subprocess.Popen(SLEEPER, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    stop(child)
+    assert child.stdout is not None and child.stdout.closed
+    assert child.stderr is not None and child.stderr.closed
 
 
 def test_stop_continues_a_stopped_tracee_before_the_kill() -> None:

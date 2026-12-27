@@ -18,7 +18,7 @@ import pytest
 from local_scaffold import documentation, provenance
 from local_scaffold.identity import accepted_years
 from local_scaffold.reports import Report
-from tests.conftest import SOURCE, payload, snapshots, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, payload, snapshots, source_python
 
 _LAST_OF_2026 = datetime(2026, 12, 31, 23, 59, 59, tzinfo=UTC)
 _FIRST_OF_2027 = datetime(2027, 1, 1, tzinfo=UTC)
@@ -38,7 +38,7 @@ def run_provenance(root: Path) -> subprocess.CompletedProcess[bytes]:
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
     )
 
 

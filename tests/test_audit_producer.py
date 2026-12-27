@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 
 from tests.conftest import (
+    CHILD_SECONDS,
     SOURCE,
     clone_dependency,
     payload,
@@ -171,7 +172,7 @@ def test_public_producer_native_startup_failures_retain_attempt(
         ],
         cwd=audited_clone,
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
     )
     payload(baseline, 0)
     prior_head = (store / "HEAD.json").read_bytes()
@@ -216,7 +217,7 @@ def test_public_producer_native_startup_failures_retain_attempt(
         ],
         cwd=audited_clone,
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
     )
     report = payload(result, expected)
     assert report["scope"] == "audit_produce" and reason in str(report["reasons"])
@@ -287,7 +288,7 @@ runpy.run_path(script,run_name='__main__')
         ),
         cwd=audited_clone,
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
     )
     report = payload(result, 3)
     assert report["scope"] == "audit_produce" and "tool_unavailable" in str(report["reasons"])
@@ -337,7 +338,7 @@ def test_public_producer_genuine_deadline_retains_unavailable_attempt(
         ],
         cwd=audited_clone,
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
     )
     payload(baseline, 0)
     before = (store / "HEAD.json").read_bytes()

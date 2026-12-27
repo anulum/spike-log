@@ -24,6 +24,7 @@ from tests.conftest import (
     SOURCE,
     await_stop,
     held_process,
+    parent_process,
     payload,
     poll_until,
     restore,
@@ -551,7 +552,7 @@ def test_actual_event_loop_startup_interruption_has_no_resource_warnings(
 def test_actual_renderer_success_with_missing_output_is_refused(
     root: Path, fault: str, tmp_path: Path, actual_strace: Path
 ) -> None:
-    """Observe actual index close and refuse changed output after native success."""
+    """Refuse the output of a successful renderer that changes before its caller reads it."""
     cache = root / ".tool-cache"
     before = snapshots(root)
     trace = tmp_path / (fault + "-actual-renderer-output.native-trace")
@@ -561,15 +562,17 @@ def test_actual_renderer_success_with_missing_output_is_refused(
             "-f",
             "--seccomp-bpf",
             "--kill-on-exit",
-            "-yy",
+            "--quiet=attach,path-resolution",
+            "-P",
+            sys.executable,
             "-s",
             "4096",
             "-o",
             str(trace),
             "-e",
-            "trace=execve,close,exit_group",
+            "trace=execve",
             "-e",
-            "inject=exit_group:delay_enter=2s",
+            "inject=execve:signal=SIGSTOP",
             *source_python(
                 str(SOURCE / "tools/check_documentation.py"), "--root", str(root), "--json"
             ),
@@ -578,45 +581,32 @@ def test_actual_renderer_success_with_missing_output_is_refused(
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
-    renderer_pid = -1
+    renderer: int | None = None
     try:
-
-        def index_closed() -> bool:
-            """Change the rendered output once the renderer closes its written index."""
-            nonlocal renderer_pid
-            lines = traced_lines(trace)
-            closes = [
-                line
-                for line in lines
-                if "close(" in line
-                and str(cache) + "/docs-" in line
-                and "/index.html>" in line
-                and "= 0" in line
-            ]
-            if not closes:
-                assert process.poll() is None, lines
-                return False
-            renderer_pid = int(closes[0].split()[0])
-            index = Path(closes[0].split("<", 1)[1].split(">", 1)[0])
-            directory = index.parent
-            # The renderer ends two seconds later at the earliest; its caller waits stopped.
-            with held_process(int(lines[0].split()[0])):
-                assert directory.parent == cache and not directory.is_symlink()
-                assert index.is_file() and index.stat().st_size > 0
-                if fault == "missing-index":
-                    index.unlink()
-                elif fault == "private-directory":
-                    (directory / "internal").mkdir()
-                    (directory / "internal/retained-owner-record.txt").write_bytes(
-                        b"actual retained private output bytes"
-                    )
-                else:
-                    (directory / "internal").symlink_to(directory / "absent-private-target")
-            return True
-
-        poll_until(
-            index_closed, "Actual renderer index close was not observed.", seconds=CHILD_SECONDS
-        )
+        renderer = await_stop(process, trace, "The start of the renderer was not observed.")
+        success = f"{renderer} +++ exited with 0 +++"
+        # The caller stands still from the start of the renderer until its output has changed.
+        with held_process(parent_process(renderer)):
+            os.kill(renderer, signal.SIGCONT)
+            poll_until(
+                lambda: success in traced_lines(trace),
+                "The renderer did not succeed.",
+                seconds=CHILD_SECONDS,
+                interval=0.01,
+            )
+            (directory,) = cache.glob("docs-*")
+            index = directory / "index.html"
+            assert not directory.is_symlink()
+            assert index.is_file() and index.stat().st_size > 0
+            if fault == "missing-index":
+                index.unlink()
+            elif fault == "private-directory":
+                (directory / "internal").mkdir()
+                (directory / "internal/retained-owner-record.txt").write_bytes(
+                    b"actual retained private output bytes"
+                )
+            else:
+                (directory / "internal").symlink_to(directory / "absent-private-target")
         stdout, stderr = process.communicate(timeout=CHILD_SECONDS)
         value = payload(
             subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr), 2
@@ -633,19 +623,12 @@ def test_actual_renderer_success_with_missing_output_is_refused(
                 "detail": "Required local infrastructure condition failed: " + code + ".",
             }
         ]
-        native_lines = traced_lines(trace)
         assert any(
-            line.startswith(str(renderer_pid) + " ")
-            and "execve(" in line
-            and '"mkdocs", "build"' in line
-            for line in native_lines
-        )
-        assert any(
-            line.startswith(str(renderer_pid) + " ") and "+++ exited with 0 +++" in line
-            for line in native_lines
+            line.startswith(f"{renderer} ") and "execve(" in line and '"mkdocs", "build"' in line
+            for line in traced_lines(trace)
         )
     finally:
-        stop(process)
+        stop(process, resume=renderer)
     assert snapshots(root) == before
     assert not any(path.name.startswith("docs-") for path in cache.iterdir())
 

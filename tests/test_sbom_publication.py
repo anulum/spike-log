@@ -16,7 +16,7 @@ from typing import cast
 
 import pytest
 
-from tests.conftest import SOURCE
+from tests.conftest import CHILD_SECONDS, SOURCE
 
 
 @pytest.fixture
@@ -42,7 +42,7 @@ def test_make_sbom_records_actual_complete_graph(native_sbom_root: Path) -> None
         ],
         cwd=native_sbom_root,
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 0, (result.stdout, result.stderr)
     value = cast(
@@ -90,7 +90,7 @@ def test_make_sbom_refuses_symlink_publication(
         ],
         cwd=native_sbom_root,
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 2, (result.stdout, result.stderr)
     if kind == "dangling-output":

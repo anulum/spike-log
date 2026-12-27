@@ -132,7 +132,7 @@ def test_actual_atomic_syscall_faults(
             "--json",
         )
     )
-    result = subprocess.run(command, cwd=SOURCE, capture_output=True, timeout=120)
+    result = subprocess.run(command, cwd=SOURCE, capture_output=True, timeout=CHILD_SECONDS)
     report = payload(result, native_exit)
     reasons = report["reasons"]
     assert isinstance(reasons, list)
@@ -208,7 +208,7 @@ finally:
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
     )
     record = payload(result, 2)
     reasons = record["reasons"]

@@ -272,12 +272,12 @@ async def execute(
         try:
             await terminate_group(child, total_deadline)
         finally:
-            if child.returncode is not None:
-                # A refused output is not read to its end, so its pipe does not close by itself.
-                transport.close()
             observation.native_exit = child.returncode
             if child.returncode is not None and observation.native_completed_at is None:
                 observation.native_completed_at = datetime.now(UTC)
+            # A refused output is not read to its end, and a child may outlive its cleanup. In
+            # both cases the pipes do not close by themselves.
+            transport.close()
 
 
 def run_interruptible(

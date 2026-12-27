@@ -145,7 +145,7 @@ from local_scaffold.audit_context import context
 from local_scaffold.reports import Fault,Report
 ready,resume,output=map(Path,sys.argv[2:])
 ready.write_bytes(b'actual-context-api-imported\\n')
-deadline=time.monotonic()+120
+deadline=time.monotonic()+600
 while not resume.exists():
     assert time.monotonic()<deadline
     time.sleep(0.001)

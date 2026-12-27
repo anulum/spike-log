@@ -45,7 +45,7 @@ def test_native_worker_api_and_closed_scope(reproduction_root: Path) -> None:
         source_python("-c", WORKER_PROGRAM, str(reproduction_root), ".tool-cache/inputs", *ROOTS),
         cwd=SOURCE,
         capture_output=True,
-        timeout=150,
+        timeout=CHILD_SECONDS,
     )
     value = payload(result, 0)
     admitted = validate_child(

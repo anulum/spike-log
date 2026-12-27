@@ -186,7 +186,7 @@ def test_actual_declared_three_wheel_preparation(tmp_path: Path, case: str) -> N
         ["make", "--no-print-directory", "prepare-test-wheels"],
         cwd=root,
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == (2 if case == "corrupt" else 0), (result.stdout, result.stderr)
     for record in records:

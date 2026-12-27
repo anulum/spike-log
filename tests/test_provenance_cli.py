@@ -173,7 +173,7 @@ from reproduce_dependency_provenance import main
 trace=Path(sys.argv[3])
 Path(sys.argv[4]).write_text(str(os.getpid()))
 def interrupt():
-    deadline=time.monotonic()+120
+    deadline=time.monotonic()+600
     while '--- stopped by SIGSTOP ---' not in (trace.read_text() if trace.exists() else ''):
         assert time.monotonic()<deadline
         time.sleep(0.005)

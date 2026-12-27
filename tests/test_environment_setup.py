@@ -20,6 +20,7 @@ from local_scaffold.bootstrap_bindings import PYTHON_VERSION
 from tests.conftest import CHILD_SECONDS, SOURCE
 from tests.producer_environments import producer_environment
 from tests.test_environment_failures import actual_unsupported_python as actual_unsupported_python
+from tests.test_environment_failures import genuine_graph_lock
 from tests.test_environment_failures import genuine_graph_python as genuine_graph_python
 from tests.test_environment_inputs import EnvironmentInputs
 from tests.test_environment_inputs import inputs as inputs
@@ -46,7 +47,9 @@ def test_full_environment_preserves_graph_and_shared_metadata(genuine_graph_pyth
     )
     mutable = site / "packaging-26.4.dist-info/METADATA"
     retained = directory / "original-packaging-METADATA"
-    assert mutable.read_bytes() == retained.read_bytes()
+    # Tests in other workers change this record and restore it while they hold the lock.
+    with genuine_graph_lock(directory.parent):
+        assert mutable.read_bytes() == retained.read_bytes()
     assert mutable.stat().st_nlink == 1 and retained.stat().st_nlink > 1
     assert mutable.stat().st_ino != retained.stat().st_ino
     observed = subprocess.run(
@@ -129,7 +132,7 @@ def test_cold_bootstrap_creates_the_complete_locked_environment(inputs: Environm
         ],
         cwd=root,
         capture_output=True,
-        timeout=180,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 0, (result.stdout, result.stderr)
     assert (bootstrap / "uv").is_file()
@@ -183,7 +186,7 @@ def test_fixture_make_retains_exact_interpreter_and_shared_packages(
         ["make", "--no-print-directory", target, "BASE_PYTHON=" + sys.executable],
         cwd=SOURCE,
         capture_output=True,
-        timeout=180,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 0, (result.stdout, result.stderr)
     assert b"Failed to hardlink" not in result.stderr

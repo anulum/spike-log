@@ -32,8 +32,9 @@ from hypothesis import settings
 from local_scaffold.inputs import Json
 
 SOURCE = Path(__file__).resolve().parents[1]
-CHILD_SECONDS = 120
+CHILD_SECONDS = 600
 """Seconds after which a child process counts as hung; the limit does not measure speed."""
+_STOPPED = b"--- stopped by SIGSTOP ---"
 
 
 def pytest_configure() -> None:
@@ -168,10 +169,12 @@ def stop(
     process: subprocess.Popen[bytes],
     *,
     group: bool = False,
-    timeout: float | None = 5,
+    timeout: float | None = CHILD_SECONDS,
     resume: int | None = None,
 ) -> None:
-    """Kill a native child that is still running, then reap it.
+    """Kill a native child that is still running, reap it and close its pipes.
+
+    An open pipe is reported as a warning in a later test, which then fails for this one.
 
     Parameters
     ----------
@@ -193,6 +196,9 @@ def stop(
         else:
             process.kill()
     process.wait(timeout=timeout)
+    for stream in (process.stdout, process.stderr):
+        if stream is not None:
+            stream.close()
 
 
 @contextmanager
@@ -245,6 +251,56 @@ def await_stop(process: subprocess.Popen[bytes], trace: Path, message: str) -> i
 
     poll_until(reached, message, seconds=CHILD_SECONDS)
     return stopped[0]
+
+
+def advance(
+    process: subprocess.Popen[bytes], trace: Path, meet: Callable[[list[bytes], int], None]
+) -> None:
+    """Show a test every injected stop of a traced program until the program ends.
+
+    With ``inject=CALL:signal=SIGSTOP`` strace stops a process behind every such call. The test
+    acts while the process stands there, so it needs no time window; then the process goes on.
+
+    Parameters
+    ----------
+    process : subprocess.Popen[bytes]
+        The running strace.
+    trace : Path
+        Its record.
+    meet : Callable[[list[bytes], int], None]
+        Receives the recorded lines and the identifier of the stopped process.
+    """
+    passed = 0
+
+    def ended() -> bool:
+        """Pass every stop that is new in the record."""
+        nonlocal passed
+        last = process.poll() is not None
+        lines = traced_calls(trace)
+        stops = [int(line.split()[0]) for line in lines if line.endswith(_STOPPED)]
+        for stopped in stops[passed:]:
+            meet(lines, stopped)
+            os.kill(stopped, signal.SIGCONT)
+            passed += 1
+        return last
+
+    poll_until(ended, "The traced program did not end.", seconds=CHILD_SECONDS, interval=0.01)
+
+
+def parent_process(process: int) -> int:
+    """Read which process started another one that still runs.
+
+    Parameters
+    ----------
+    process : int
+        Identifier of the running child.
+
+    Returns
+    -------
+    int
+        Identifier of its parent.
+    """
+    return int((Path("/proc") / str(process) / "stat").read_text().rsplit(") ", 1)[1].split()[1])
 
 
 def restore(held: Path, original: Path, *, replace: bool = False) -> None:
@@ -401,7 +457,7 @@ def run_guard(gate: str, root: Path, *arguments: str) -> subprocess.CompletedPro
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
     )
 
 
@@ -469,7 +525,7 @@ def closed_stdout(gate: str, root: Path) -> int:
             cwd=SOURCE,
             stdout=writer,
             stderr=subprocess.PIPE,
-            timeout=120,
+            timeout=CHILD_SECONDS,
         )
     finally:
         os.close(writer)
@@ -508,7 +564,7 @@ def clone_dependency(root: Path, *arguments: str) -> subprocess.CompletedProcess
         ),
         cwd=root,
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
     )
 
 

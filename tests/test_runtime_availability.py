@@ -70,7 +70,7 @@ def test_actual_metadata_graph_drift(root: Path, partial_tool_python: Path) -> N
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
     )
     report = validate_child(payload(result, 2), "repository_metadata", result.returncode)
     assert any(
@@ -99,7 +99,7 @@ def test_actual_partial_tool_preflight(
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=120,
+        timeout=CHILD_SECONDS,
     )
     report = validate_child(payload(result, 3), "preflight", result.returncode)
     checks = report["checks"]

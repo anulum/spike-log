@@ -547,7 +547,7 @@ def test_an_interrupted_timed_replay_reports_its_acknowledged_prefix(tmp_path: P
         poll_until(
             lambda: (output / "events.jsonl").exists(),
             "the delivery did not open its event stream",
-            seconds=120,
+            seconds=CHILD_SECONDS,
             interval=0.05,
         )
         process.send_signal(signal.SIGINT)
@@ -613,7 +613,7 @@ def test_a_toolkit_without_the_self_bound_launch_is_refused(tmp_path: Path) -> N
         capture_output=True,
         env=environment,
         check=False,
-        timeout=120,
+        timeout=CHILD_SECONDS,
     )
     assert result.returncode == 3 and not result.stdout
     (finding,) = json.loads(result.stderr)["findings"]

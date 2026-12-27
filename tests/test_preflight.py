@@ -257,7 +257,7 @@ def test_group_reaping_preserves_unrelated_process(root: Path) -> None:
     code = "import subprocess,sys,time,pathlib;child=subprocess.Popen([sys.executable,'-c','import time;time.sleep(600)']);pathlib.Path(sys.argv[1]).write_text(str(child.pid));time.sleep(600)"
     try:
         with pytest.raises(Fault) as error:
-            run_process([sys.executable, "-I", "-c", code, str(pidfile)], root, 10)
+            run_process([sys.executable, "-I", "-c", code, str(pidfile)], root, 30)
         assert error.value.exit_code == 3
         assert sentinel.poll() is None
         assert not Path("/proc/" + pidfile.read_text()).exists()
@@ -300,15 +300,16 @@ def test_actual_successful_leader_late_group_reaping(
     root: Path, tmp_path: Path, owned_subreaper: Path, actual_strace: Path, recover: bool
 ) -> None:
     """A native0 leader's surviving group reaps late or refuses at the real deadline."""
+    limit = 60 if recover else 30
     ready = owned_subreaper / "grandchild.pid"
     actor = """import os,pathlib,signal,sys,time
 signal.signal(signal.SIGTERM,signal.SIG_IGN)
 pathlib.Path(sys.argv[1]).write_text(str(os.getpid()))
-time.sleep(30)
+time.sleep(600)
 """
     leader = """import pathlib,subprocess,sys,time
 child=subprocess.Popen([sys.executable,'-I','-c',sys.argv[2],sys.argv[1]],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-deadline=time.monotonic()+5
+deadline=time.monotonic()+60
 while not pathlib.Path(sys.argv[1]).exists():
     if child.poll() is not None or time.monotonic()>=deadline:
         raise RuntimeError('Owned grandchild did not initialise.')
@@ -322,7 +323,7 @@ from local_scaffold.reports import Fault
 observation=ProcessObservation()
 started=time.monotonic()
 try:
-    result=run_process([sys.executable,'-I','-c',sys.argv[3],sys.argv[4],sys.argv[5]],Path(sys.argv[2]),10,observation=observation)
+    result=run_process([sys.executable,'-I','-c',sys.argv[3],sys.argv[4],sys.argv[5]],Path(sys.argv[2]),float(sys.argv[6]),observation=observation)
     print(json.dumps({'exit_code':result.exit_code,'native_exit':observation.native_exit,'elapsed':time.monotonic()-started}))
 except Fault as fault:
     print(json.dumps({'code':fault.code,'exit_code':fault.exit_code,'native_exit':observation.native_exit,'elapsed':time.monotonic()-started}))
@@ -341,7 +342,15 @@ except Fault as fault:
             "-e",
             "inject=wait4:retval=0:when=" + ("2..401" if recover else "2+"),
             *source_python(
-                "-I", "-c", program, str(SOURCE / "tools"), str(root), leader, str(ready), actor
+                "-I",
+                "-c",
+                program,
+                str(SOURCE / "tools"),
+                str(root),
+                leader,
+                str(ready),
+                actor,
+                str(limit),
             ),
         ],
         cwd=SOURCE,
@@ -357,7 +366,7 @@ except Fault as fault:
         else {"code": "tool_timeout", "exit_code": 3, "native_exit": 0}
     ), (record, trace.read_text())
     assert result.returncode == (0 if recover else 3)
-    assert elapsed < 15 and elapsed >= (4 if recover else 10)
+    assert (4 if recover else limit) <= elapsed < (limit if recover else 2 * limit)
     calls = trace.read_bytes().splitlines()
     injected = [line for line in calls if b"INJECTED" in line]
     assert len(injected) == 400 if recover else len(injected) > 400
@@ -384,9 +393,9 @@ def test_actual_suppressed_kill_reaches_cleanup_timeout(
     actor = """import os,pathlib,signal,sys,time
 signal.signal(signal.SIGTERM,signal.SIG_IGN)
 pathlib.Path(sys.argv[1]).write_text(str(os.getpid()))
-time.sleep(30)
+time.sleep(600)
 """
-    program = """import json,sys,time
+    program = """import json,os,sys,time
 from pathlib import Path
 sys.path.insert(0,sys.argv[1])
 from local_scaffold.processes import ProcessObservation,run_process
@@ -394,9 +403,11 @@ from local_scaffold.reports import Fault
 observation=ProcessObservation()
 started=time.monotonic()
 try:
-    run_process([sys.executable,'-I','-c',sys.argv[3],sys.argv[4]],Path(sys.argv[2]),3,observation=observation)
+    run_process([sys.executable,'-I','-c',sys.argv[3],sys.argv[4]],Path(sys.argv[2]),20,observation=observation)
 except Fault as fault:
-    print(json.dumps({'code':fault.code,'exit_code':fault.exit_code,'native_exit':observation.native_exit,'elapsed':time.monotonic()-started}))
+    opened=[os.readlink(entry) for entry in Path('/proc/self/fd').iterdir() if int(entry.name)>2 and entry.is_symlink()]
+    pipes=[name for name in opened if name.startswith('pipe:')]
+    print(json.dumps({'pipes':len(pipes),'code':fault.code,'exit_code':fault.exit_code,'native_exit':observation.native_exit,'elapsed':time.monotonic()-started}))
     sys.exit(fault.exit_code)
 raise RuntimeError('Suppressed SIGKILL unexpectedly accepted.')
 """
@@ -423,8 +434,8 @@ raise RuntimeError('Suppressed SIGKILL unexpectedly accepted.')
     assert result.returncode == 3 and not result.stderr, (result.stdout, result.stderr)
     record = json.loads(result.stdout)
     elapsed = record.pop("elapsed")
-    assert record == {"code": "tool_timeout", "exit_code": 3, "native_exit": None}
-    assert 3 <= elapsed < 8
+    assert record == {"pipes": 0, "code": "tool_timeout", "exit_code": 3, "native_exit": None}
+    assert 20 <= elapsed < 40
     pid = int(pidfile.read_text())
     injected = [line for line in trace.read_bytes().splitlines() if b"INJECTED" in line]
     group_kill = b"kill(-" + str(pid).encode() + b", SIGKILL) = 0 (INJECTED)"
@@ -532,16 +543,16 @@ def test_received_python_configuration_cannot_execute(root: Path) -> None:
 def test_actual_pipe_closure_and_forced_termination(root: Path, program: str) -> None:
     """Closed pipes and ignored TERM preserve inclusive deadline and real reaping.
 
-    The program sleeps for ten minutes. The call has four seconds and keeps half of them for the
+    The program sleeps for ten minutes. The call has eight seconds and keeps half of them for the
     cleanup. It returns before twice its limit, so a busy machine has room to end the program.
     """
     import time
 
     began = time.monotonic()
     with pytest.raises(Fault) as error:
-        run_process([sys.executable, "-c", program], root, 4)
+        run_process([sys.executable, "-c", program], root, 8)
     assert error.value.code == "tool_timeout"
-    assert 2 <= time.monotonic() - began < 8
+    assert 4 <= time.monotonic() - began < 16
 
 
 def test_plan_adopts_exact_bound_native_role(root: Path) -> None:
@@ -583,7 +594,7 @@ def test_actual_failure_capture_stays_private(root: Path) -> None:
     observation = ProcessObservation()
     program = "import os,time;os.write(1,b'private-output-sentinel');os.write(2,b'private-error-sentinel');time.sleep(600)"
     with pytest.raises(Fault) as error:
-        run_process([sys.executable, "-I", "-c", program], root, 10, observation=observation)
+        run_process([sys.executable, "-I", "-c", program], root, 30, observation=observation)
     assert error.value.code == "tool_timeout" and error.value.exit_code == 3
     assert bytes(observation.stdout) == b"private-output-sentinel"
     assert bytes(observation.stderr) == b"private-error-sentinel"

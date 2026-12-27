@@ -58,7 +58,7 @@ def test_actual_capture_then_make_offline_reuse(repository_scratch: Callable[[st
         ),
         cwd=SOURCE,
         capture_output=True,
-        timeout=150,
+        timeout=CHILD_SECONDS,
     )
     assert payload(result, 0)["scope"] == "provenance_inputs"
     index = json.loads((SOURCE / name / "inputs.json").read_bytes())
