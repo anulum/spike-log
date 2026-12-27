@@ -1,5 +1,5 @@
 {
-  "lock_sha256": "94148f1219e53d5040667813e7de59ac7b5795c7a47959841d2fc9727ea39d09",
+  "lock_sha256": "8b4b80b6447f71e05e0af48edf1a06b2306456797525c25efa3176c8455a443b",
   "native_tools": [
     {
       "artifact_sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
@@ -4014,24 +4014,24 @@
       "license_files": [
         {
           "bytes": 1531,
-          "path": "webcolors-25.10.0.dist-info/licenses/LICENSE",
+          "path": "webcolors-26.12.0.dist-info/licenses/LICENSE",
           "sha256": "224bb9063d1204f687477a680fab945debff8cf717c629510c1d7083d9a7969a"
         }
       ],
       "license_label": "BSD-3-Clause",
-      "metadata_sha256": "53b0da874b2e90dd8f1ccaa9c75c41e8db9107eb2568fc7a4e605b71c955d099",
+      "metadata_sha256": "31608d413ec5d704b099a9548349ab0e1763845dec69b981feafda71a6a90d86",
       "name": "webcolors",
-      "official_metadata_sha256": "76d2d8cdb8f5996e7fad22dfcff92d0a1388c3501e6c4ea40ef1fa038d05f6ba",
+      "official_metadata_sha256": "3ca2b54255a6e4557ca8dc4e1c1457e2ef4228f946e4256053fbf12bd8f71490",
       "requires_dist": [],
       "role": "transitive",
       "source_artifact": {
-        "bytes": 14905,
-        "filename": "webcolors-25.10.0-py3-none-any.whl",
+        "bytes": 16560,
+        "filename": "webcolors-26.12.0-py3-none-any.whl",
         "kind": "bdist_wheel",
-        "sha256": "032c727334856fc0b968f63daa252a1ac93d33db2f5267756623c210e57a4f1d",
-        "url": "https://files.pythonhosted.org/packages/e2/cc/e097523dd85c9cf5d354f78310927f1656c422bd7b2613b2db3e3f9a0f2c/webcolors-25.10.0-py3-none-any.whl"
+        "sha256": "dfc3030135848330f096f3a126b0666aa3cb25ba7c2cbd65a49e58f5f76eb3ea",
+        "url": "https://files.pythonhosted.org/packages/c7/d9/b46dcbf5e267c194ed17e37cca85a67ff6cdaf5e885a403293376e8d4ab8/webcolors-26.12.0-py3-none-any.whl"
       },
-      "version": "25.10.0"
+      "version": "26.12.0"
     },
     {
       "license_classifiers": [],
