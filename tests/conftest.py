@@ -38,11 +38,13 @@ _STOPPED = b"--- stopped by SIGSTOP ---"
 
 
 def pytest_configure() -> None:
-    """Take the default interrupt handler and draw the same generated cases in every run.
+    """Take the default interrupt handler and draw generated cases without a stored state.
 
     A shell starts a background command with SIGINT ignored, and the children of the tests
     would inherit that. The profile derives the cases from each test, without a time limit
-    or a stored database, so a hosted run and a local one check the same cases.
+    or a stored database. Hypothesis also tries constants of the project modules that the
+    process has loaded, so a run with other test files can check other cases. A line that
+    only a rare case reaches needs an explicit example.
     """
     signal.signal(signal.SIGINT, signal.default_int_handler)
     os.environ.setdefault(

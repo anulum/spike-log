@@ -19,7 +19,7 @@ from typing import Any, Final
 import pytest
 from evidence_manifest_toolkit import BlobRef, EmtError, Limits, canonicalize_json
 from evidence_manifest_toolkit.offline import OfflineStore
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from spike_log import DvsGeometry
@@ -141,6 +141,23 @@ def _names(value: object) -> list[Any]:
 
 
 _SEEDS: Final = st.integers(0, (1 << 20) - 1)
+_NO_BYTES: Final = f"sha256:{0:064x}"
+_PLAN: Final = SlicePlan(
+    BlobRef(_NO_BYTES, "0", CONTAINER_MEDIA_TYPE, "raw_bytes", CONTAINER_SCHEMA_ID),
+    BlobRef(_NO_BYTES, "0", "application/json", "jcs_content", MANIFEST_SCHEMA_ID),
+    0,
+    1,
+    (0,),
+    BlobRef(_NO_BYTES, "0", "application/octet-stream", "raw_bytes"),
+    (),
+)
+_SELECTION: Final = NativeSelection(
+    Preamble(b"[]", b"{}", b"{}", _canonical({"declared_order": _ORDERS[0]})),
+    (DvsSelection(0, DvsGeometry(1, 1), "minus_plus"),),
+    _ORDERS[0],
+    None,
+    None,
+)
 
 
 @given(_selections())
@@ -152,10 +169,14 @@ def test_a_selection_is_read_back_unchanged(selection: NativeSelection) -> None:
 
 @settings(max_examples=300)
 @given(_selections(), _SEEDS, _JSON)
+@example(_SELECTION, 10, 2)
 def test_a_changed_selection_is_refused_or_read_as_written(
     selection: NativeSelection, seed: int, value: object
 ) -> None:
-    """Read a changed document either exactly as it stands or not at all."""
+    """Read a changed document either exactly as it stands or not at all.
+
+    The example gives the sensor another height, which the reader accepts.
+    """
     document = json.loads(selection_bytes(selection, limits=_LIMITS))
     _exchange(document, seed, value)
     try:
@@ -174,10 +195,14 @@ def test_a_slice_plan_is_read_back_unchanged(plan: SlicePlan) -> None:
 
 @settings(max_examples=300)
 @given(_plans(), _SEEDS, _JSON)
+@example(_PLAN, 6, "9")
 def test_a_changed_slice_plan_is_refused_or_read_as_written(
     plan: SlicePlan, seed: int, value: object
 ) -> None:
-    """Read a changed request either exactly as it stands or not at all."""
+    """Read a changed request either exactly as it stands or not at all.
+
+    The example moves the stop tick, which the reader accepts. A drawn value seldom fits a plan.
+    """
     document = json.loads(plan.canonical_bytes(limits=_LIMITS))
     _exchange(document, seed, value)
     try:
@@ -189,6 +214,7 @@ def test_a_changed_slice_plan_is_refused_or_read_as_written(
 
 @settings(max_examples=300)
 @given(layout=st.sampled_from(LAYOUTS), role=st.sampled_from(_ROLES), seed=_SEEDS, value=_JSON)
+@example(layout=LAYOUTS[0], role="timebase", seed=0, value="2000")
 def test_changed_simulator_evidence_is_refused_or_keeps_its_events(
     layout: Layout,
     role: str,
@@ -196,7 +222,10 @@ def test_changed_simulator_evidence_is_refused_or_keeps_its_events(
     value: object,
     tmp_path_factory: pytest.TempPathFactory,
 ) -> None:
-    """Admit evidence with one changed value only when its events stay the observed ones."""
+    """Admit evidence with one changed value only when its events stay the observed ones.
+
+    The example declares another tick rate, which changes no event.
+    """
 
     def edit(document: Document) -> None:
         """Exchange one value of the selected document."""
