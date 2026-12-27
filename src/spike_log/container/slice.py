@@ -87,10 +87,9 @@ def _derived_selection(
     ids = {str(stream.stream_id) for stream in streams}
     header = json.loads(replay.header)
     source_inventory = header["streams"]
-    source_ids = {row["stream_id"] for row in source_inventory}
-    if len(source_ids) != len(source_inventory) or source_ids != {
-        str(stream.stream_id) for stream in selected.streams
-    }:
+    source_ids = [row.get("stream_id") for row in source_inventory]
+    verified_ids = [str(stream.stream_id) for stream in selected.streams]
+    if len(source_ids) != len(verified_ids) or any(name not in source_ids for name in verified_ids):
         raise ValueError("slice source header differs from the verified codec inventory")
     header["streams"] = [row for row in source_inventory if row["stream_id"] in ids]
     if not any(isinstance(stream, DvsSelection) for stream in streams):

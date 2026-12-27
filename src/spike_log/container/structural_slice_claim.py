@@ -64,7 +64,8 @@ def require_unsigned_slice_claim(
     native_parents = native_header.get("sliced_from", [])
     if not parents and not native_parents:
         return
-    if len(parents) != 1 or len(native_parents) != 1 or len(lineage["claims"]) != 1:
+    inventories = (parents, native_parents, lineage["claims"])
+    if any(not isinstance(rows, list) or len(rows) != 1 for rows in inventories):
         raise ValueError("unsigned slice requires one parent and one structural claim")
     (claim,) = lineage["claims"]
     parent_manifest = BlobRef.from_mapping(parents[0])

@@ -39,7 +39,7 @@ from spike_log.container.structural_slice_claim import slice_claim
 from spike_log.container.writer import write_container
 from spike_log.container_schema import CONTAINER_SCHEMA_ID
 from tests.domain.common_launch_inputs import LAUNCH_LIMITS
-from tests.domain.simulation_capture_inputs import WIRE, CommandFiles, registry_document
+from tests.domain.simulation_capture_inputs import WIRE, CommandFiles, Edit, registry_document
 
 STREAM: Final = 5
 """The DVS stream identifier of the retained recordings."""
@@ -100,6 +100,7 @@ def _write(
     lineage: tuple[BlobRef, BlobRef, BlobRef] | None,
     declared: tuple[int, ...] = (STREAM,),
     run_plan: bool = True,
+    edit: Edit | None = None,
 ) -> CommandFiles:
     """Write one recording, its manifest and the files a command selects.
 
@@ -141,6 +142,8 @@ def _write(
             "ticks_per_second": "1000",
         },
     }
+    if edit is not None:
+        edit(header)
     original_source = _keep(objects, b'{"capture":"retained DVS events"}')
     preamble = Preamble(
         _canonical(claims),
@@ -206,7 +209,11 @@ def _write(
 
 
 def dvs_recording(
-    work: Path, *, origin_ticks: str = "100", declared: tuple[int, ...] = (STREAM,)
+    work: Path,
+    *,
+    origin_ticks: str = "100",
+    declared: tuple[int, ...] = (STREAM,),
+    edit: Edit | None = None,
 ) -> CommandFiles:
     """Write the original recording, its manifest, selection, registry, limits and store.
 
@@ -218,6 +225,8 @@ def dvs_recording(
         The timebase origin the header declares, as its decimal string.
     declared : tuple[int, ...]
         The stream identifiers the header declares; only the DVS stream has events.
+    edit : Edit | None
+        A change of the header before the recording is written, as another producer writes it.
 
     Returns
     -------
@@ -255,6 +264,7 @@ def dvs_recording(
         origin_ticks=origin_ticks,
         lineage=None,
         declared=declared,
+        edit=edit,
     )
 
 
@@ -267,6 +277,7 @@ def derived_recording(
     typed_parent: bool = True,
     plan_bytes: bytes | None = None,
     run_plan: bool = True,
+    edit: Edit | None = None,
 ) -> CommandFiles:
     """Write a structural derivative of ``original`` that keeps its ticks 115 to 135.
 
@@ -287,6 +298,8 @@ def derived_recording(
         Plan bytes named in the header instead of the plan's canonical bytes.
     run_plan : bool
         Whether the header names the plan. The packaged container schema requires it.
+    edit : Edit | None
+        A change of the derived header before the recording is written.
 
     Returns
     -------
@@ -323,4 +336,5 @@ def derived_recording(
         origin_ticks="100",
         lineage=(parent_recording, named, plan_ref),
         run_plan=run_plan,
+        edit=edit,
     )

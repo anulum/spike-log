@@ -31,6 +31,7 @@ from tests.domain.simulation_capture_inputs import (
     WIRE,
     CommandFiles,
     Document,
+    Edit,
     mapping,
     reference,
     registry_document,
@@ -311,14 +312,103 @@ def test_a_slice_of_a_header_that_declares_another_stream_is_refused(
     assert finding["detail"] == "slice source header differs from the verified codec inventory"
 
 
+def _select_schema(container: Document, schema: Document) -> None:
+    """Put another container schema into its registry entry."""
+    data = json.dumps(schema).encode()
+    container["schema_bytes"] = base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+    container["schema_ref"] = mapping(reference(data, container["media_type"]))
+
+
 def _run_plan_optional(document: Document) -> None:
     """Replace the container schema with one that does not require the header's run plan."""
     (_, container) = document["entries"]
     schema = json.loads(container_schema_bytes())
     schema["properties"]["header"]["required"].remove("run_plan_ref")
-    data = json.dumps(schema).encode()
-    container["schema_bytes"] = base64.urlsafe_b64encode(data).rstrip(b"=").decode()
-    container["schema_ref"] = mapping(reference(data, container["media_type"]))
+    _select_schema(container, schema)
+
+
+def _open_member(name: str) -> Edit:
+    """Return a registry change that admits every value of one header member."""
+
+    def change(document: Document) -> None:
+        """Leave the member out of the container schema's rules and reference paths."""
+        (_, container) = document["entries"]
+        schema = json.loads(container_schema_bytes())
+        schema["properties"]["header"]["properties"][name] = {}
+        container["reference_paths"] = [
+            path
+            for path in container["reference_paths"]
+            if {"kind": "member", "name": name} not in path["steps"]
+        ]
+        _select_schema(container, schema)
+
+    return change
+
+
+def test_a_header_stream_without_its_identifier_is_outside_the_packaged_schema(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Refuse the recording at its packaged schema, before any command reads the identifier."""
+
+    def nameless(header: Document) -> None:
+        """Leave the identifier of the declared stream out."""
+        del header["streams"][0]["stream_id"]
+
+    files = dvs_recording(tmp_path, edit=nameless)
+    assert main(["verify", *_sources(files, None)]) == 4
+    stdout, stderr = capsys.readouterr()
+    assert not stdout
+    (finding,) = json.loads(stderr)["findings"]
+    assert finding["detail"] == "Input violates its selected schema."
+    assert finding["location"]["pointer"] == "/header/streams/0"
+
+
+@pytest.mark.parametrize("identifier", [{}, {"stream_id": [str(STREAM)]}])
+def test_a_slice_of_a_stream_without_its_identifier_is_refused_under_a_laxer_registry(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], installed: str, identifier: Document
+) -> None:
+    """Refuse a slice when the selected registry admits a stream that no text identifies."""
+
+    def nameless(header: Document) -> None:
+        """Replace the identifier of the declared stream."""
+        del header["streams"][0]["stream_id"]
+        header["streams"][0].update(identifier)
+
+    files = dvs_recording(tmp_path, edit=nameless)
+    files.registry.write_text(
+        json.dumps(registry_document(_open_member("streams"))), encoding="utf-8"
+    )
+    (tmp_path / "launch").mkdir()
+    launch = common_launch(files, tmp_path / "manifest.json", tmp_path / "launch")
+    path = _plan(files, tmp_path / "plan.json", 115, 135)
+    assert main(_slice(files, launch, path, tmp_path / "sliced")) == 2
+    stdout, stderr = capsys.readouterr()
+    assert not stdout
+    (finding,) = json.loads(stderr)["findings"]
+    assert finding["detail"] == "slice source header differs from the verified codec inventory"
+
+
+@pytest.mark.parametrize("parents", [1, {"recording": "original"}])
+def test_a_derivative_whose_parents_are_no_array_is_refused_under_a_laxer_registry(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], parents: object
+) -> None:
+    """Refuse a derivative when the selected registry admits any form of its lineage."""
+    (tmp_path / "original").mkdir()
+    original = dvs_recording(tmp_path / "original")
+    (tmp_path / "derived").mkdir()
+    derived = derived_recording(
+        original, tmp_path / "derived", edit=lambda header: header.update(sliced_from=parents)
+    )
+    derived.registry.write_text(
+        json.dumps(registry_document(_open_member("sliced_from"))), encoding="utf-8"
+    )
+    (tmp_path / "launch").mkdir()
+    launch = common_launch(derived, tmp_path / "derived" / "manifest.json", tmp_path / "launch")
+    assert main(["verify", *_sources(derived, launch)]) == 4
+    stdout, stderr = capsys.readouterr()
+    assert not stdout
+    (finding,) = json.loads(stderr)["findings"]
+    assert finding["detail"] == "unsigned slice requires one parent and one structural claim"
 
 
 def test_a_derivative_without_its_plan_is_refused_under_a_laxer_registry(
