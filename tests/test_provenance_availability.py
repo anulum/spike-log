@@ -32,7 +32,7 @@ def coverage_only_python(tmp_path_factory: pytest.TempPathFactory) -> Path:
         "manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl"
     )
     assert hashlib.sha256(wheel.read_bytes()).hexdigest() == (
-        "c81ae6c62807cca4aa5df15912f77c2c35584ed5f2b0273953f99789a98d6247"
+        "bc797797d9b49b89fe0bfa9dc6bf4b4cfdcb4744c65745d8dfdd3a22c139c367"
     )
     python = producer_environment(environment, [wheel])
     return python
@@ -76,7 +76,7 @@ def test_actual_missing_distribution_metadata(tmp_path: Path) -> None:
         (
             "coverage-7.18.1-cp313-cp313-manylinux1_x86_64."
             "manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
-            "c81ae6c62807cca4aa5df15912f77c2c35584ed5f2b0273953f99789a98d6247",
+            "bc797797d9b49b89fe0bfa9dc6bf4b4cfdcb4744c65745d8dfdd3a22c139c367",
         ),
         (
             "packaging-26.4-py3-none-any.whl",
