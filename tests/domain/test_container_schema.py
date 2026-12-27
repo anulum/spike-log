@@ -429,6 +429,49 @@ def test_schema_refusals_isolate_every_contract_invariant(
     )
 
 
+@pytest.mark.parametrize(
+    "pointer",
+    [
+        "/source_ref/digest",
+        "/source_ref/byte_length",
+        "/footer/event_count",
+        "/claims/0/scope/subject_digest",
+    ],
+)
+def test_a_text_that_ends_with_a_line_feed_is_refused(pointer: str) -> None:
+    """A line feed after the end that a pattern states is refused in both packaged schemas."""
+    doc = _base_container()
+    *path, last = pointer[1:].split("/")
+    node: Any = doc
+    for token in path:
+        node = node[int(token) if isinstance(node, list) else token]
+    node[last] += "\n"
+    issues = validate_container_schema(_encode(doc), limits=LIMITS)
+    assert [(issue.pointer, issue.validator) for issue in issues] == [(pointer, "pattern")]
+
+
+def test_every_packaged_pattern_states_one_end_as_its_last_character() -> None:
+    """The validator reads a last ``$`` as the end of the text; no pattern has one elsewhere."""
+    manifest = (
+        importlib.resources.files("evidence_manifest_toolkit")
+        .joinpath("_schemas/manifest.json")
+        .read_bytes()
+    )
+    patterns: list[str] = []
+    pending: list[object] = [json.loads(container_schema_bytes()), json.loads(manifest)]
+    while pending:
+        node = pending.pop()
+        if isinstance(node, dict):
+            if isinstance(node.get("pattern"), str):
+                patterns.append(node["pattern"])
+            assert "patternProperties" not in node
+            pending.extend(node.values())
+        elif isinstance(node, list):
+            pending.extend(node)
+    assert patterns
+    assert all(pattern.find("$") == len(pattern) - 1 for pattern in patterns)
+
+
 def test_pointer_escaping_and_deterministic_issue_ordering() -> None:
     """RFC 6901 escaping and deterministic ordering hold across repeated runs."""
     assert _json_pointer(()) == ""

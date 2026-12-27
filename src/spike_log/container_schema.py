@@ -16,7 +16,7 @@ import json
 from collections.abc import Iterable
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import Final, cast
+from typing import Any, Final, cast
 
 from evidence_manifest_toolkit import Limits
 from jsonschema import Draft202012Validator
@@ -102,11 +102,25 @@ def _manifest_schema_bytes() -> bytes:
     )
 
 
+def _exact_pattern(node: dict[str, Any]) -> dict[str, Any]:
+    r"""Let the pattern of one decoded schema object end where the text ends.
+
+    The schemas take their patterns from ECMA-262, where a last ``$`` is the end of the
+    text. In Python it also matches before a final line feed; ``\Z`` does not.
+    """
+    pattern = node.get("pattern")
+    if isinstance(pattern, str) and pattern.endswith("$"):
+        node["pattern"] = pattern[:-1] + r"\Z"
+    return node
+
+
 @lru_cache(maxsize=1)
 def _validator() -> Draft202012Validator:
     """Construct the offline Draft 2020-12 validator bound only to pinned resources."""
-    container_schema = cast(Schema, json.loads(container_schema_bytes()))
-    manifest_schema = cast(Schema, json.loads(_manifest_schema_bytes()))
+    container_schema = cast(
+        Schema, json.loads(container_schema_bytes(), object_hook=_exact_pattern)
+    )
+    manifest_schema = cast(Schema, json.loads(_manifest_schema_bytes(), object_hook=_exact_pattern))
     resources: Registry[Schema] = (
         Registry()
         .with_resource(

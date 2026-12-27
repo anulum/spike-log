@@ -85,6 +85,8 @@ SPIKE-LOG — source and configuration provenance
 - `spike-log verify`, `replay` and `slice` refuse a derived recording whose manifest names a parent
   without the manifest schema. If that parent was no manifest, they ended with a traceback instead
   of a finding.
+- `validate_container_schema` refuses a number or a digest that ends with a line feed. The schema
+  allows none, but the check read the end of a pattern as the end of the last line.
 - The package declares `jsonschema` 4.26.0 and `referencing` 0.37.0, which it imports. Before, they
   came only with the evidence toolkit, in the same versions.
 - The guide to the validation tools no longer implies an independent security review of the two
