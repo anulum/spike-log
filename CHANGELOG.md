@@ -72,6 +72,8 @@ SPIKE-LOG — source and configuration provenance
   import-linter 2.18, pydoclint 0.12.1, pytest-randomly 5.1.0, rumdl 0.4.4, taplo 0.9.3, typos
   1.53.0, vulture 2.16 and yamllint 1.38.0, and moves types-PyYAML to 6.0.12.20261226. None is a
   runtime dependency.
+- The development lock and the interpreter fixtures move `coverage`, which measures the tests, from
+  7.18.0 to 7.18.1.
 - The downloads of the make files repeat a request up to four times within two minutes after a
   time-out or an answer of 408, 429, 500, 502, 503 or 504. A missing file still fails at once.
 - The readiness check of the environment inputs reads at most 192 MiB instead of 128 MiB, because the

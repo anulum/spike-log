@@ -58,7 +58,7 @@ def missing_tool_python(tmp_path_factory: pytest.TempPathFactory) -> Path:
     directory = tmp_path_factory.mktemp("missing-tool-environment")
     python = directory / "bin/python"
     wheel = SOURCE / (
-        ".tool-cache/wheelhouse/coverage-7.18.0-cp313-cp313-"
+        ".tool-cache/wheelhouse/coverage-7.18.1-cp313-cp313-"
         "manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl"
     )
     assert hashlib.sha256(wheel.read_bytes()).hexdigest() == (

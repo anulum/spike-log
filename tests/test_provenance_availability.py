@@ -28,7 +28,7 @@ def coverage_only_python(tmp_path_factory: pytest.TempPathFactory) -> Path:
     directory = tmp_path_factory.mktemp("provenance-coverage-only")
     environment = directory / "environment"
     wheel = SOURCE / (
-        ".tool-cache/wheelhouse/coverage-7.18.0-cp313-cp313-"
+        ".tool-cache/wheelhouse/coverage-7.18.1-cp313-cp313-"
         "manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl"
     )
     assert hashlib.sha256(wheel.read_bytes()).hexdigest() == (
@@ -74,7 +74,7 @@ def test_actual_missing_distribution_metadata(tmp_path: Path) -> None:
     environment = tmp_path / "record-environment"
     wheel_names = [
         (
-            "coverage-7.18.0-cp313-cp313-manylinux1_x86_64."
+            "coverage-7.18.1-cp313-cp313-manylinux1_x86_64."
             "manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
             "c81ae6c62807cca4aa5df15912f77c2c35584ed5f2b0273953f99789a98d6247",
         ),

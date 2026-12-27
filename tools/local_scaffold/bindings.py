@@ -55,10 +55,10 @@ SCHEMA_SHA256: Final = "91f533375d3ed95c6bead73cac2ba59259a2f1f02c66066976f620c6
 LICENCE_SHA256: Final = "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee"
 
 
-PROVENANCE_SHA256: Final = "15492727c163b100738f84d3ca2f5c8018bcc2cbdb629bb33d8651d112f61063"
+PROVENANCE_SHA256: Final = "b9dad01902f24a2db1137083aecbde56027a1f32aa32276c47b0ce1a5dab7c95"
 
 
-LOCK_SHA256: Final = "dc097e96652c2667ea8da1a3eb0d75ed92363eed5801308872aac5e39bc60a17"
+LOCK_SHA256: Final = "94148f1219e53d5040667813e7de59ac7b5795c7a47959841d2fc9727ea39d09"
 
 
 EXPECTED_GRAPH: Final = {
@@ -77,7 +77,7 @@ EXPECTED_GRAPH: Final = {
     "click": "8.5.1",
     "colorama": "0.4.6",
     "conventional-pre-commit": "4.5.0",
-    "coverage": "7.18.0",
+    "coverage": "7.18.1",
     "cyclonedx-bom": "9.0.2",
     "cyclonedx-python-lib": "11.14.0",
     "defusedxml": "0.7.1",

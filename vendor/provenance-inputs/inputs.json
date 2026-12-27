@@ -1,6 +1,6 @@
 {
   "input_schema": "spike_log.dependency-source-inputs.v2",
-  "lock_sha256": "dc097e96652c2667ea8da1a3eb0d75ed92363eed5801308872aac5e39bc60a17",
+  "lock_sha256": "94148f1219e53d5040667813e7de59ac7b5795c7a47959841d2fc9727ea39d09",
   "packages": [
     {
       "name": "arrow",
@@ -95,8 +95,8 @@
     {
       "name": "coverage",
       "path": "registry/coverage.json",
-      "sha256": "1d817adae49101ef83eeedc24e2151d75f80820e07612def653b4ff52546a799",
-      "version": "7.18.0"
+      "sha256": "e569aaec9eb9dfe0e0ede3998e2dcc3973770781bf1932e82fd1e56f4bd80f9f",
+      "version": "7.18.1"
     },
     {
       "name": "cyclonedx-bom",
