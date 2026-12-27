@@ -411,6 +411,38 @@ def test_a_derivative_whose_parents_are_no_array_is_refused_under_a_laxer_regist
     assert finding["detail"] == "unsigned slice requires one parent and one structural claim"
 
 
+@pytest.mark.parametrize("parents", [None, {}, "", 0, False])
+def test_an_original_whose_parents_are_no_array_is_refused_under_a_laxer_registry(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], parents: object
+) -> None:
+    """Refuse an original recording that gives an empty lineage in another form than an array."""
+    files = dvs_recording(tmp_path, edit=lambda header: header.update(sliced_from=parents))
+    files.registry.write_text(
+        json.dumps(registry_document(_open_member("sliced_from"))), encoding="utf-8"
+    )
+    (tmp_path / "launch").mkdir()
+    launch = common_launch(files, tmp_path / "manifest.json", tmp_path / "launch")
+    assert main(["verify", *_sources(files, launch)]) == 4
+    stdout, stderr = capsys.readouterr()
+    assert not stdout
+    (finding,) = json.loads(stderr)["findings"]
+    assert finding["detail"] == "unsigned slice requires one parent and one structural claim"
+
+
+def test_an_original_with_an_empty_list_of_parents_is_admitted(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Admit the empty array, which says the same as a header without the member."""
+    files = dvs_recording(tmp_path, edit=lambda header: header.update(sliced_from=[]))
+    files.registry.write_text(
+        json.dumps(registry_document(_open_member("sliced_from"))), encoding="utf-8"
+    )
+    (tmp_path / "launch").mkdir()
+    launch = common_launch(files, tmp_path / "manifest.json", tmp_path / "launch")
+    assert main(["verify", *_sources(files, launch)]) == 0
+    assert not capsys.readouterr().err
+
+
 def test_a_derivative_without_its_plan_is_refused_under_a_laxer_registry(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

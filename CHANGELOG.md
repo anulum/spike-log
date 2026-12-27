@@ -86,9 +86,10 @@ SPIKE-LOG — source and configuration provenance
   without the manifest schema. If that parent was no manifest, they ended with a traceback instead
   of a finding.
 - `spike-log slice` refuses a recording whose header declares a stream without `stream_id`, and
-  `verify`, `replay` and `slice` refuse a derived recording whose `sliced_from` is no array. Both ended
-  with a traceback when the selected registry held a container schema that admits such a header. The
-  packaged schema admits neither.
+  `verify`, `replay` and `slice` refuse a recording whose `sliced_from` is no array. When the selected
+  registry held a container schema that admits such a header, a derived recording ended with a
+  traceback, and an original one with `null` or another empty value was accepted. The packaged schema
+  admits neither.
 - `validate_container_schema` refuses a number or a digest that ends with a line feed. The schema
   allows none, but the check read the end of a pattern as the end of the last line.
 - The package declares `jsonschema` 4.26.0 and `referencing` 0.37.0, which it imports. Before, they

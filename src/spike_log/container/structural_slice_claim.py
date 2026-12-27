@@ -62,7 +62,7 @@ def require_unsigned_slice_claim(
     parents = lineage["derived_from"]
     native_header = json.loads(header)
     native_parents = native_header.get("sliced_from", [])
-    if not parents and not native_parents:
+    if parents == [] and native_parents == []:
         return
     inventories = (parents, native_parents, lineage["claims"])
     if any(not isinstance(rows, list) or len(rows) != 1 for rows in inventories):
