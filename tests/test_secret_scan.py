@@ -18,6 +18,7 @@ from typing import cast
 import pytest
 
 from local_scaffold.dependencies import native_tool
+from local_scaffold.limits import LEAF_SECONDS
 from local_scaffold.orchestration import configured_roles
 from local_scaffold.processes import run_process
 from tests.conftest import CHILD_SECONDS, payload, run_guard, snapshots
@@ -132,14 +133,14 @@ def test_configured_secret_role_scans_received_cache_source(native_secret_root: 
     """A cache ancestor must not hide received public inputs from the genuine role."""
     role = {role.name: role for role in configured_roles(native_secret_root)}["secret_scan"]
     clean = run_process(
-        list(role.command), role.working_directory or native_secret_root, CHILD_SECONDS
+        list(role.command), role.working_directory or native_secret_root, LEAF_SECONDS
     )
     assert clean.exit_code == 0, (clean.stdout, clean.stderr)
     marker = "gh" + "p_" + hashlib.sha256(b"non-credential scanner boundary").hexdigest()[:36]
     (native_secret_root / "credential-boundary.txt").write_text('token = "' + marker + '"\n')
     before = snapshots(native_secret_root)
     result = run_process(
-        list(role.command), role.working_directory or native_secret_root, CHILD_SECONDS
+        list(role.command), role.working_directory or native_secret_root, LEAF_SECONDS
     )
     assert result.exit_code == 1, (result.stdout, result.stderr)
     assert marker.encode() not in result.stdout + result.stderr

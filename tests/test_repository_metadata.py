@@ -364,6 +364,18 @@ def test_security_insights_name_present_files_and_the_tools_the_workflows_run() 
     } == running
 
 
+def test_the_advisory_check_asks_about_every_committed_lock() -> None:
+    """Hold the recipe to all locks, all severities and a result that nothing turns into a pass."""
+    lines = (SOURCE / ".make/quality.mk").read_text(encoding="utf-8").splitlines()
+    start = lines.index("lock-advisories:") + 1
+    recipe = lines[start : lines.index("", start)]
+    command, *locks = recipe[-1].split(" --lockfile requirements.txt:")
+    assert command == (
+        "\t.tool-cache/osv/osv-scanner-2.8.1 scan source --config=/dev/null --no-resolve --all-vulns"
+    )
+    assert sorted(locks) == sorted(path.name for path in SOURCE.glob("requirements*.txt"))
+
+
 def test_every_image_has_a_licence_entry_of_its_own() -> None:
     """No image rests on the general entry, and the owner's marks keep their own licence."""
     entries = tomllib.loads((SOURCE / "REUSE.toml").read_text(encoding="utf-8"))["annotations"]

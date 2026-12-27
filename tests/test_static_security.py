@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 
+from local_scaffold.limits import LEAF_SECONDS
 from local_scaffold.orchestration import Role, configured_roles, run_plan
 from local_scaffold.processes import run_process
 from local_scaffold.reports import Report, validate_child
@@ -52,7 +53,7 @@ def test_configured_static_security_checks_received_source(root: Path, kind: str
     assert any(item["test_id"] == "B101" for item in findings) == (kind != "clean")
     roles = configured_roles(root)
     security = next(role for role in roles if role.name == "python_security")
-    result = run_process(list(security.command), security.working_directory or root, CHILD_SECONDS)
+    result = run_process(list(security.command), security.working_directory or root, LEAF_SECONDS)
     assert result.exit_code == (0 if kind == "clean" else 1)
     assert any(item["test_id"] == "B101" for item in json.loads(result.stdout)["results"]) == (
         kind != "clean"
