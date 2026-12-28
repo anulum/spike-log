@@ -55,10 +55,10 @@ SCHEMA_SHA256: Final = "91f533375d3ed95c6bead73cac2ba59259a2f1f02c66066976f620c6
 LICENCE_SHA256: Final = "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee"
 
 
-PROVENANCE_SHA256: Final = "0b6da0b482bffd5adb90afd6c58e3885dd24ed4e056d8a50916d0497fe415109"
+PROVENANCE_SHA256: Final = "9e7ed29ec5ac4dd67a9f92a4a4fc2bf9b165d93dce3038d1dd56c9b4c898b2a5"
 
 
-LOCK_SHA256: Final = "9637c5d8cce34db7489b24a1aa2ffe2b2ce8e3de52ba7a07837bcf4326233d4a"
+LOCK_SHA256: Final = "c1bb2d03a45af15907f2546168fd8f60b9b2b8ab6d6de19aa0d696e60d289f35"
 
 
 EXPECTED_GRAPH: Final = {
@@ -137,7 +137,7 @@ EXPECTED_GRAPH: Final = {
     "pycryptodome": "4.8.0",
     "pydoclint": "0.12.1",
     "pygments": "2.21.1",
-    "pymdown-extensions": "14.0.1",
+    "pymdown-extensions": "14.1",
     "pyparsing": "3.3.4",
     "pytest": "9.2.0",
     "pytest-cov": "7.1.0",

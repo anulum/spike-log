@@ -21,6 +21,8 @@ SPIKE-LOG — source and configuration provenance
 - The documentation check refuses a command that installs `spike-log` or `evidence-manifest-toolkit`
   by the bare name, wherever the name stands in the command, and a test refuses a declared package
   without a known source.
+- The development lock moves `pymdown-extensions` from 14.0.1 to 14.1, which repairs four advisories
+  on denial of service through crafted Markdown. Only the documentation build uses the package.
 
 ### Added
 

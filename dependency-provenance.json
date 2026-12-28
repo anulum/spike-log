@@ -1,5 +1,5 @@
 {
-  "lock_sha256": "9637c5d8cce34db7489b24a1aa2ffe2b2ce8e3de52ba7a07837bcf4326233d4a",
+  "lock_sha256": "c1bb2d03a45af15907f2546168fd8f60b9b2b8ab6d6de19aa0d696e60d289f35",
   "native_tools": [
     {
       "artifact_sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
@@ -2679,14 +2679,14 @@
       "license_files": [
         {
           "bytes": 4292,
-          "path": "pymdown_extensions-14.0.1.dist-info/licenses/LICENSE.md",
+          "path": "pymdown_extensions-14.1.dist-info/licenses/LICENSE.md",
           "sha256": "e6645f914fbae5bc557419fcafbeab9e375897e8274c54e2b177953e9354f93e"
         }
       ],
       "license_label": null,
-      "metadata_sha256": "f6426fb56539a16979021e20c88ee897a14e32b7d76c1d01c2ad92716b9a486c",
+      "metadata_sha256": "c5d3cfecac82907abc626baf71d36ef6b84ebe8d69ebd1f462b6fe97c510af94",
       "name": "pymdown-extensions",
-      "official_metadata_sha256": "b1840e3fb4dd5efae26140f6c7c0c969fb4b855fcd458316c92c99de2f8f4d55",
+      "official_metadata_sha256": "1f8a2d288d9f87d67cb49a2dd00ce4faef63f2be1fcf35835ae9f8f37eb55b41",
       "requires_dist": [
         "markdown>=3.11.0",
         "pyyaml",
@@ -2694,13 +2694,13 @@
       ],
       "role": "transitive",
       "source_artifact": {
-        "bytes": 292885,
-        "filename": "pymdown_extensions-14.0.1-py3-none-any.whl",
+        "bytes": 302334,
+        "filename": "pymdown_extensions-14.1-py3-none-any.whl",
         "kind": "bdist_wheel",
-        "sha256": "1b55d280bae14180ff4f1322202419b21c9d3e3884a61685cbba3ccb16983c83",
-        "url": "https://files.pythonhosted.org/packages/a9/74/1a80db76ce469775a07a1439a0c62d9a950e670319e28905972cc60e4b07/pymdown_extensions-14.0.1-py3-none-any.whl"
+        "sha256": "b2807d66b11fe7d0f870c0e1a599146c7aeec48799506b871968fcba508ce665",
+        "url": "https://files.pythonhosted.org/packages/11/d5/db45efb6591e5a8c88c17b465df5de845c20341cfc3a706b2c00f7080324/pymdown_extensions-14.1-py3-none-any.whl"
       },
-      "version": "14.0.1"
+      "version": "14.1"
     },
     {
       "license_classifiers": [],
