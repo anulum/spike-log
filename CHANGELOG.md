@@ -96,6 +96,8 @@ SPIKE-LOG — source and configuration provenance
   registry held a container schema that admits such a header, a derived recording ended with a
   traceback, and an original one with `null` or another empty value was accepted. The packaged schema
   admits neither.
+- A selection file whose `max_units` is below 1 is refused when it is written and when it is read.
+  Before, 0 and negative bounds were accepted, although they admit no unit.
 - `validate_container_schema` refuses a number or a digest that ends with a line feed. The schema
   allows none, but the check read the end of a pattern as the end of the last line.
 - The package declares `jsonschema` 4.26.0 and `referencing` 0.37.0, which it imports. Before, they

@@ -27,7 +27,8 @@ _LARGEST_NUMBER: Final = (1 << 53) - 1
 
 def _bound_value(value: int) -> int | str:
     """Write a bound as a number, or in decimal where binary64 no longer holds every integer."""
-    return value if value <= _LARGEST_NUMBER else str(value)
+    bound = _positive(value, "max_units")
+    return bound if bound <= _LARGEST_NUMBER else str(bound)
 
 
 def _stream_mapping(stream: NativeStream) -> dict[str, object]:
@@ -113,10 +114,18 @@ def _integer(value: object, role: str) -> int:
     return value
 
 
+def _positive(value: object, role: str) -> int:
+    """Admit an integer of at least one, because a smaller bound admits nothing."""
+    number = _integer(value, role)
+    if number < 1:
+        raise ValueError(f"{role} must be an integer of at least 1")
+    return number
+
+
 def _bound(value: object, role: str) -> int:
     """Read a bound from its number, or from the decimal string that a wider one needs."""
     if not isinstance(value, str):
-        return _integer(value, role)
+        return _positive(value, role)
     if re.fullmatch(r"[1-9][0-9]*", value) and int(value) > _LARGEST_NUMBER:
         return int(value)
     raise ValueError(f"{role} must be an integer, or in decimal above {_LARGEST_NUMBER}")

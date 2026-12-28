@@ -14,7 +14,7 @@ import hashlib
 import json
 from dataclasses import replace
 from pathlib import Path
-from typing import Final
+from typing import Final, cast
 
 import pytest
 from evidence_manifest_toolkit import BlobRef, InputRefused, Limits, canonicalize_json
@@ -170,6 +170,21 @@ def test_a_bound_is_a_number_only_where_binary64_holds_every_integer(
     encoded = selection_bytes(selection, limits=_LIMITS)
     assert written in encoded
     assert decode_selection(encoded, limits=_LIMITS) == selection
+
+
+@pytest.mark.parametrize("bound", [0, -1, True, 2.0])
+def test_a_bound_that_admits_no_unit_is_refused_when_written_and_read(bound: int | float) -> None:
+    """Refuse a bound below one, and a number of another type, before it reaches a file."""
+    selection = NativeSelection(
+        _preamble({"declared_order": _ORDER}), (LogicalSelection(0, (7,), 1),), _ORDER
+    )
+    refused = replace(selection, streams=(LogicalSelection(0, (7,), cast(int, bound)),))
+    with pytest.raises(ValueError, match="max_units must be a"):
+        selection_bytes(refused, limits=_LIMITS)
+    document = json.loads(selection_bytes(selection, limits=_LIMITS))
+    document["streams"][0]["max_units"] = bound
+    with pytest.raises(ValueError, match="max_units must be a"):
+        decode_selection(json.dumps(document).encode(), limits=_LIMITS)
 
 
 def test_selection_output_refuses_nonfinite_values_and_selected_byte_overflow() -> None:
