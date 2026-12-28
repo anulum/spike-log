@@ -9,6 +9,7 @@
 """Metadata conformance through genuine public CLI and actual installed tooling."""
 
 import copy
+import itertools
 import json
 import re
 import tomllib
@@ -470,3 +471,44 @@ def test_a_planted_description_of_an_image_is_found(
     assert foreign_parts(data) == []
     (part,) = foreign_parts(data[:position] + planted + data[position:])
     assert part in planted
+
+
+def uncited_licences(text: str) -> list[str]:
+    """Return the first path of each entry whose other licence lacks its reason or its decision.
+
+    Parameters
+    ----------
+    text : str
+        Content of ``REUSE.toml``.
+
+    Returns
+    -------
+    list[str]
+        Paths of the entries that a reader cannot trace to a reason.
+    """
+    found = []
+    pieces = text.split("[[annotations]]\n")
+    for before, entry in itertools.pairwise(pieces):
+        table = tomllib.loads(entry)
+        if table["SPDX-License-Identifier"] == "AGPL-3.0-or-later":
+            continue
+        reason = before.rpartition("\n\n")[2]
+        own = "Miroslav Šotek" in table["SPDX-FileCopyrightText"]
+        cited = re.search(r"^# Decision record: sha256:[0-9a-f]{64}$", reason, re.M)
+        if not reason.startswith("# ") or (own and not cited):
+            found.append(table["path"][0])
+    return found
+
+
+def test_every_other_licence_gives_its_reason_and_the_decision_of_the_owner() -> None:
+    """An entry of the owner cites a recorded decision, one of somebody else only says why."""
+    text = (SOURCE / "REUSE.toml").read_text(encoding="utf-8")
+    assert uncited_licences(text) == []
+    without = re.sub(r"^# Decision record: .*\n", "", text, flags=re.M)
+    owned = uncited_licences(without)
+    assert "docs/assets/brand/**" in owned
+    bare = uncited_licences(re.sub(r"^#.*\n", "", text, flags=re.M))
+    assert [path for path in bare if path not in owned] == [
+        "vendor/environment-inputs/rfc8785-0.1.4+emt.1-py3-none-any.whl",
+        "vendor/provenance-inputs/registry/**",
+    ]

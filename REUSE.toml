@@ -25,18 +25,28 @@ SPDX-FileCopyrightText = [
 ]
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 
+# The marks and the emblem of the group identify the project; the repository licence
+# grants no right to reuse them. By decision of the rights holder (2026-12-27).
+# Decision record: sha256:0f66012d0a6e932a5edc7a277c5dc2710ff178d69a5021fcd64fe758d44a6ac6
 [[annotations]]
 path = ["docs/assets/brand/**", "docs/assets/protoscience_logo.png"]
 precedence = "override"
 SPDX-FileCopyrightText = "1998-2026 Miroslav Šotek <protoscience@anulum.li>"
 SPDX-License-Identifier = "LicenseRef-Owner-Supplied-Emblem"
 
+# The header is a picture of this project with the emblem of the group in it; the
+# emblem keeps its own licence. By decision of the rights holder (2026-12-27).
+# Decision record: sha256:0f66012d0a6e932a5edc7a277c5dc2710ff178d69a5021fcd64fe758d44a6ac6
 [[annotations]]
 path = ["docs/assets/spike-log_header.png"]
 precedence = "override"
 SPDX-FileCopyrightText = "2020-2026 Miroslav Šotek <protoscience@anulum.li>"
 SPDX-License-Identifier = "AGPL-3.0-or-later AND LicenseRef-Owner-Supplied-Emblem"
 
+# The logos of the rights holder identify the publisher; the repository licence grants
+# no right to reuse them. By decision of the rights holder (2026-12-08).
+# Decision record: sha256:239dfcb03844e8b453933d9a0151b0ceee78514ca75f0117340ca9f8f6bbd115
+# Decision record: sha256:17e170c8571966407aba1f2f8477cc131954bb723d5e205cf77a3f6632553e50
 [[annotations]]
 path = [
     "docs/assets/anulum_logo.png",
@@ -47,12 +57,15 @@ precedence = "override"
 SPDX-FileCopyrightText = "1998-2026 Miroslav Šotek <protoscience@anulum.li>"
 SPDX-License-Identifier = "LicenseRef-Owner-Supplied-Emblem"
 
+# A package of another author under the licence of its author. The local build changes one
+# type annotation.
 [[annotations]]
 path = ["vendor/environment-inputs/rfc8785-0.1.4+emt.1-py3-none-any.whl"]
 precedence = "override"
 SPDX-FileCopyrightText = "Trail of Bits"
 SPDX-License-Identifier = "Apache-2.0"
 
+# Answers of the package index with the metadata of other projects, kept as received.
 [[annotations]]
 path = ["vendor/provenance-inputs/registry/**"]
 precedence = "override"

@@ -84,6 +84,8 @@ SPIKE-LOG — source and configuration provenance
   time-out or an answer of 408, 429, 500, 502, 503 or 504. A missing file still fails at once.
 - The readiness check of the environment inputs reads at most 192 MiB instead of 128 MiB, because the
   selected development wheels alone take 132 MiB.
+- `REUSE.toml` says why a path has another licence than the repository, and cites the recorded
+  decision of the rights holder for the marks, the emblem and the logos.
 
 ### Fixed
 
