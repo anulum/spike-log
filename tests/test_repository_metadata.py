@@ -396,40 +396,77 @@ def test_every_image_has_a_licence_entry_of_its_own() -> None:
     assert (SOURCE / "LICENSES" / (mark + ".txt")).is_file()
 
 
-def describing_parts(data: bytes) -> bytes:
-    """Return what can describe an image: PNG chunks but pixels, JPEG segments, or a whole SVG.
+IMAGE_FIELDS = (b"Title", b"Author", b"Description", b"Copyright", b"Creation Time", b"Comment")
+"""What an image may say about itself."""
+
+
+def foreign_parts(data: bytes) -> list[bytes]:
+    """Return what describes an image and is none of the project's own fields.
 
     Parameters
     ----------
     data : bytes
-        Complete image file. Compressed pixels are left out, because they can spell a name by chance.
+        Complete PNG, JPEG or SVG file.
 
     Returns
     -------
-    bytes
-        The describing bytes.
+    list[bytes]
+        PNG chunks, JPEG segments or SVG constructs that the project does not write.
     """
     if data.startswith(b"\x89PNG"):
-        parts, position = [], 8
+        chunks, position = [], 8
         while position < len(data):
             end = position + 8 + int.from_bytes(data[position : position + 4])
-            if data[position + 4 : position + 8] != b"IDAT":
-                parts.append(data[position + 8 : end])
+            chunks.append(data[position + 4 : end])
             position = end + 4
-        return b"".join(parts)
+        # The two zero bytes end the field name and say that its text is not compressed.
+        own = tuple(b"iTXt" + field + b"\0\0" for field in IMAGE_FIELDS)
+        return [
+            part
+            for part in chunks
+            if not part.startswith((b"IHDR", b"IDAT", b"IEND", b"pHYs", *own))
+        ]
     if data.startswith(b"\xff\xd8"):
-        position = 2
+        segments, position = [], 2
         while data[position + 1] != 0xDA:
-            position += 2 + int.from_bytes(data[position + 2 : position + 4])
-        return data[:position]
-    return data
+            end = position + 2 + int.from_bytes(data[position + 2 : position + 4])
+            segments.append(data[position + 1 : end])
+            position = end
+        own = tuple(field + b": " for field in IMAGE_FIELDS)
+        return [
+            part
+            for part in segments
+            if not part.startswith((b"\xdb", b"\xc0", b"\xc4", b"\xdd"))
+            and part[3:8] != b"JFIF\0"
+            and not (part[:1] == b"\xfe" and all(x.startswith(own) for x in part[3:].splitlines()))
+        ]
+    return re.findall(rb"<metadata\b|<!--|<\?(?!xml )|\bxmlns:\w+", data)
 
 
-def test_no_image_names_the_program_that_wrote_it() -> None:
-    """The metadata of the images names their author and title, never a tool or its vendor."""
-    tools = re.compile(
-        rb"adobe photoshop|illustrator|inkscape|sodipodi|imagemagick|gimp|figma", re.I
-    )
-    assert [
-        name for name in ASSETS if tools.search(describing_parts((SOURCE / name).read_bytes()))
-    ] == []
+def test_every_image_is_described_by_the_fields_of_the_project_only() -> None:
+    """No image carries a field, a comment or a data block that the project did not write."""
+    found = {name: foreign_parts((SOURCE / name).read_bytes()) for name in ASSETS}
+    assert {name: parts for name, parts in found.items() if parts} == {}
+
+
+@pytest.mark.parametrize(
+    ("suffix", "position", "planted"),
+    [
+        (".png", 33, b"\0\0\0\x0dtEXtSoftware\0tool\0\0\0\0"),
+        (".png", 33, b"\0\0\0\x0eiTXtComment\0\1\0\0\0xy\0\0\0\0"),
+        (".png", 33, b"\0\0\0\4eXIfMM\0*\0\0\0\0"),
+        (".jpg", 2, b"\xff\xe1\0\x08Exif\0\0"),
+        (".jpg", 2, b"\xff\xfe\0\x0fTitle: x\ntool"),
+        (".svg", -7, b"<metadata/>"),
+        (".svg", -7, b"<!-- made with a tool -->"),
+        (".svg", -7, b'<g xmlns:tool="tool"/>'),
+    ],
+)
+def test_a_planted_description_of_an_image_is_found(
+    suffix: str, position: int, planted: bytes
+) -> None:
+    """The search for foreign parts names exactly the one that was put into a real image."""
+    data = (SOURCE / next(name for name in ASSETS if name.endswith(suffix))).read_bytes()
+    assert foreign_parts(data) == []
+    (part,) = foreign_parts(data[:position] + planted + data[position:])
+    assert part in planted
