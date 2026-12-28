@@ -222,26 +222,38 @@ def test_native_worker_unavailable_transport(
     assert directory.is_dir() and not list(directory.iterdir())
 
 
-def test_native_worker_user_interruption(reproduction_root: Path) -> None:
-    """Actual user interruption during a full capture retains an unavailable outcome."""
-    program = (
-        "import sys,threading,os,signal;"
-        "sys.path.insert(0," + repr(str(SOURCE / "tools")) + ");"
-        "from local_scaffold.provenance_capture_worker import main;"
-        "timer=threading.Timer(0.25,os.kill,args=(os.getpid(),signal.SIGINT));timer.start();"
-        "\ntry: result=main(*sys.argv[1:])"
-        "\nfinally: timer.cancel();timer.join()"
-        "\nraise SystemExit(result)"
-    )
+def test_native_worker_user_interruption(
+    reproduction_root: Path, actual_strace: Path, tmp_path: Path
+) -> None:
+    """A user interruption during a full capture retains an unavailable outcome.
+
+    The pinned native strace interrupts the first connection to the registry, so the signal
+    reaches the worker inside the capture and never while its coverage is being recorded.
+    """
+    trace = tmp_path / "interrupted-transport.native-trace"
     result = payload(
         subprocess.run(
-            source_python("-c", program, str(reproduction_root), ".tool-cache/inputs", *ROOTS),
+            [
+                str(actual_strace),
+                "-f",
+                "-qq",
+                "-o",
+                str(trace),
+                "-e",
+                "trace=connect",
+                "-e",
+                "inject=connect:error=EINTR:signal=SIGINT:when=1",
+                *source_python(
+                    "-c", WORKER_PROGRAM, str(reproduction_root), ".tool-cache/inputs", *ROOTS
+                ),
+            ],
             cwd=SOURCE,
             capture_output=True,
             timeout=CHILD_SECONDS,
         ),
         3,
     )
+    assert sum("--- SIGINT " in line for line in traced_lines(trace)) == 1
     assert [row["code"] for row in cast(list[dict[str, object]], result["reasons"])] == [
         "interrupted"
     ]
