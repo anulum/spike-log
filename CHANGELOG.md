@@ -109,6 +109,9 @@ SPIKE-LOG — source and configuration provenance
 - The capture of the registry responses keeps one connection for all packages and repeats a request
   once when it loses the connection. Before, it opened 119 connections within seconds, and a single
   refused one ended the capture.
+- `make fetch-environment-inputs` keeps one connection for all artefacts and repeats a request that
+  loses it, twice at most and after a wait. Before, it opened a new connection for each of more than a
+  hundred artefacts, and a single refused one ended the command.
 - A test that ends a child also closes the pipes of that child. An open one made a later test fail.
 - A preflight role with less than two seconds of the shared time left does not start and is recorded as
   not run. Before, it was started and killed, and nothing waited for its end.

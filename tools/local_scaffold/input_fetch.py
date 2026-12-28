@@ -16,6 +16,8 @@ import os
 import re
 import shutil
 import ssl
+import time
+from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
@@ -37,6 +39,8 @@ VENDORED: Final = "vendor/environment-inputs/"
 """Tracked directory of the local package wheels and the records that bind them."""
 _PROVENANCE: Final = "dependency-provenance.json"
 _CHUNK: Final = 65536
+_WAITS: Final = (2.0, 15.0)
+"""Seconds before each repeated request; a connection lost after the last wait is final."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -290,15 +294,19 @@ def _tracked(root: Path, artefact: Artefact) -> bytes:
     return _verified(artefact, read_bytes(root, name, artefact.size + 1))
 
 
-def _download(artefact: Artefact, timeout: float) -> bytes:
-    """Fetch one artefact from the registry host over verified HTTPS.
+def registry_artefact(connection: http.client.HTTPSConnection, artefact: Artefact) -> bytes:
+    """Fetch one artefact from the registry host over a kept, verified HTTPS connection.
+
+    The registry may end a kept connection between two requests, and a busy network may refuse a
+    new one. A request that loses its connection is therefore repeated over a new one, twice at
+    most and after a wait. An answer of the registry is never asked for again.
 
     Parameters
     ----------
+    connection : http.client.HTTPSConnection
+        Connection to the registry host, which the caller keeps for all artefacts and closes.
     artefact : Artefact
         Pinned identity of the artefact; its origin is the admitted request path.
-    timeout : float
-        Seconds allowed for the connection and for each read.
 
     Returns
     -------
@@ -308,29 +316,53 @@ def _download(artefact: Artefact, timeout: float) -> bytes:
     Raises
     ------
     Fault
-        ``input_unavailable`` (exit 3) for a connection, TLS, timeout or protocol failure and
-        for any status other than 200, so a redirect is never followed;
+        ``input_unavailable`` (exit 3) for a third connection, TLS, timeout or protocol failure
+        and for any status other than 200, so a redirect is never followed;
         ``source_identity_mismatch`` for a declared length other than the pin, before the body
         is read, and for received bytes of another length or digest. The body read stops one
         byte after the pinned length.
     """
-    connection = http.client.HTTPSConnection(
-        REGISTRY_HOST, timeout=timeout, context=ssl.create_default_context()
-    )
+    for wait in _WAITS:
+        try:
+            return _requested(connection, artefact)
+        except (OSError, http.client.HTTPException):
+            connection.close()
+        time.sleep(wait)
     try:
-        connection.request("GET", artefact.origin, headers={"Accept-Encoding": "identity"})
-        response = connection.getresponse()
-        if response.status != 200:
-            raise Fault("input_unavailable", artefact.filename, 3)
-        if response.getheader("Content-Length") != str(artefact.size):
-            raise Fault("source_identity_mismatch", artefact.filename)
-        data = bytearray()
-        while block := response.read(min(_CHUNK, artefact.size + 1 - len(data))):
-            data.extend(block)
+        return _requested(connection, artefact)
     except (OSError, http.client.HTTPException) as error:
         raise Fault("input_unavailable", artefact.filename, 3) from error
-    finally:
-        connection.close()
+
+
+def _requested(connection: http.client.HTTPSConnection, artefact: Artefact) -> bytes:
+    """Send one request, on a new connection when the given one is closed, and verify its body.
+
+    Parameters
+    ----------
+    connection : http.client.HTTPSConnection
+        Open or closed connection to the registry host.
+    artefact : Artefact
+        Pinned identity of the artefact; its origin is the admitted request path.
+
+    Returns
+    -------
+    bytes
+        Complete bytes matching the pinned identity.
+
+    Raises
+    ------
+    Fault
+        Raised for an answer other than the pinned artefact, as `registry_artefact` describes.
+    """
+    connection.request("GET", artefact.origin, headers={"Accept-Encoding": "identity"})
+    response = connection.getresponse()
+    if response.status != 200:
+        raise Fault("input_unavailable", artefact.filename, 3)
+    if response.getheader("Content-Length") != str(artefact.size):
+        raise Fault("source_identity_mismatch", artefact.filename)
+    data = bytearray()
+    while block := response.read(min(_CHUNK, artefact.size + 1 - len(data))):
+        data.extend(block)
     return _verified(artefact, bytes(data))
 
 
@@ -403,8 +435,8 @@ def acquire(root: Path, destination: str, timeout: float) -> None:
     """Acquire every selected artefact into a new flat directory, or leave nothing.
 
     All provenance, origin and tracked-file checks complete before the destination is
-    created or any connection is made. Registry artefacts are then fetched one by one; each
-    is verified before it is written. Any failure removes the directory this invocation
+    created or any connection is made. Registry artefacts are then fetched one by one
+    over one kept connection; each is verified before it is written. Any failure removes the directory this invocation
     created, with everything in it.
 
     Parameters
@@ -425,13 +457,17 @@ def acquire(root: Path, destination: str, timeout: float) -> None:
     tracked = {
         artefact.filename: _tracked(root, artefact) for artefact in artefacts if artefact.tracked
     }
+    registry = http.client.HTTPSConnection(
+        REGISTRY_HOST, timeout=timeout, context=ssl.create_default_context()
+    )
     directory = _new_directory(destination)
     try:
-        for artefact in artefacts:
-            data = tracked.get(artefact.filename)
-            if data is None:
-                data = _download(artefact, timeout)
-            _publish(directory, artefact, data)
+        with closing(registry):
+            for artefact in artefacts:
+                data = tracked.get(artefact.filename)
+                if data is None:
+                    data = registry_artefact(registry, artefact)
+                _publish(directory, artefact, data)
     except BaseException:
         shutil.rmtree(directory)
         raise

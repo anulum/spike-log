@@ -23,14 +23,18 @@ import shutil
 import socket
 import subprocess
 import sys
+from contextlib import closing
+from http.client import HTTPSConnection
 from pathlib import Path
 from typing import cast
 
 import pytest
 
 from local_scaffold.bootstrap_bindings import MAX_ARTEFACT_BYTES
+from local_scaffold.input_fetch import REGISTRY_HOST, registry_artefact, selected
 from local_scaffold.inputs import Json
-from tests.conftest import CHILD_SECONDS, SOURCE, payload, source_python
+from tests.conftest import CHILD_SECONDS, SOURCE, payload, source_python, traced_lines
+from tests.test_atomic_publication import actual_strace as actual_strace
 
 VENDORED = "vendor/environment-inputs"
 WHEEL = VENDORED + "/rfc8785-0.1.4+emt.1-py3-none-any.whl"
@@ -478,6 +482,67 @@ def test_connection_timeout_is_unavailable(project: Path, tmp_path: Path) -> Non
         "input_unavailable"
     ]
     assert not (tmp_path / "inputs").exists()
+
+
+def test_a_connection_lost_between_two_artefacts_is_opened_again(project: Path) -> None:
+    """The real registry serves the next artefact although the kept connection has ended."""
+    first, second = (artefact for artefact in selected(project) if not artefact.tracked)
+    with closing(HTTPSConnection(REGISTRY_HOST, timeout=CHILD_SECONDS)) as connection:
+        before = registry_artefact(connection, first)
+        ended = connection.sock
+        ended.shutdown(socket.SHUT_RDWR)
+        after = registry_artefact(connection, second)
+        assert connection.sock is not ended
+    for artefact, data in ((first, before), (second, after)):
+        assert (len(data), hashlib.sha256(data).hexdigest()) == (artefact.size, artefact.sha256)
+
+
+def test_the_artefacts_of_a_selection_share_one_connection(
+    project: Path, actual_strace: Path, tmp_path: Path
+) -> None:
+    """A selection opens fewer connections than it has artefacts.
+
+    The registry may end a kept connection, so the bound is not one. Only the start of a stream
+    connection is in progress when the call returns; the resolver's own calls are not counted.
+    """
+    names = [
+        cast(str, record["name"])
+        for record in cast(
+            list[dict[str, Json]],
+            json.loads((SOURCE / "dependency-provenance.json").read_bytes())["packages"],
+        )
+        if cast(int, _artefact(record)["bytes"]) < 20_000
+        and _artefact(record).get("url") is not None
+    ][:8]
+    assert len(names) == 8
+    _select(project, _packages(*names))
+    trace = tmp_path / "shared-connection.native-trace"
+    result = subprocess.run(
+        [
+            str(actual_strace),
+            "-f",
+            "--seccomp-bpf",
+            "-qq",
+            "-o",
+            str(trace),
+            "-e",
+            "trace=connect",
+            *source_python(
+                SCRIPT,
+                "--root",
+                str(project),
+                "--artefacts",
+                str(tmp_path / "inputs"),
+                "--json",
+            ),
+        ],
+        cwd=SOURCE,
+        capture_output=True,
+        timeout=CHILD_SECONDS,
+    )
+    assert codes(result, 0) == []
+    opened = sum("htons(443)" in line and "EINPROGRESS" in line for line in traced_lines(trace))
+    assert 0 < opened < len(names)
 
 
 def test_acquisition_writes_only_the_destination(project: Path, tmp_path: Path) -> None:
