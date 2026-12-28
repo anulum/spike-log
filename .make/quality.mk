@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SPIKE-LOG — source and configuration provenance
 
-.PHONY: quality structure import-layers declared-dependencies documented-signatures dead-code text test test-plan test-shard test-coverage interpreter-tests docs inventory-generate inventory preflight source-analysis static-security dependency-security lock-advisories secret-scan code-rules link-check workflow-security sbom supply-chain
+.PHONY: quality structure import-layers declared-dependencies documented-signatures dead-code text test test-plan test-shard test-coverage interpreter-tests docs inventory-generate inventory preflight source-analysis static-security dependency-security lock-advisories secret-scan code-rules link-check fuzz workflow-security sbom supply-chain
 
 quality:
 	$(PYTHON) -m ruff check --no-respect-gitignore src tools tests
@@ -115,6 +115,10 @@ link-check:
 	tar --extract --gzip --file .tool-cache/lychee/lychee-0.24.2.tar.gz --directory .tool-cache/lychee --strip-components=1 lychee-x86_64-unknown-linux-gnu/lychee
 	printf '%s  %s\n' 87e6e75195df5753f08c53b5c0a13694b8328edd8df009914ae9e29b5000162d .tool-cache/lychee/lychee | sha256sum --check --status
 	.tool-cache/lychee/lychee --config lychee.toml --no-progress -- $$(git ls-files '*.md')
+
+fuzz: prepare-fuzz-engine
+	test ! -L .tool-cache/fuzz
+	set -e; for target in $(FUZZ_TARGETS); do printf 'fuzz target %s\n' "$$target"; PYTHONPATH=src:tools:$(FUZZ_ENGINE) $(PYTHON) -m tests.fuzz.engine "$$target" .tool-cache/fuzz -max_total_time=$(FUZZ_SECONDS) -timeout=60 -rss_limit_mb=1024 $(FUZZ_OPTIONS); done
 
 workflow-security:
 	$(PYTHON) -I -c 'import sys;sys.path.insert(0,"tools");from local_scaffold.actionlint_view import main;sys.exit(main())'

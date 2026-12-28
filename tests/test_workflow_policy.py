@@ -542,6 +542,23 @@ def test_the_external_links_are_checked_every_week_and_never_block_a_change() ->
     assert job["steps"][-1]["run"] == "make link-check"
 
 
+def test_the_fuzz_targets_run_every_week_and_never_block_a_change() -> None:
+    """Each target has its own job and its own ten minutes, and a failing input is kept."""
+    workflow = yaml.safe_load((SOURCE / ".github/workflows/fuzz.yml").read_text(encoding="utf-8"))
+    assert workflow[True] == {"schedule": [{"cron": "41 3 * * 3"}], "workflow_dispatch": None}
+    assert list(workflow["jobs"]) == ["targets"]
+    job = workflow["jobs"]["targets"]
+    assert job["permissions"] == {"contents": "read"}
+    assert job["strategy"]["fail-fast"] is False
+    run, keep = job["steps"][-2:]
+    assert run["run"] == "make fuzz"
+    assert run["env"] == {"FUZZ_TARGETS": "${{ matrix.target }}", "FUZZ_SECONDS": "600"}
+    assert keep["if"] == "failure()"
+    assert keep["uses"] == "actions/upload-artifact@" + ACTIONS["actions/upload-artifact"]
+    assert keep["with"]["path"] == ".tool-cache/fuzz/findings"
+    assert keep["with"]["include-hidden-files"] is True
+
+
 def test_the_code_rules_run_in_the_required_security_audit() -> None:
     """The rules start with every change, because the required result waits for this workflow."""
     workflow = yaml.safe_load(

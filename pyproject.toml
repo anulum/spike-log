@@ -187,6 +187,8 @@ complete_authorization_obligations_ref = "complete_authorization_obligations_ref
 native_or_foreign_authorization_rule_ref = "native_or_foreign_authorization_rule_ref"
 # A variable that the hosted workflow sets.
 PROVENANCE_ARTIFACTS = "PROVENANCE_ARTIFACTS"
+# An option of the fuzzing engine.
+artifact_prefix = "artifact_prefix"
 
 [tool.typos.type.svg]
 # Attributes of the drawing language use American spelling.

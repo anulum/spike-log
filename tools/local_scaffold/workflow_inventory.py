@@ -70,6 +70,7 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
         "interpreters.yml": {
             "sha256": "6e5eb5b69e7f7c47a49c42369fdef914376a6ae9b0426f7d65c95403754bf294"
         },
+        "fuzz.yml": {"sha256": "c560a35c8c69e8cc5e488a8cb46e385d7411ff8328e2c37d09933b6b18dd773f"},
         "link-check.yml": {
             "sha256": "55aee9de98c7d23c02a9e0e199ea8bb93217f3d2135b7d3a18852739ad934425"
         },
@@ -100,6 +101,9 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
         },
         "interpreters.yml/tests": {
             "sha256": "5837a515aa23d621612333ef16e0572b06f66ab0a73e83e0601634114bb89951"
+        },
+        "fuzz.yml/targets": {
+            "sha256": "761104ce1a284ddad5c39cb758701e3a6a672bd377c9c32a3552d36093296330"
         },
         "link-check.yml/links": {
             "sha256": "81ff8263a6cee53a4755e2bd283055f091e8968fd23737e6d524f2e230ac36e5"
@@ -147,6 +151,7 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
         "docs.yml": {"triggers": ["workflow_call", "workflow_dispatch"], "jobs": ["render"]},
         "dependency-review.yml": {"triggers": ["pull_request"], "jobs": ["review"]},
         "interpreters.yml": {"triggers": ["workflow_call", "workflow_dispatch"], "jobs": ["tests"]},
+        "fuzz.yml": {"triggers": ["schedule", "workflow_dispatch"], "jobs": ["targets"]},
         "link-check.yml": {"triggers": ["schedule", "workflow_dispatch"], "jobs": ["links"]},
         "codeql.yml": {"triggers": ["workflow_call", "workflow_dispatch"], "jobs": ["analysis"]},
         "security-audit.yml": {
@@ -245,6 +250,12 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
             "needs": [],
             "command": "make interpreter-tests",
             "interpreters": ["3.14.11", "3.15.3"],
+        },
+        "fuzz.yml/targets": {
+            "owner": "local-validation-maintainer",
+            "category": 4,
+            "needs": [],
+            "command": "make fuzz",
         },
         "link-check.yml/links": {
             "owner": "local-validation-maintainer",

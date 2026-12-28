@@ -7,7 +7,7 @@
 # SPIKE-LOG — source and configuration provenance
 
 .PHONY: prepare-test-fixtures prepare-test-wheels prepare-interpreter-fixture prepare-major-interpreter-fixture prepare-test-inputs
-.PHONY: prepare-provenance-identity-fixture prepare-released-source
+.PHONY: prepare-provenance-identity-fixture prepare-released-source prepare-fuzz-engine
 
 # The newest release. A test compares the public names with it. Both lines move after each release.
 RELEASED_VERSION := 0.1.1
@@ -51,6 +51,19 @@ prepare-test-wheels:
 prepare-released-source:
 	git cat-file -e "$(RELEASED_COMMIT)^{commit}" 2>/dev/null || git fetch --no-tags --depth 1 https://github.com/anulum/spike-log "$(RELEASED_COMMIT)"
 	git cat-file -e "$(RELEASED_COMMIT):src/spike_log/__init__.py"
+
+# The wheel also holds libraries for native code, which stay in it.
+prepare-fuzz-engine:
+	test ! -L .tool-cache
+	test ! -L .tool-cache/atheris
+	test ! -L .tool-cache/atheris/atheris-3.1.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+	test ! -L $(FUZZ_ENGINE)
+	mkdir -p .tool-cache/atheris
+	if test ! -e .tool-cache/atheris/atheris-3.1.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl; then $(DOWNLOAD) --max-filesize 36800563 --output .tool-cache/atheris/atheris-3.1.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl https://files.pythonhosted.org/packages/4e/18/e19718c384fd7d801d0da7485407daef9af6194b6d8c8818175bec5efec6/atheris-3.1.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl; fi
+	printf '%s  %s\n' f8a9f51ce8369026e8eb7b7174835e8c4c85a1a6db5d9add36c15100779d2a39 .tool-cache/atheris/atheris-3.1.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl | sha256sum --check --status
+	if test ! -e $(FUZZ_ENGINE); then $(PYTHON) -I -c 'import sys,zipfile; archive=zipfile.ZipFile(sys.argv[1]); archive.extractall(sys.argv[2],[name for name in archive.namelist() if name.startswith("atheris")]); archive.close()' .tool-cache/atheris/atheris-3.1.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl $(FUZZ_ENGINE); fi
+	printf '%s  %s\n' 3565df58b2efbd60a45df66c5b8974e11da017b3c217cd5d7b0a7d582770a0b1 $(FUZZ_ENGINE)/atheris/native.cpython-313-x86_64-linux-gnu.so | sha256sum --check --status
+	printf '%s  %s\n' 61706332c67ed91d85989c16149ff8a3e678c8f3ce7bad8e3766db42eb656235 $(FUZZ_ENGINE)/atheris/core_with_libfuzzer.cpython-313-x86_64-linux-gnu.so | sha256sum --check --status
 
 prepare-provenance-identity-fixture:
 	test ! -L .tool-cache
@@ -122,6 +135,7 @@ prepare-test-inputs:
 	$(MAKE) prepare-codeql
 	$(MAKE) prepare-test-fixtures
 	$(MAKE) prepare-released-source
+	$(MAKE) prepare-fuzz-engine
 	$(MAKE) prepare-interpreter-fixture
 	$(MAKE) prepare-major-interpreter-fixture
 	$(MAKE) produce-audit

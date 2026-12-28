@@ -126,6 +126,15 @@ repository:
           release: false
         results: {}
         comment: "Run by security-audit.yml with six own rules over every tracked Python file; each rule first has to find a planted fault."
+      - name: "Atheris"
+        type: fuzzing
+        rulesets: ["default"]
+        integration:
+          adhoc: true
+          ci: false
+          release: false
+        results: {}
+        comment: "Run by fuzz.yml every Wednesday and by hand over nine readers of bytes and JSON. It is no part of the required result."
       - name: "Gitleaks"
         type: secret
         rulesets: ["gitleaks.toml"]

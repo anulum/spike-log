@@ -334,6 +334,7 @@ SECURITY_TOOL_STEPS = {
     "OSV-Scanner": r"run: make lock-advisories$",
     "Dependency review": r"uses: actions/dependency-review-action@",
     "Semgrep": r"run: make code-rules$",
+    "Atheris": r"run: make fuzz$",
     "Gitleaks": r"run: make secret-scan$",
     "zizmor": r"run: make workflow-security$",
 }

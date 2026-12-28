@@ -89,6 +89,12 @@
       "needs": [],
       "owner": "local-validation-maintainer"
     },
+    "fuzz.yml/targets": {
+      "category": 4,
+      "command": "make fuzz",
+      "needs": [],
+      "owner": "local-validation-maintainer"
+    },
     "interpreters.yml/tests": {
       "category": 4,
       "command": "make interpreter-tests",
@@ -193,6 +199,9 @@
     "docs.yml/render": {
       "sha256": "11bc97096db600e4015e6dada52a533ab83ba02045e922c540ec263f8e2842a1"
     },
+    "fuzz.yml/targets": {
+      "sha256": "761104ce1a284ddad5c39cb758701e3a6a672bd377c9c32a3552d36093296330"
+    },
     "interpreters.yml/tests": {
       "sha256": "5837a515aa23d621612333ef16e0572b06f66ab0a73e83e0601634114bb89951"
     },
@@ -245,6 +254,9 @@
     },
     "docs.yml": {
       "sha256": "3b6df12afdb42597dab69ee8b0cda04d6b87ae2a9f487e3e71ddc88e2f80a913"
+    },
+    "fuzz.yml": {
+      "sha256": "c560a35c8c69e8cc5e488a8cb46e385d7411ff8328e2c37d09933b6b18dd773f"
     },
     "interpreters.yml": {
       "sha256": "6e5eb5b69e7f7c47a49c42369fdef914376a6ae9b0426f7d65c95403754bf294"
@@ -308,6 +320,15 @@
       ],
       "triggers": [
         "workflow_call",
+        "workflow_dispatch"
+      ]
+    },
+    "fuzz.yml": {
+      "jobs": [
+        "targets"
+      ],
+      "triggers": [
+        "schedule",
         "workflow_dispatch"
       ]
     },
