@@ -14,6 +14,7 @@ import hashlib
 import json
 import platform
 import signal
+from contextlib import closing
 from http.client import HTTPException, HTTPSConnection
 from pathlib import Path
 from typing import cast
@@ -95,21 +96,22 @@ def capture_once(
     except OSError as error:
         raise Fault("input_unavailable", name, 3) from error
     entries: list[Json] = []
-    for record in packages:
-        package = cast(str, record["name"])
-        version = cast(str, record["version"])
-        if "source_kind" in record:
-            data = read_bytes(cast(Path, artefacts), package + ".json")
-        else:
-            data = _registry_response(package, version)
-        require_byte_budget(len(data), MAX_INPUT)
-        path = package + ".json"
-        publish(directory, path, data)
-        value = json_object(directory, path, MAX_RESPONSE_STRING)
-        digest = hashlib.sha256(data).hexdigest()
-        current: SourceResponses = {package: (digest, value)}
-        package_record(record, current, artefacts=artefacts, owner=owner)
-        entries.append({"name": package, "version": version, "path": path, "sha256": digest})
+    with closing(HTTPSConnection("pypi.org", timeout=10.0)) as registry:
+        for record in packages:
+            package = cast(str, record["name"])
+            version = cast(str, record["version"])
+            if "source_kind" in record:
+                data = read_bytes(cast(Path, artefacts), package + ".json")
+            else:
+                data = registry_response(registry, package, version)
+            require_byte_budget(len(data), MAX_INPUT)
+            path = package + ".json"
+            publish(directory, path, data)
+            value = json_object(directory, path, MAX_RESPONSE_STRING)
+            digest = hashlib.sha256(data).hexdigest()
+            current: SourceResponses = {package: (digest, value)}
+            package_record(record, current, artefacts=artefacts, owner=owner)
+            entries.append({"name": package, "version": version, "path": path, "sha256": digest})
     index: dict[str, Json] = {
         "input_schema": "spike_log.dependency-source-inputs.v2",
         "python": platform.python_version(),
@@ -120,11 +122,16 @@ def capture_once(
     load(directory)
 
 
-def _registry_response(package: str, version: str) -> bytes:
-    """Fetch one package version's complete raw metadata response from the registry.
+def registry_response(connection: HTTPSConnection, package: str, version: str) -> bytes:
+    """Fetch one package version's complete raw metadata response over a kept connection.
+
+    The registry may end a kept connection between two requests, and a busy network may refuse a
+    new one. A request that loses its connection is therefore repeated once over a new one.
 
     Parameters
     ----------
+    connection : HTTPSConnection
+        Connection to the registry, which the caller keeps for all packages and closes.
     package : str
         Canonical package name selected by the baseline.
     version : str
@@ -138,24 +145,49 @@ def _registry_response(package: str, version: str) -> bytes:
     Raises
     ------
     Fault
-        Raised as unavailable for any transport failure or a status other than 200.
+        Raised as unavailable for a second transport failure or a status other than 200.
     """
-    connection = HTTPSConnection("pypi.org", timeout=10.0)
     try:
-        connection.request(
-            "GET",
-            "/pypi/" + package + "/" + version + "/json",
-            headers={"Accept": "application/json", "User-Agent": "SPIKE-LOG-provenance/1"},
-        )
-        with connection.getresponse() as response:
-            if response.status != 200:
-                raise Fault("tool_unavailable", exit_code=3)
-            data = response.read(MAX_INPUT + 1)
+        return _requested(connection, package, version)
+    except (OSError, HTTPException):
+        connection.close()
+    try:
+        return _requested(connection, package, version)
     except (OSError, HTTPException) as error:
         raise Fault("tool_unavailable", exit_code=3) from error
-    finally:
-        connection.close()
-    return data
+
+
+def _requested(connection: HTTPSConnection, package: str, version: str) -> bytes:
+    """Send one request, on a new connection when the given one is closed, and read its body.
+
+    Parameters
+    ----------
+    connection : HTTPSConnection
+        Open or closed connection to the registry.
+    package : str
+        Canonical package name selected by the baseline.
+    version : str
+        Exact version selected by the baseline.
+
+    Returns
+    -------
+    bytes
+        The response body, read to at most one byte past the input budget.
+
+    Raises
+    ------
+    Fault
+        Raised as unavailable for a status other than 200.
+    """
+    connection.request(
+        "GET",
+        "/pypi/" + package + "/" + version + "/json",
+        headers={"Accept": "application/json", "User-Agent": "SPIKE-LOG-provenance/1"},
+    )
+    with connection.getresponse() as response:
+        if response.status != 200:
+            raise Fault("tool_unavailable", exit_code=3)
+        return response.read(MAX_INPUT + 1)
 
 
 def main(raw_root: str, name: str, raw_artefacts: str = "", raw_owner: str = "") -> int:

@@ -100,7 +100,9 @@ The fixed baseline determines 119 registry package/version URLs and two closed
 local wheel/source branches. Local packages require independently supplied
 original artefacts and owner inputs; no publisher URL or registry fallback is
 invented for them. Received responses select neither executable programs nor
-additional downloads. Capture checks each response
+additional downloads. Capture keeps one connection for all requests. A request that
+loses it is repeated once over a new one, and a second loss ends the capture as
+unavailable. Capture checks each response
 and selected artefact, retains exact raw bytes and hashes, then publishes
 `inputs.json` last. A directory without a complete accepted index remains
 incomplete and is retained. A caller chooses a new path for a new attempt.

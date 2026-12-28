@@ -12,14 +12,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import socket
 import subprocess
+from contextlib import closing
+from http.client import HTTPSConnection
 from pathlib import Path
 from typing import Literal, cast
 
 import pytest
 
 from local_scaffold.policy import PROVENANCE_SHA256
-from local_scaffold.provenance_capture_worker import _registry_response
+from local_scaffold.provenance_capture_worker import registry_response
 from local_scaffold.provenance_local import LOCAL_KINDS, require_local_kind
 from local_scaffold.reports import Fault, validate_child
 from tests.conftest import CHILD_SECONDS, SOURCE, payload, source_python, traced_lines
@@ -304,9 +307,56 @@ def test_worker_bounded_diagnostics(reproduction_root: Path) -> None:
 
 def test_registry_refusal_of_an_absent_version_is_unavailable() -> None:
     """The real registry's refusal of a version it does not hold reports the source unavailable."""
-    with pytest.raises(Fault) as raised:
-        _registry_response("packaging", "0.0.0.dev0")
+    with closing(HTTPSConnection("pypi.org", timeout=CHILD_SECONDS)) as connection:
+        with pytest.raises(Fault) as raised:
+            registry_response(connection, "packaging", "0.0.0.dev0")
     assert (raised.value.code, raised.value.exit_code) == ("tool_unavailable", 3)
+
+
+def test_a_registry_connection_lost_between_two_requests_is_opened_again() -> None:
+    """The real registry answers the next request although the kept connection has ended."""
+    with closing(HTTPSConnection("pypi.org", timeout=CHILD_SECONDS)) as connection:
+        before = registry_response(connection, "packaging", "25.0")
+        ended = connection.sock
+        ended.shutdown(socket.SHUT_RDWR)
+        after = registry_response(connection, "packaging", "25.0")
+        assert connection.sock is not ended
+    assert [json.loads(data)["info"]["version"] for data in (before, after)] == ["25.0", "25.0"]
+
+
+def test_native_worker_keeps_its_registry_connection(
+    reproduction_root: Path, actual_strace: Path, tmp_path: Path
+) -> None:
+    """A complete capture reads many packages over one connection.
+
+    The registry may end a kept connection, and one connection asks the operating system
+    several times, once for each address. So the bound is half the number of packages.
+    """
+    trace = tmp_path / "kept-connection.native-trace"
+    payload(
+        subprocess.run(
+            [
+                str(actual_strace),
+                "-f",
+                "--seccomp-bpf",
+                "-qq",
+                "-o",
+                str(trace),
+                "-e",
+                "trace=connect",
+                *source_python(
+                    "-c", WORKER_PROGRAM, str(reproduction_root), ".tool-cache/inputs", *ROOTS
+                ),
+            ],
+            cwd=SOURCE,
+            capture_output=True,
+            timeout=CHILD_SECONDS,
+        ),
+        0,
+    )
+    index = json.loads((reproduction_root / ".tool-cache/inputs/inputs.json").read_bytes())
+    requests = sum("htons(443)" in line for line in traced_lines(trace))
+    assert 0 < requests < len(index["packages"]) // 2
 
 
 @pytest.mark.parametrize("kind", ["registry", "", 1, ["maintained_wheel"]])
