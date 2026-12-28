@@ -242,8 +242,8 @@ vulture==2.16 \
     --hash=sha256:6e0f1c312cef1c87856957e5c2ca9608834a7c794c2180477f30bf0e4cc58eee
 watchdog==7.1.1 \
     --hash=sha256:32b4c6b7fa0700782756b9faf868071c2a95249bbce48df5c3e0840b98fe8af5
-webcolors==26.12.0 \
-    --hash=sha256:dfc3030135848330f096f3a126b0666aa3cb25ba7c2cbd65a49e58f5f76eb3ea
+webcolors==26.12.1 \
+    --hash=sha256:ebe6cfbd9bf586f2f5c5a8e6708655955292c71f55adbaaa22a200522fa0eab4
 yamllint==1.38.0 \
     --hash=sha256:fc394a5b3be980a4062607b8fdddc0843f4fa394152b6da21722f5d59013c220
 zizmor==1.33.1 \

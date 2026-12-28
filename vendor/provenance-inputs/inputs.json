@@ -1,6 +1,6 @@
 {
   "input_schema": "spike_log.dependency-source-inputs.v2",
-  "lock_sha256": "8b4b80b6447f71e05e0af48edf1a06b2306456797525c25efa3176c8455a443b",
+  "lock_sha256": "9637c5d8cce34db7489b24a1aa2ffe2b2ce8e3de52ba7a07837bcf4326233d4a",
   "packages": [
     {
       "name": "arrow",
@@ -713,8 +713,8 @@
     {
       "name": "webcolors",
       "path": "registry/webcolors.json",
-      "sha256": "3ca2b54255a6e4557ca8dc4e1c1457e2ef4228f946e4256053fbf12bd8f71490",
-      "version": "26.12.0"
+      "sha256": "8188d1b4bbcf81b4bcdc279ceda03140d0aef248c91d330bcf0a468c219455a6",
+      "version": "26.12.1"
     },
     {
       "name": "yamllint",

@@ -77,7 +77,7 @@ SPIKE-LOG — source and configuration provenance
 - The development lock and the interpreter fixtures move `coverage`, which measures the tests, from
   7.18.0 to 7.18.1.
 - The development lock moves `webcolors`, which jsonschema loads for its colour formats, from 25.10.0
-  to 26.12.0.
+  to 26.12.1.
 - The downloads of the make files repeat a request up to four times within two minutes after a
   time-out or an answer of 408, 429, 500, 502, 503 or 504. A missing file still fails at once.
 - The readiness check of the environment inputs reads at most 192 MiB instead of 128 MiB, because the
