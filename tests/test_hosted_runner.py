@@ -10,26 +10,56 @@
 import re
 from typing import cast
 
+import pytest
+
 from local_scaffold.inputs import Json, parse_yaml
 from tests.conftest import SOURCE
 
 _PIN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\s\\;]+)", re.MULTILINE)
 
 
-def test_hosted_tests_use_every_processor() -> None:
-    """Run each hosted shard on one worker per hosted processor, within the job's bound.
+def _steps(name: str, job: str) -> list[dict[str, Json]]:
+    """Return the steps of a hosted job, which has at most twenty minutes."""
+    path = ".github/workflows/" + name
+    workflow = parse_yaml((SOURCE / path).read_bytes(), path, workflow=True)
+    found = cast(dict[str, Json], cast(dict[str, Json], workflow["jobs"])[job])
+    assert found["timeout-minutes"] == 20
+    return cast(list[dict[str, Json]], found["steps"])
+
+
+@pytest.mark.parametrize(
+    ("workflow", "job", "command", "variables"),
+    [
+        ("pre-commit.yml", "test-shard", "make test-shard", {"SHARD": "${{ matrix.shard }}"}),
+        (
+            "interpreters.yml",
+            "tests",
+            "make interpreter-tests",
+            {"INTERPRETER": "${{ steps.interpreter.outputs.python-path }}"},
+        ),
+    ],
+)
+def test_hosted_tests_use_every_processor(
+    workflow: str, job: str, command: str, variables: dict[str, str]
+) -> None:
+    """Run each hosted suite on one worker per hosted processor, within the job's bound.
 
     The serial suite does not finish inside the twenty minutes the workflow policy allows
-    a job, so each hosted shard selects four workers; the local default stays serial.
+    a job, so each hosted suite selects four workers; the local default stays serial.
     """
-    path = SOURCE / ".github/workflows/pre-commit.yml"
-    workflow = parse_yaml(path.read_bytes(), ".github/workflows/pre-commit.yml", workflow=True)
-    job = cast(dict[str, Json], cast(dict[str, Json], workflow["jobs"])["test-shard"])
-    steps = cast(list[dict[str, Json]], job["steps"])
-    suite = [step for step in steps if step.get("run") == "make test-shard"]
+    suite = [step for step in _steps(workflow, job) if step.get("run") == command]
     assert len(suite) == 1
-    assert suite[0].get("env") == {"TEST_WORKERS": "4", "SHARD": "${{ matrix.shard }}"}
-    assert job["timeout-minutes"] == 20
+    assert suite[0].get("env") == {"TEST_WORKERS": "4", **variables}
+
+
+def test_the_lane_waits_for_the_same_clock_sample_as_the_shards() -> None:
+    """The launch tests read the host's clock in both suites, so both provide it in one way."""
+    found = [
+        [step for step in _steps(workflow, job) if "systemd-timesyncd" in str(step.get("run"))]
+        for workflow, job in (("pre-commit.yml", "test-shard"), ("interpreters.yml", "tests"))
+    ]
+    assert len(found[0]) == 1
+    assert found[0] == found[1]
 
 
 def test_every_dependabot_lane_can_resolve_its_manifest() -> None:

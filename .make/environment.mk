@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SPIKE-LOG — source and configuration provenance
 
-.PHONY: environment check-environment-inputs fetch-environment-inputs prepare-uv prepare-native prepare-codeql produce-audit
+.PHONY: environment interpreter-environment check-environment-inputs fetch-environment-inputs prepare-uv prepare-native prepare-codeql produce-audit
 
 environment:
 	test ! -L "$(ENVIRONMENT_DIR)"
@@ -25,6 +25,29 @@ environment:
 	$(UV) --no-config pip check --python "$(ENVIRONMENT_DIR)/bin/python"
 	"$(ENVIRONMENT_DIR)/bin/python" -B -I -c 'import pathlib,sys; files=list(pathlib.Path(sys.prefix).glob("lib/python3.13/site-packages/*.dist-info/METADATA")); assert files and all(p.stat().st_nlink>1 for p in files), "Package hardlink verification failed"'
 
+# The released toolkit and this package declare Python 3.13 alone. pip refuses both on a newer
+# interpreter. uv reads only the lower end of a declared range, so it installs them here. The last
+# command prints both ranges, and it fails when one of them admits the interpreter.
+interpreter-environment:
+	test -n "$(INTERPRETER)"
+	test ! -L .tool-cache
+	test ! -L .tool-cache/bootstrap-uv
+	test ! -L "$(UV)"
+	test ! -L .tool-cache/interpreter-toolkit.lock
+	test ! -e "$(INTERPRETER_ENVIRONMENT)"
+	"$(INTERPRETER)" -I -m pip download --quiet --disable-pip-version-check --no-deps --only-binary :all: --require-hashes --dest "$(INTERPRETER_INPUTS)" -r requirements-interpreters.txt
+	mkdir -p .tool-cache/bootstrap-uv
+	if test ! -e "$(UV)"; then "$(INTERPRETER)" $(UNPACK_UV) "$(INTERPRETER_INPUTS)/$(UV_WHEEL)" "$(UV)"; fi
+	printf '%s  %s\n' $(UV_SHA256) "$(UV)" | sha256sum --check --status
+	$(UV) --no-config venv --python "$(INTERPRETER)" --no-python-downloads "$(INTERPRETER_ENVIRONMENT)"
+	$(UV) --no-config pip install --python "$(INTERPRETER_ENVIRONMENT)/bin/python" --cache-dir "$(UV_CACHE)" --link-mode hardlink --require-hashes --no-deps --no-build --no-index --find-links "$(INTERPRETER_INPUTS)" -r requirements-interpreters.txt
+	grep -A 1 '^evidence-manifest-toolkit==' requirements-runtime.txt > .tool-cache/interpreter-toolkit.lock
+	$(UV) --no-config pip install --python "$(INTERPRETER_ENVIRONMENT)/bin/python" --cache-dir "$(UV_CACHE)" --link-mode hardlink --require-hashes --no-deps --no-build --no-index --find-links vendor/environment-inputs -r .tool-cache/interpreter-toolkit.lock
+	"$(INTERPRETER_ENVIRONMENT)/bin/python" -B -I -c 'import pathlib,sys; from poetry.core.masonry.api import build_wheel; target=pathlib.Path(sys.argv[1]); target.mkdir(); build_wheel(str(target))' "$(INTERPRETER_ENVIRONMENT)/wheel"
+	$(UV) --no-config pip install --python "$(INTERPRETER_ENVIRONMENT)/bin/python" --cache-dir "$(UV_CACHE)" --link-mode hardlink --no-deps --no-build --no-index "$(INTERPRETER_ENVIRONMENT)"/wheel/spike_log-*.whl
+	$(UV) --no-config pip check --python "$(INTERPRETER_ENVIRONMENT)/bin/python"
+	"$(INTERPRETER_ENVIRONMENT)/bin/python" -B tools/check_interpreter_ranges.py evidence-manifest-toolkit spike-log
+
 fetch-environment-inputs:
 	test ! -L .tool-cache
 	test ! -L "$(ENVIRONMENT_INPUTS)"
@@ -42,8 +65,8 @@ prepare-uv:
 	test ! -L "$(UV)"
 	$(MAKE) --no-print-directory check-environment-inputs
 	mkdir -p .tool-cache/bootstrap-uv
-	if test ! -e "$(UV)"; then $(BASE_PYTHON) -B -I -c 'import pathlib,shutil,sys,zipfile; destination=pathlib.Path(sys.argv[2]); archive=zipfile.ZipFile(sys.argv[1]); names=[n for n in archive.namelist() if n.endswith("/scripts/uv")]; assert len(names)==1; source=archive.open(names[0]); target=destination.open("xb"); shutil.copyfileobj(source,target); target.close(); source.close(); archive.close(); destination.chmod(0o755)' "$(ENVIRONMENT_INPUTS)/uv-0.14.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl" "$(UV)"; fi
-	printf '%s  %s\n' e930174cfb1365088be3adfe0c11fc34bf7416696210a38d696fc028c9b0d001 "$(UV)" | sha256sum --check --status
+	if test ! -e "$(UV)"; then $(BASE_PYTHON) $(UNPACK_UV) "$(ENVIRONMENT_INPUTS)/$(UV_WHEEL)" "$(UV)"; fi
+	printf '%s  %s\n' $(UV_SHA256) "$(UV)" | sha256sum --check --status
 
 
 prepare-native:

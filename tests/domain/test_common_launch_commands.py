@@ -29,12 +29,13 @@ import evidence_manifest_toolkit
 import pytest
 from evidence_manifest_toolkit import BlobRef, reference_bytes
 
+import spike_log
 from spike_log.cli.main import main
 from spike_log.container.manifest import CONTAINER_MEDIA_TYPE
 from spike_log.container.schedule import DeliveryRequest, ReplayMode
 from spike_log.container.slice_plan import LogicalChannels, SlicePlan
 from spike_log.container_schema import CONTAINER_SCHEMA_ID
-from tests.conftest import CHILD_SECONDS, SOURCE, poll_until, source_python, stop
+from tests.conftest import CHILD_SECONDS, poll_until, source_python, stop
 from tests.domain.common_launch_inputs import LAUNCH_LIMITS, CommonLaunch, common_launch
 from tests.domain.simulation_capture_inputs import (
     CommandFiles,
@@ -525,6 +526,8 @@ def test_a_changed_slice_is_refused_after_the_launch(
 
 
 _COMMAND = "import sys\nfrom spike_log.cli.main import main\nraise SystemExit(main(sys.argv[1:]))\n"
+_PACKAGES = str(Path(spike_log.__file__).parents[1])
+"""The directory that this process imports the package from; its children do the same."""
 
 
 def test_an_interrupted_timed_replay_reports_its_acknowledged_prefix(tmp_path: Path) -> None:
@@ -536,7 +539,7 @@ def test_an_interrupted_timed_replay_reports_its_acknowledged_prefix(tmp_path: P
     _, files, launch = _launched(tmp_path)
     output = tmp_path / "delivered"
     timing = ("--mode", "scaled", "--max-schedule-ns", str(600 * 10**9), "--time-scale", "6000")
-    environment = os.environ | {"PYTHONPATH": str(SOURCE / "src")}
+    environment = os.environ | {"PYTHONPATH": _PACKAGES}
     process = subprocess.Popen(
         source_python("-c", _COMMAND, *_replay(files, launch, output, *timing)),
         stdout=subprocess.PIPE,
@@ -607,7 +610,7 @@ def test_a_toolkit_without_the_self_bound_launch_is_refused(tmp_path: Path) -> N
         other / installed_toolkit.name,
         ignore=shutil.ignore_patterns("self_bound.py", "__pycache__"),
     )
-    environment = os.environ | {"PYTHONPATH": os.pathsep.join([str(other), str(SOURCE / "src")])}
+    environment = os.environ | {"PYTHONPATH": os.pathsep.join([str(other), _PACKAGES])}
     result = subprocess.run(
         source_python("-c", _COMMAND, "verify", *_sources(files, launch)),
         capture_output=True,

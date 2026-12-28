@@ -127,6 +127,13 @@ package comparison. The generated candidate stays in the
 local tool cache; adopting a changed lock also requires the matching source
 provenance and tooling bindings.
 
+`requirements-interpreters.txt` keeps the hashes of all files of a release, because
+every interpreter selects another file of a compiled package. The same command
+writes it when it reads `requirements-interpreters.in` and takes another output
+file. Its first lines, up to the option `--find-links`, are written by hand. After
+a changed version in `requirements-dev.txt`, change it in both files of this lane
+too; a test compares the versions.
+
 Declare a package that PyPI does not know by its repository and commit, as
 `pyproject.toml` and the two `.in` files do for the toolkit. PyPI gives an unused
 name to whoever asks for it first, so a bare name could install the package of a

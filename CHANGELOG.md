@@ -56,9 +56,12 @@ SPIKE-LOG — source and configuration provenance
 - The tests run in a random order. Every run prints the seed that repeats it.
 - `make code-rules` holds the source to six Semgrep rules, among them no shell, no `eval` and no
   pickle. It runs with every change.
-- `make lock-advisories` asks the OSV database about every package of both locks, with osv-scanner. It
-  runs with every change.
+- `make lock-advisories` asks the OSV database about every package of the three locks, with
+  osv-scanner. It runs with every change.
 - `make link-check` asks the external links of the documentation. It runs every Monday.
+- Hosted CI also runs the domain tests on Python 3.14.11 and 3.15.3, against the built package. The
+  declared range of the package stays at Python 3.13. `make interpreter-environment` and
+  `make interpreter-tests` do the same in a checkout.
 - The README opens with the header of the project, shows the hosted check, the licence and two ways to
   support the work, and closes with the owner's marks. The marks lie in `docs/assets/brand/`.
 
@@ -100,6 +103,8 @@ SPIKE-LOG — source and configuration provenance
   admits neither.
 - A selection file whose `max_units` is below 1 is refused when it is written and when it is read.
   Before, 0 and negative bounds were accepted, although they admit no unit.
+- The reader refuses a chunk payload with `+` or `/` before it decodes the text. Python 3.15 decodes
+  both with a warning and announces that a later version drops them.
 - `validate_container_schema` refuses a number or a digest that ends with a line feed. The schema
   allows none, but the check read the end of a pattern as the end of the last line.
 - The package declares `jsonschema` 4.26.0 and `referencing` 0.37.0, which it imports. Before, they

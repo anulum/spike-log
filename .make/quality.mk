@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SPIKE-LOG — source and configuration provenance
 
-.PHONY: quality structure import-layers declared-dependencies documented-signatures dead-code text test test-plan test-shard test-coverage docs inventory-generate inventory preflight source-analysis static-security dependency-security lock-advisories secret-scan code-rules link-check workflow-security sbom supply-chain
+.PHONY: quality structure import-layers declared-dependencies documented-signatures dead-code text test test-plan test-shard test-coverage interpreter-tests docs inventory-generate inventory preflight source-analysis static-security dependency-security lock-advisories secret-scan code-rules link-check workflow-security sbom supply-chain
 
 quality:
 	$(PYTHON) -m ruff check --no-respect-gitignore src tools tests
@@ -56,6 +56,13 @@ test-coverage:
 	COVERAGE_FILE=$(CURDIR)/.tool-cache/coverage/data $(PYTHON) -m coverage combine --keep $(SHARD_COVERAGE)
 	COVERAGE_FILE=$(CURDIR)/.tool-cache/coverage/data $(PYTHON) -m coverage report --fail-under=100
 
+# The option pythonpath leaves src out, so the tests import the installed package. The comparison
+# of the public names reads source text alone and stays with the other tests.
+interpreter-tests:
+	test -n "$(INTERPRETER)"
+	"$(INTERPRETER_ENVIRONMENT)/bin/python" -B -I -c 'import subprocess,sys; asked=subprocess.run([sys.argv[1],"-B","-I","-c","import sys; print(sys.version)"],capture_output=True,check=True,text=True).stdout.strip(); assert asked==sys.version, (asked,sys.version)' "$(INTERPRETER)"
+	nice -n 19 "$(INTERPRETER_ENVIRONMENT)/bin/python" -m pytest -n $(TEST_WORKERS) --dist=worksteal --basetemp=.tool-cache/tests-interpreter -o pythonpath=tools --ignore=tests/domain/test_public_api_changes.py $(INTERPRETER_SELECTION)
+
 docs:
 	$(PYTHON) tools/check_documentation.py --root . --json
 
@@ -88,7 +95,7 @@ lock-advisories:
 	printf 'urllib3==1.26.4\n' > .tool-cache/osv/known-fault.txt
 	.tool-cache/osv/osv-scanner-2.8.1 scan source --config=/dev/null --no-resolve --all-vulns --lockfile requirements.txt:.tool-cache/osv/known-fault.txt > .tool-cache/osv/known-fault.log 2>&1; test $$? -eq 1
 	grep -q GHSA- .tool-cache/osv/known-fault.log
-	.tool-cache/osv/osv-scanner-2.8.1 scan source --config=/dev/null --no-resolve --all-vulns --lockfile requirements.txt:requirements-dev.txt --lockfile requirements.txt:requirements-runtime.txt
+	.tool-cache/osv/osv-scanner-2.8.1 scan source --config=/dev/null --no-resolve --all-vulns --lockfile requirements.txt:requirements-dev.txt --lockfile requirements.txt:requirements-runtime.txt --lockfile requirements.txt:requirements-interpreters.txt
 
 secret-scan:
 	test ! -e .gitleaksignore

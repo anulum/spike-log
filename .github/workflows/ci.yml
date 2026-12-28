@@ -41,13 +41,17 @@ jobs:
     uses: $/.github/workflows/scorecard.yml
     permissions:
       contents: read
+  interpreters:
+    uses: $/.github/workflows/interpreters.yml
+    permissions:
+      contents: read
   complete:
     name: Local scaffold gate
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions: {}
     if: ${{ always() }}
-    needs: [pre-commit, docs, codeql, security-audit, sbom, scorecard]
+    needs: [pre-commit, docs, codeql, security-audit, sbom, scorecard, interpreters]
     steps:
       - name: Audit the runner's network egress
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c
@@ -61,7 +65,7 @@ jobs:
           import json
           import os
           results = json.loads(os.environ["REQUIRED_RESULTS"])
-          required = {"pre-commit", "docs", "codeql", "security-audit", "sbom", "scorecard"}
+          required = {"pre-commit", "docs", "codeql", "security-audit", "sbom", "scorecard", "interpreters"}
           if set(results) != required or any(value["result"] != "success" for value in results.values()):
               raise SystemExit(1)
           PY

@@ -106,7 +106,7 @@ def same_revision_call(value: object, target: str, platform: str = "github.com")
     value : object
         Actual received workflow call spelling.
     target : str
-        One of the six explicitly owned prepared reusable workflow filenames.
+        One of the explicitly owned prepared reusable workflow filenames.
     platform : str
         Prepared host identity; only github.com is admitted.
 
@@ -122,6 +122,7 @@ def same_revision_call(value: object, target: str, platform: str = "github.com")
         "security-audit.yml",
         "sbom.yml",
         "scorecard.yml",
+        "interpreters.yml",
     }
     return (
         platform == "github.com" and target in allowed and value == "$/.github/workflows/" + target
@@ -129,12 +130,12 @@ def same_revision_call(value: object, target: str, platform: str = "github.com")
 
 
 def required_outcomes(outcomes: dict[str, str]) -> bool:
-    """Require exactly all six workflow returns, each observed as success.
+    """Require exactly every workflow return, each observed as success.
 
     Parameters
     ----------
     outcomes : dict[str, str]
-        Decoded role-to-status mapping for the six reusable workflow returns.
+        Decoded role-to-status mapping for the reusable workflow returns.
 
     Returns
     -------
@@ -181,7 +182,7 @@ def verify_outcomes(root: Path, name: str, report: Report) -> None:
         report.add("workflow_policy.aggregate-skipped", name)
 
 
-def inspect_steps(steps: list[Json], name: str, report: Report) -> None:
+def inspect_steps(steps: list[Json], name: str, python: str, report: Report) -> None:
     """Refuse mutable actions, persistent credentials and unreviewed commands.
 
     Parameters
@@ -190,6 +191,9 @@ def inspect_steps(steps: list[Json], name: str, report: Report) -> None:
         Received step sequence from an owned workflow job.
     name : str
         Workflow lexical location for safe findings.
+    python : str
+        The one accepted interpreter version, or the matrix expression of a job whose
+        versions the policy lists.
     report : Report
         Receives unpinned action, persistent credential, wrong command or malformed-step refusals.
     """
@@ -213,10 +217,7 @@ def inspect_steps(steps: list[Json], name: str, report: Report) -> None:
                     report.add("workflow_policy.credential-persist", name)
             if action == "actions/setup-python":
                 options = step.get("with")
-                if (
-                    not isinstance(options, dict)
-                    or options.get("python-version") != WORKFLOW_POLICY["python_version"]
-                ):
+                if not isinstance(options, dict) or options.get("python-version") != python:
                     report.add("dependency_alignment.hook-drift", name)
         if any(key in step for key in ("continue-on-error",)):
             report.add("workflow_policy.aggregate-skipped", name)
@@ -333,7 +334,13 @@ def verify_snapshot(snapshot: WorkflowSnapshot, report: Report) -> dict[str, dic
             if not isinstance(steps, list) or not steps:
                 report.add("workflow_policy.missing-required", name)
                 continue
-            inspect_steps(steps, name, report)
+            python = WORKFLOW_POLICY["python_version"]
+            if "interpreters" in expected:
+                python = "${{ matrix.python }}"
+                matrix: Json = {"python": list(expected["interpreters"])}
+                if job.get("strategy") != {"fail-fast": False, "matrix": matrix}:
+                    report.add("dependency_alignment.hook-drift", name)
+            inspect_steps(steps, name, python, report)
             step_digest = hashlib.sha256(
                 json.dumps(steps, sort_keys=True, ensure_ascii=True, allow_nan=False).encode()
             ).hexdigest()

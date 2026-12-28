@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SPIKE-LOG — source and configuration provenance
+
+name: interpreters
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: ${{ github.workflow }}-interpreters-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    name: Domain tests on Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.14.11", "3.15.3"]
+    steps:
+      - name: Audit the runner's network egress
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: interpreter
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the hash-locked packages of the lane and the built package
+        env:
+          INTERPRETER: ${{ steps.interpreter.outputs.python-path }}
+        run: make interpreter-environment
+      - name: Provide the host clock sample the clock tests read
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends systemd-timesyncd
+          sudo mkdir -p /etc/systemd/timesyncd.conf.d
+          conf=/etc/systemd/timesyncd.conf.d/hold-one-sample.conf
+          printf '[Time]\nPollIntervalMinSec=2048\nPollIntervalMaxSec=2048\n' | sudo tee "$conf"
+          sudo systemctl restart systemd-timesyncd
+          manager=(org.freedesktop.timesync1 /org/freedesktop/timesync1 org.freedesktop.timesync1.Manager)
+          for attempt in $(seq 120); do
+            reply=$(busctl --system get-property "${manager[@]}" NTPMessage 2>/dev/null || true)
+            read -r -a sample <<< "$reply"
+            if [ "${#sample[@]}" -eq 20 ] && [ "${sample[17]}" = false ] && [ "${sample[16]}" != 0 ]; then
+              echo "clock sample ready after ${attempt} s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "no clock sample that is not ignored"
+          exit 1
+      - name: Run the domain tests on the installed package
+        env:
+          INTERPRETER: ${{ steps.interpreter.outputs.python-path }}
+          TEST_WORKERS: "4"
+        run: make interpreter-tests

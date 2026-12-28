@@ -9,7 +9,7 @@
 """Create bounded complete semantic views for local-reference workflow parsers.
 
 The raw workflow policy must pass before a temporary view can be created. The
-producer receives all original workflow fields with six equivalent same-commit
+producer receives all original workflow fields with equivalent same-commit
 references. Raw producer observations and view observations remain distinct.
 """
 
@@ -60,7 +60,7 @@ def require_identity(observed: object, expected: object) -> None:
 def actionlint_view(root: Path) -> Iterator[Path]:
     """Yield an owned complete same-commit semantic view after strict raw acceptance.
 
-    Exactly the six already validated cloud references receive the supported
+    Exactly the already validated cloud references receive the supported
     local spelling. Every parsed workflow field is preserved. No rule, finding,
     threshold, executable or producer binary is modified. The view is temporary
     and cannot authorise an unsupported host or a changed/missing/duplicate call.
@@ -73,7 +73,7 @@ def actionlint_view(root: Path) -> Iterator[Path]:
     Yields
     ------
     Path
-        Owned temporary workflow directory preserving every parsed field and the six accepted same-commit calls.
+        Owned temporary workflow directory preserving every parsed field and the accepted same-commit calls.
 
     Raises
     ------

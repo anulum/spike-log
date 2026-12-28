@@ -107,7 +107,7 @@ repository:
           ci: true
           release: false
         results: {}
-        comment: "Run by security-audit.yml over both locks; it first has to find the advisories of a known old package."
+        comment: "Run by security-audit.yml over the three locks; it first has to find the advisories of a known old package."
       - name: "Dependency review"
         type: SCA
         rulesets: ["default"]

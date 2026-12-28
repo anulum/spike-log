@@ -134,7 +134,7 @@ def main(gate: str, arguments: list[str] | None = None) -> int:
             "--outcomes",
             action=SingleInput,
             metavar="ROOT_RELATIVE_JSON_FILE",
-            help="also require all six caller-supplied workflow outcomes to be success",
+            help="also require every caller-supplied workflow outcome to be success",
         )
     if gate == "dependency_alignment":
         parser.add_argument("--produce-audit", action="store_true")

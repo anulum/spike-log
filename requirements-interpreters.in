@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SPIKE-LOG — source and configuration provenance
+
+# The versions follow requirements-dev.txt; this lock adds the files for every interpreter.
+# The released toolkit declares Python 3.13 alone, so pip refuses its wheel on these interpreters.
+# Its own dependencies stand here, and the lane takes its wheel from requirements-runtime.txt.
+jsonschema==4.26.0
+pycryptodome==4.8.0
+referencing==0.37.0
+rfc8785==0.1.4+emt.1
+
+coverage==7.18.1
+hypothesis==6.179.0
+poetry-core==2.5.0
+pytest==9.2.0
+pytest-xdist==3.9.0
+PyYAML==6.0.5
+uv==0.14.0

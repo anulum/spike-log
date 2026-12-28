@@ -235,11 +235,11 @@ table is policy drift (exit 2, `dependency_alignment.hook-drift`). These refusal
 preserve input bytes and do not echo received values or execute configuration.
 
 The workflow leaf accepts one optional `--outcomes ROOT_RELATIVE_JSON_FILE`.
-This bounded local JSON projection has exactly six flat string members:
-`pre-commit`, `docs`, `codeql`, `security-audit`, `sbom`, `scorecard`.
+This bounded local JSON projection has exactly seven flat string members:
+`pre-commit`, `docs`, `codeql`, `security-audit`, `sbom`, `scorecard`, `interpreters`.
 Each value must be `success`, `failure`, `cancelled`, `skipped` or `not_run`.
 The complete static graph is checked first; the supplied projection then passes
-only when all six values are `success`. An admitted adverse input returns the
+only when all seven values are `success`. An admitted adverse input returns the
 normal local report with exit 2 and `workflow_policy.aggregate-skipped`.
 The no-input operation checks the static graph. Neither operation authenticates
 a hosted run, and preflight does not accept the optional flag.
@@ -254,7 +254,8 @@ after creating its parent directory:
   "codeql": "success",
   "security-audit": "success",
   "sbom": "success",
-  "scorecard": "success"
+  "scorecard": "success",
+  "interpreters": "success"
 }
 ```
 
@@ -265,9 +266,9 @@ after creating its parent directory:
 The guard reads this file without changing it. The hosted `complete` job
 receives GitHub's nested `needs` objects through `REQUIRED_RESULTS`; each
 object has a `result` member. Its inline program requires exactly the same
-six job names and rejects any result other than `success`. `not_run` is a
+seven job names and rejects any result other than `success`. `not_run` is a
 local projection status. Tests execute the unchanged inline program for all
-4,096 combinations of GitHub's four job results; exactly the all-success
+16,384 combinations of GitHub's four job results; exactly the all-success
 combination passes. This local execution does not establish a hosted result.
 
 The [shared Python dispatcher](#local_scaffold.cli.main) documents the common
@@ -678,6 +679,26 @@ modules, combines all coverage data and applies the 100% threshold once
 Actions cache. The local default of `make test` is serial and runs the whole
 suite.
 
+The `interpreters` workflow runs `tests/domain` on CPython 3.14.11 and 3.15.3,
+the versions that the workflow policy names. The package declares Python 3.13
+alone, and so does the released `evidence-manifest-toolkit` 0.1.0; these runs
+widen neither declaration. `make interpreter-environment INTERPRETER=PATH`
+installs `requirements-interpreters.txt`, which repeats the versions of the
+development lock and adds the files of each package for other interpreters. Then
+it installs the toolkit wheel that `requirements-runtime.txt` selects and the
+wheel that it builds from the checkout. pip refuses these two wheels on a newer
+interpreter. uv [ignores the upper end of a declared
+range](https://github.com/astral-sh/uv/blob/0.14.0/docs/pip/compatibility.md#requires-python-upper-bounds),
+so the lane needs no option to install them. `tools/check_interpreter_ranges.py`
+prints the interpreter and both ranges, and fails when another package excludes
+the interpreter or when one of the two admits it.
+
+`make interpreter-tests INTERPRETER=PATH` runs the tests on the installed
+package, not on `src`, and a warning is an error there as in the other tests. It
+leaves `tests/domain/test_public_api_changes.py` out, which compares source texts
+and runs nothing of the package. `INTERPRETER_SELECTION` selects fewer files, and
+`INTERPRETER_ENVIRONMENT` another directory for a second interpreter.
+
 For `make test`, set `LOCAL_SOURCE_ARTEFACTS`, `LOCAL_SOURCE_INPUTS` and
 `LOCAL_SOURCE_OWNER` when the supplied inputs use other locations. They default
 to the repository root and `.tool-cache/environment-inputs`. The owner
@@ -716,10 +737,11 @@ selected by digest and has no network, so it runs in the `security-audit`
 workflow and not in `make preflight`.
 
 `make lock-advisories` asks the OSV database about every package of
-`requirements-dev.txt` and `requirements-runtime.txt` with osv-scanner 2.8.1. It
+`requirements-dev.txt`, `requirements-runtime.txt` and
+`requirements-interpreters.txt` with osv-scanner 2.8.1. It
 first has to find the advisories of an old `urllib3`. `make produce-audit` asks
 the same database with pip-audit about the registry packages that the tools have
-on record. This check reads the two locks themselves. The packages of the owner
+on record. This check reads the three locks themselves. The packages of the owner
 repository are on no public index, so the database knows nothing about them.
 
 `make link-check` asks every external link of the tracked Markdown files with

@@ -25,25 +25,25 @@ import pytest
 from local_scaffold.inputs import Json
 from tests.conftest import CHILD_SECONDS, SOURCE, change, payload, run_guard, source_python
 
-ROLES = ("pre-commit", "docs", "codeql", "security-audit", "sbom", "scorecard")
+ROLES = ("pre-commit", "docs", "codeql", "security-audit", "sbom", "scorecard", "interpreters")
 INPUT = "received-outcomes.json"
 ADVERSE = "workflow_policy.aggregate-skipped"
 
 
 def successful() -> dict[str, Json]:
-    """Create an independent exact six-role positive input."""
+    """Create an independent exact positive input of every role."""
     return dict.fromkeys(ROLES, "success")
 
 
 def input_cases() -> list[tuple[str, Json, int, str | None]]:
     """Create every role/status pair and each independent closed-shape refusal."""
-    cases: list[tuple[str, Json, int, str | None]] = [("all-six-success", successful(), 0, None)]
+    cases: list[tuple[str, Json, int, str | None]] = [("all-success", successful(), 0, None)]
     for role in ROLES:
         for status in ("failure", "cancelled", "skipped", "not_run"):
             cases.append((role + "-" + status, successful() | {role: status}, 2, ADVERSE))
     cases.extend(
         [
-            ("all-six-not-run", dict.fromkeys(ROLES, "not_run"), 2, ADVERSE),
+            ("all-not-run", dict.fromkeys(ROLES, "not_run"), 2, ADVERSE),
             (
                 "mixed-adverse",
                 successful()
@@ -94,6 +94,7 @@ def pins(root: Path) -> dict[str, dict[str, Json]]:
             "security-audit.yml",
             "sbom.yml",
             "scorecard.yml",
+            "interpreters.yml",
         )
     )
     observed: dict[str, dict[str, Json]] = {}
