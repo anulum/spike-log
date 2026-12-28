@@ -370,7 +370,8 @@ def traced_calls(trace: Path) -> list[bytes]:
     With ``-f`` strace splits a call when another traced process reports before the call ends:
     first ``call(arguments <unfinished ...>``, later ``<... call resumed>`` with the rest. Here the
     rest joins the first part, at the place where the call began. A call without its end keeps its
-    ``<unfinished ...>``, and a rest whose beginning was not recorded stays as it is.
+    ``<unfinished ...>``, and a rest whose beginning was not recorded stays as it is. Strace fills
+    the process number up to five characters; here exactly one space follows it.
 
     Parameters
     ----------
@@ -384,9 +385,10 @@ def traced_calls(trace: Path) -> list[bytes]:
     """
     lines: list[bytes] = []
     unfinished: dict[bytes, int] = {}
-    for line in trace.read_bytes().splitlines() if trace.exists() else []:
+    for padded in trace.read_bytes().splitlines() if trace.exists() else []:
+        line = re.sub(rb"^(\d+) +", rb"\1 ", padded)
         process = line.split(b" ", 1)[0]
-        rest = re.match(rb"\d+ +<\.\.\. \w+ resumed>(.*)", line)
+        rest = re.match(rb"\d+ <\.\.\. \w+ resumed>(.*)", line)
         if rest and process in unfinished:
             place = unfinished.pop(process)
             lines[place] = lines[place].removesuffix(b" <unfinished ...>") + rest[1]

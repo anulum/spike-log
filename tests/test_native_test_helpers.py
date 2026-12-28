@@ -41,6 +41,14 @@ INTERLEAVED = b"""\
 1982380 <... read resumed>"", 1)            = 0
 """
 """Lines in the form of strace 6.8, shortened: two children start together, the last call runs."""
+PADDED = b"""\
+9874  execve("/usr/bin/true", ["/usr/bin/true"], 0x58bf7479ed18 /* 47 vars */ <unfinished ...>
+7     +++ exited with 0 +++
+9874  <... execve resumed>) = 0
+9874  +++ exited with 0 +++
+12345 +++ exited with 0 +++
+"""
+"""Lines in the form of strace 6.8: a process number takes at least five characters."""
 
 
 def process_state(pid: int) -> str:
@@ -222,6 +230,18 @@ def test_traced_calls_join_what_another_process_interrupted(tmp_path: Path) -> N
     assert lines[3] == b"1982375 +++ exited with 0 +++"
     assert lines[4] == b"1982373 wait4(-1,  <unfinished ...>"
     assert lines[5] == b'1982380 <... read resumed>"", 1)            = 0'
+
+
+def test_traced_calls_write_one_space_behind_a_short_process_number(tmp_path: Path) -> None:
+    """Strace fills a number of fewer than five digits up; the lines read the same on every machine."""
+    trace = tmp_path / "padded.trace"
+    trace.write_bytes(PADDED)
+    assert traced_calls(trace) == [
+        b'9874 execve("/usr/bin/true", ["/usr/bin/true"], 0x58bf7479ed18 /* 47 vars */) = 0',
+        b"7 +++ exited with 0 +++",
+        b"9874 +++ exited with 0 +++",
+        b"12345 +++ exited with 0 +++",
+    ]
 
 
 @pytest.mark.parametrize("category", [UserWarning, DeprecationWarning, ResourceWarning])

@@ -8,6 +8,7 @@
 """Run each configured text hook on a sound and on a faulty file."""
 
 import hashlib
+import re
 import shlex
 import shutil
 import subprocess
@@ -125,16 +126,19 @@ def test_secret_hook_refuses_a_staged_secret_with_an_inline_exception(tmp_path: 
 
 
 @pytest.mark.parametrize(
-    ("file", "text"),
+    ("file", "text", "check"),
     [
-        ("note.md", "# Title\n- item\n"),
-        ("note.txt", "The {us} of the centre.\n"),
-        ("note.yaml", "key: yes\n"),
-        ("note.toml", "key   =   1\n"),
+        ("note.md", "# Title\n- item\n", "markdown"),
+        ("note.txt", "The {us} of the centre.\n", "typos"),
+        ("note.yaml", "key: yes\n", "yaml"),
+        ("note.toml", "key   =   1\n", "toml"),
     ],
 )
-def test_make_text_reads_every_tracked_file(root: Path, file: str, text: str) -> None:
+def test_make_text_reads_every_tracked_file(root: Path, file: str, text: str, check: str) -> None:
     """Accept the tracked source and refuse one added file with a fault, even an ignored one.
+
+    The added file is the only change after the accepted run, so the named check refused that file.
+    The output need not name it: taplo 0.9.3 can end before its last lines are written.
 
     Parameters
     ----------
@@ -144,6 +148,8 @@ def test_make_text_reads_every_tracked_file(root: Path, file: str, text: str) ->
         Name of the added file.
     text : str
         Content with one fault.
+    check : str
+        Hook that must refuse it.
     """
     (root / ".venv").symlink_to(sys.prefix)
     with (root / ".git/info/exclude").open("a", encoding="utf-8") as exclude:
@@ -155,8 +161,9 @@ def test_make_text_reads_every_tracked_file(root: Path, file: str, text: str) ->
     (root / file).write_text(text.format(us="col" + "or"), encoding="utf-8")
     subprocess.run(["git", "add", "--force", "--", file], cwd=root, check=True)
     faulty = subprocess.run(make, cwd=root, capture_output=True, timeout=CHILD_SECONDS)
-    assert faulty.returncode == 2, (faulty.stdout, faulty.stderr)
-    assert file.encode() in faulty.stdout, (faulty.stdout, faulty.stderr)
+    output = (faulty.stdout + faulty.stderr).decode()
+    assert faulty.returncode == 2, output
+    assert re.findall(r"(?m)^- hook id: (.+)$", output) == [check], output
 
 
 def test_every_spelling_exception_is_used_in_the_source() -> None:
