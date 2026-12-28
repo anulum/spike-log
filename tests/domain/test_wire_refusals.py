@@ -92,6 +92,8 @@ def test_the_original_recording_is_admitted(tmp_path: Path, original: bytes) -> 
         (1, "column_bytes_base64url", 7, "invalid chunk payload"),
         (1, "column_bytes_base64url", "A", "invalid chunk payload encoding"),
         (1, "column_bytes_base64url", "AB", "noncanonical chunk payload"),
+        (1, "column_bytes_base64url", "AA+A", "noncanonical chunk payload"),
+        (1, "column_bytes_base64url", "AA/A", "noncanonical chunk payload"),
         (1, "column_bytes_base64url", "AAAA", "chunk digest differs"),
         (1, "first_tick", "121", "chunk digest differs"),
         (1, "unselected", "member", "invalid chunk members"),

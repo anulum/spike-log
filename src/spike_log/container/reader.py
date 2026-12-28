@@ -85,6 +85,9 @@ def _payload(text: Any, cursor: WireCursor, maximum: int) -> bytes:
         raise cursor.fail("invalid chunk payload")
     if len(text) > (4 * maximum + 2) // 3:
         raise cursor.fail("chunk exceeds its decoded byte budget", resource_limit=True)
+    # Base64URL has neither character. Python 3.15 still decodes both, and warns that it will stop.
+    if "+" in text or "/" in text:
+        raise cursor.fail("noncanonical chunk payload")
     try:
         data = base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
     except (ValueError, binascii.Error):
