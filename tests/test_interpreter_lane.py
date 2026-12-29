@@ -19,6 +19,7 @@ from typing import Final
 
 import pytest
 
+from check_interpreter_ranges import excluding
 from local_scaffold.bootstrap_bindings import PYTHON_VERSION
 from tests.conftest import CHILD_SECONDS, SOURCE, require_native, source_python
 
@@ -251,6 +252,12 @@ def _ranges(directory: Path, *named: str) -> subprocess.CompletedProcess[str]:
         check=False,
         timeout=CHILD_SECONDS,
     )
+
+
+def test_the_locked_environment_admits_its_interpreter_and_excludes_a_newer_one() -> None:
+    """No package of the environment refuses its interpreter; the toolkit refuses the next minor."""
+    assert excluding(PYTHON_VERSION) == {}
+    assert excluding("3.14.7")[_TOOLKIT] == ">=3.13.18,<3.14"
 
 
 def test_the_ranges_that_were_set_aside_are_printed(tmp_path: Path) -> None:

@@ -504,7 +504,7 @@ def test_every_hosted_job_first_records_the_network_egress() -> None:
         for name, job in yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"].items()
         if "steps" in job
     }
-    assert len(jobs) == 17
+    assert len(jobs) == 18
     expected = {
         "name": "Audit the runner's network egress",
         "uses": "step-security/harden-runner@" + ACTIONS["step-security/harden-runner"],

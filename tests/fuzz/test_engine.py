@@ -14,7 +14,10 @@ import os
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from tests.conftest import CHILD_SECONDS, SOURCE, source_python
+from tests.fuzz.engine import main
 
 ENGINE = SOURCE / ".tool-cache/atheris/atheris-3.1.0"
 
@@ -51,3 +54,20 @@ def test_a_failing_input_is_kept_and_can_be_read_alone(tmp_path: Path) -> None:
     (finding,) = (tmp_path / "findings/wire").iterdir()
     alone = _fuzz("wire", tmp_path, str(finding))
     assert alone.returncode == 0, alone.stderr
+
+
+def test_a_named_input_is_read_in_place_of_the_first_inputs(tmp_path: Path) -> None:
+    """The engine reads the named file once and adds nothing to the inputs of a later run."""
+    named = tmp_path / "input"
+    named.write_bytes(b"no selection")
+    result = _fuzz("selection", tmp_path, "-atheris_runs=1", str(named))
+    assert result.returncode == 0, result.stderr
+    assert f"Running: {named}".encode() in result.stderr
+    assert list((tmp_path / "corpus/selection").iterdir()) == []
+
+
+def test_without_the_unpacked_engine_nothing_is_written(tmp_path: Path) -> None:
+    """The locked environment holds no engine, and the run ends before it makes a directory."""
+    with pytest.raises(ModuleNotFoundError, match="No module named 'atheris'"):
+        main(["selection", str(tmp_path)])
+    assert list(tmp_path.iterdir()) == []
