@@ -53,13 +53,21 @@ def test_hosted_tests_use_every_processor(
 
 
 def test_the_lane_waits_for_the_same_clock_sample_as_the_shards() -> None:
-    """The launch tests read the host's clock in both suites, so both provide it in one way."""
+    """The launch tests read the host's clock in both suites, so both provide it in one way.
+
+    A time server that stays silent is followed by another one, so it cannot end the job.
+    """
     found = [
         [step for step in _steps(workflow, job) if "systemd-timesyncd" in str(step.get("run"))]
         for workflow, job in (("pre-commit.yml", "test-shard"), ("interpreters.yml", "tests"))
     ]
     assert len(found[0]) == 1
     assert found[0] == found[1]
+    script = str(found[0][0]["run"])
+    asked = re.search(r"for server in (.+); do\n(.+)\n(.+)\n", script)
+    assert asked is not None and len(set(asked[1].split())) == 3
+    assert "NTP=%s" in asked[2] and '"$server"' in asked[2]
+    assert asked[3].split() == ["sudo", "systemctl", "restart", "systemd-timesyncd"]
 
 
 def test_every_dependabot_lane_can_resolve_its_manifest() -> None:

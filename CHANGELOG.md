@@ -115,6 +115,8 @@ SPIKE-LOG — source and configuration provenance
   packages from local sources. None exists.
 - The limit after which the tests end a child process is ten minutes, and it only ends a child that
   hangs. Shorter limits ended tests on a busy machine.
+- The hosted test jobs ask up to three time servers for the host's clock sample, a minute each. Before,
+  one server that stayed silent for two minutes ended the job.
 - The tests of the runner's own time limits use 4 to 60 seconds instead of 0.2 to 10.
 - The runner of the checks closes both pipes of a child whose output it refuses, and of a child that
   has not ended when the time for its cleanup is over. They stayed open until the garbage collector

@@ -68,14 +68,14 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
         },
         "docs.yml": {"sha256": "3b6df12afdb42597dab69ee8b0cda04d6b87ae2a9f487e3e71ddc88e2f80a913"},
         "interpreters.yml": {
-            "sha256": "6e5eb5b69e7f7c47a49c42369fdef914376a6ae9b0426f7d65c95403754bf294"
+            "sha256": "9c4154c8b1ced94f56dc1c482e44572d98bd9281c21ae4756258b4bb2c4a7244"
         },
         "fuzz.yml": {"sha256": "c560a35c8c69e8cc5e488a8cb46e385d7411ff8328e2c37d09933b6b18dd773f"},
         "link-check.yml": {
             "sha256": "55aee9de98c7d23c02a9e0e199ea8bb93217f3d2135b7d3a18852739ad934425"
         },
         "pre-commit.yml": {
-            "sha256": "aa0675df80b981deb44c888b097621a3341048b98ffebbb6f96604409441e13f"
+            "sha256": "467ab8347aa026f6beaa42c53feaf48d7b9b7ef4641406deb52299e1b4627c55"
         },
         "sbom.yml": {"sha256": "dece3ecbc45d3ca3e8d98372f736ab4a070fd4b7dea993516c392070c03f3ec2"},
         "scorecard.yml": {
@@ -100,7 +100,7 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
             "sha256": "11bc97096db600e4015e6dada52a533ab83ba02045e922c540ec263f8e2842a1"
         },
         "interpreters.yml/tests": {
-            "sha256": "5837a515aa23d621612333ef16e0572b06f66ab0a73e83e0601634114bb89951"
+            "sha256": "ff99126780a777d04f71336dc913d112c5cfdbf36b0b936e7c051fb948baa180"
         },
         "fuzz.yml/targets": {
             "sha256": "761104ce1a284ddad5c39cb758701e3a6a672bd377c9c32a3552d36093296330"
@@ -115,7 +115,7 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
             "sha256": "ae219b2ca715049932fd27249626c7f97582da24ecb1c71a392bd26b006d97e6"
         },
         "pre-commit.yml/test-shard": {
-            "sha256": "d52926aa2d7edecd9d026ea0f28da1d9918bbbe121d6ffa5bcfb2ca09ad0f269"
+            "sha256": "b6a43c0af4dd289a4d8812c6fcf12b28b0e0bb4ac750f4d173877dd3faba9da0"
         },
         "pre-commit.yml/tests": {
             "sha256": "53f33b1323d1e75b67b341e105893a623c2a60d7d0be4e42390669851682b198"
