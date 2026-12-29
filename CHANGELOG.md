@@ -79,8 +79,8 @@ SPIKE-LOG — source and configuration provenance
   `spike_log.container.record_artefacts`. It has no public name.
 - The development lock adds conventional-pre-commit 4.5.0, deptry 0.25.1, hypothesis 6.179.0,
   import-linter 2.18, pydoclint 0.12.1, pytest-randomly 5.1.0, rumdl 0.4.4, taplo 0.9.3, typos
-  1.53.0, vulture 2.16 and yamllint 1.38.0, and moves types-PyYAML to 6.0.12.20261226. None is a
-  runtime dependency.
+  1.53.0, vulture 2.16 and yamllint 1.38.0, and moves types-Markdown to 3.11.5.20261229 and
+  types-PyYAML to 6.0.12.20261229. None is a runtime dependency.
 - The development lock and the interpreter fixtures move `coverage`, which measures the tests, from
   7.18.0 to 7.18.1.
 - The development lock moves `webcolors`, which jsonschema loads for its colour formats, from 25.10.0

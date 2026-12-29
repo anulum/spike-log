@@ -1,6 +1,6 @@
 {
   "input_schema": "spike_log.dependency-source-inputs.v2",
-  "lock_sha256": "c1bb2d03a45af15907f2546168fd8f60b9b2b8ab6d6de19aa0d696e60d289f35",
+  "lock_sha256": "facd309a58fc2c59bbf6a9633f3f82eb44c75942011f3a667536879fdec4f349",
   "packages": [
     {
       "name": "arrow",
@@ -647,14 +647,14 @@
     {
       "name": "types-markdown",
       "path": "registry/types-markdown.json",
-      "sha256": "4785c9adfee78aff453289e5bc0d5ff432ce927c425947c41b0021fd7e538e21",
-      "version": "3.11.4.20261223"
+      "sha256": "522b1320ddaad737a5bee32d641d94ec8e287232ee4a9125f15a5d7ed1a70183",
+      "version": "3.11.5.20261229"
     },
     {
       "name": "types-pyyaml",
       "path": "registry/types-pyyaml.json",
-      "sha256": "c4436492afd4426ed60fcf60dcbfce74637f0c8e3fa075386ebb3fc194cf6cc7",
-      "version": "6.0.12.20261226"
+      "sha256": "88f920abac520dd12a5b50267bb5ee8900627cf7b0fa8f8e18c598404b55ad51",
+      "version": "6.0.12.20261229"
     },
     {
       "name": "typing-extensions",
