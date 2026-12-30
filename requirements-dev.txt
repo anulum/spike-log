@@ -170,8 +170,8 @@ pytest-xdist==3.9.0 \
     --hash=sha256:e382b84c0dbd00d6183b03ca2e10a1f39778e0fadc9f36a50096417bbb577186
 python-dateutil==4.0.0 \
     --hash=sha256:a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c
-python-debian==1.1.1 \
-    --hash=sha256:f98ae013e8e5310e49041cc3860a7105df73af73d4ff1d8afb474770d328a6ad
+python-debian==1.2.0 \
+    --hash=sha256:a7809520700b49a30952aa32d67171f50f9485d3dd56162e32a0fe1c7ecb2260
 python-discovery==1.9.16 \
     --hash=sha256:9223903b3c5170eeeef83a545acdcb3ded286c1e6907a114b1d6d7d60b48156a
 python-magic==0.4.27 \
@@ -202,8 +202,8 @@ rpds-py==2026.12.2 \
     --hash=sha256:ab65e50ee17fdc6bffc64aaf4b5c904b1f0b022f9f823fdfe01929f8e6c2752c
 ruff==0.17.8 \
     --hash=sha256:c7bd5ecaa7d7546b337e0219be60a935b1bb9ef390fa337c7879b691bc022824
-rumdl==0.4.4 \
-    --hash=sha256:b5459b4d1bfafd57178bd1d2d2c9b839b13c0d5d4fb199d83008e137539105fd
+rumdl==0.4.5 \
+    --hash=sha256:fe2945f1a7a6abbb71f638971391c693bdb0469e6e42c2487afb3cf59ccbdd3a
 six==1.17.0 \
     --hash=sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
 sortedcontainers==2.4.0 \
@@ -218,12 +218,12 @@ tomli-w==1.2.0 \
     --hash=sha256:188306098d013b691fcadc011abd66727d3c414c571bb01b1a174ba8c983cf90
 tomlkit==0.15.3 \
     --hash=sha256:a83ce6de3b648e68dd9b50aabadad749ba823eb58b1d026f3c0a283c4767a9c1
-types-jsonschema==4.26.0.20261224 \
-    --hash=sha256:faaa88682c9d07540199c5b20f1ebeab11e826e3aa4448c8963c3b386929947a
+types-jsonschema==4.26.0.20261230 \
+    --hash=sha256:d0ad70345499692a1a427645e64616dd83af1c44ea4a7b51ba92f71b35ca1ae8
 types-markdown==3.11.5.20261229 \
     --hash=sha256:acf4a3fea137aa8d0b13a9dd4cc571508facf8386137795aee2f006bcaa0927c
-types-pyyaml==6.0.12.20261229 \
-    --hash=sha256:2e12e227d5c8715aaa9347c150ea0605b04fbb86d136167cdd54341acc690a6f
+types-pyyaml==6.0.12.20261230 \
+    --hash=sha256:a9947e0a80fdae5b4baa06f742d9d1d3d5642f8a731a5c70906e093fa5351206
 typing-extensions==4.16.0 \
     --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
 typos==1.53.0 \
@@ -246,5 +246,5 @@ webcolors==26.12.1 \
     --hash=sha256:ebe6cfbd9bf586f2f5c5a8e6708655955292c71f55adbaaa22a200522fa0eab4
 yamllint==1.38.0 \
     --hash=sha256:fc394a5b3be980a4062607b8fdddc0843f4fa394152b6da21722f5d59013c220
-zizmor==1.33.1 \
-    --hash=sha256:49eb92a95347e7da58c3123e4d5b297dbb6fe8ecc328e9db68df14c08e25e151
+zizmor==1.34.0 \
+    --hash=sha256:e571bfa5d8d97da8c5979bd03a8748a3abb9a3aab029bb9e7411572e49537e10

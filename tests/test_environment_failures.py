@@ -398,7 +398,7 @@ def test_actual_producer_metadata_disappears_after_graph_read(
     prefix = genuine_graph_python.parents[1]
     with genuine_graph_lock(prefix.parent):
         qualify_complete_graph(genuine_graph_python)
-        metadata = prefix / "lib/python3.13/site-packages/zizmor-1.33.1.dist-info/METADATA"
+        metadata = prefix / "lib/python3.13/site-packages/zizmor-1.34.0.dist-info/METADATA"
         original = metadata.read_bytes()
         held = metadata.with_name("METADATA.actual-retained")
         assert not held.exists()

@@ -1,6 +1,6 @@
 {
   "input_schema": "spike_log.dependency-source-inputs.v2",
-  "lock_sha256": "facd309a58fc2c59bbf6a9633f3f82eb44c75942011f3a667536879fdec4f349",
+  "lock_sha256": "3c413755ac4e645f3a0112407fb4b1a858de3b5d95b5f4db79d744e7d7a24f89",
   "packages": [
     {
       "name": "arrow",
@@ -497,8 +497,8 @@
     {
       "name": "python-debian",
       "path": "registry/python-debian.json",
-      "sha256": "29e6f98155ada758f1f3056ce76988652c2a28a7f85aec26e7e54a5b77e446ae",
-      "version": "1.1.1"
+      "sha256": "8e43ca9b510be61f0b9f8e9a2184fbe204260173335d2b7fe2427f79f456275a",
+      "version": "1.2.0"
     },
     {
       "name": "python-discovery",
@@ -593,8 +593,8 @@
     {
       "name": "rumdl",
       "path": "registry/rumdl.json",
-      "sha256": "c74c8686e67064b325ee513befba28b54c5231f4aaee593f328d2df389d5ad54",
-      "version": "0.4.4"
+      "sha256": "781817667c0c90e87c39b5ac19eec5d5a56f0f1acd59dabb6f824ff534498396",
+      "version": "0.4.5"
     },
     {
       "name": "six",
@@ -641,8 +641,8 @@
     {
       "name": "types-jsonschema",
       "path": "registry/types-jsonschema.json",
-      "sha256": "6a2a1521583f3c0a58a79a9400d13be6a5a28a29c833ff3083d2da7005fdd4e5",
-      "version": "4.26.0.20261224"
+      "sha256": "7f797b472ab0b2005dc28350a8fc535a841cdefcecd6fe83b54748fa5b8a4ccc",
+      "version": "4.26.0.20261230"
     },
     {
       "name": "types-markdown",
@@ -653,8 +653,8 @@
     {
       "name": "types-pyyaml",
       "path": "registry/types-pyyaml.json",
-      "sha256": "88f920abac520dd12a5b50267bb5ee8900627cf7b0fa8f8e18c598404b55ad51",
-      "version": "6.0.12.20261229"
+      "sha256": "eb05b62df80b28145ddbb7c8a36637a3a24a3ca9f9b52f152d4fb92b833e9929",
+      "version": "6.0.12.20261230"
     },
     {
       "name": "typing-extensions",
@@ -725,8 +725,8 @@
     {
       "name": "zizmor",
       "path": "registry/zizmor.json",
-      "sha256": "0078528d79c947b078edde90dab2c237b4463b2e9514d158500ced985e33172d",
-      "version": "1.33.1"
+      "sha256": "475a89192067ce2f273c3e7b55ef5e6b5344ecfb83a43a7d9d07bfc362890722",
+      "version": "1.34.0"
     }
   ],
   "python": "3.13.18"

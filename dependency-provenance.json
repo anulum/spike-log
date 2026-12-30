@@ -1,5 +1,5 @@
 {
-  "lock_sha256": "facd309a58fc2c59bbf6a9633f3f82eb44c75942011f3a667536879fdec4f349",
+  "lock_sha256": "3c413755ac4e645f3a0112407fb4b1a858de3b5d95b5f4db79d744e7d7a24f89",
   "native_tools": [
     {
       "artifact_sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
@@ -2911,9 +2911,9 @@
       "license_expression": "GPL-2.0-or-later",
       "license_files": [],
       "license_label": null,
-      "metadata_sha256": "8a3a10b888a7b64b0afe3997d56ac9d018d1c210e938d973db4152700ed32fab",
+      "metadata_sha256": "208a743d558c540b944d78db4f90b9e668588eaa91bf1bb5e43af23489a65665",
       "name": "python-debian",
-      "official_metadata_sha256": "29e6f98155ada758f1f3056ce76988652c2a28a7f85aec26e7e54a5b77e446ae",
+      "official_metadata_sha256": "8e43ca9b510be61f0b9f8e9a2184fbe204260173335d2b7fe2427f79f456275a",
       "requires_dist": [
         "charset-normalizer; extra == \"encodings\"",
         "pytest; extra == \"test\"",
@@ -2921,13 +2921,13 @@
       ],
       "role": "transitive",
       "source_artifact": {
-        "bytes": 138101,
-        "filename": "python_debian-1.1.1-py3-none-any.whl",
+        "bytes": 140734,
+        "filename": "python_debian-1.2.0-py3-none-any.whl",
         "kind": "bdist_wheel",
-        "sha256": "f98ae013e8e5310e49041cc3860a7105df73af73d4ff1d8afb474770d328a6ad",
-        "url": "https://files.pythonhosted.org/packages/6e/47/e184f0004e63dbc49c4bad5e811218f66bece1b519f80b06a619b42e6ec3/python_debian-1.1.1-py3-none-any.whl"
+        "sha256": "a7809520700b49a30952aa32d67171f50f9485d3dd56162e32a0fe1c7ecb2260",
+        "url": "https://files.pythonhosted.org/packages/8c/fd/39f5bd46562872af0f7582935718de9ee4f033b60af38abaff068c6709fe/python_debian-1.2.0-py3-none-any.whl"
       },
-      "version": "1.1.1"
+      "version": "1.2.0"
     },
     {
       "license_classifiers": [],
@@ -3439,24 +3439,24 @@
       "license_files": [
         {
           "bytes": 2253,
-          "path": "rumdl-0.4.4.dist-info/licenses/LICENSE",
+          "path": "rumdl-0.4.5.dist-info/licenses/LICENSE",
           "sha256": "8b282c0b4d86c2e0d12f38998b0054b6f793afaffa2eba42628aa94a322779b8"
         }
       ],
       "license_label": null,
-      "metadata_sha256": "8ee27daeb252802f165e0957045a325b7ed4a35855e6d766b7a883f91cfe83bd",
+      "metadata_sha256": "a65b5e04487e4591b891a72756da09db16f971d3d4f7c91586adc68d3f78db6a",
       "name": "rumdl",
-      "official_metadata_sha256": "c74c8686e67064b325ee513befba28b54c5231f4aaee593f328d2df389d5ad54",
+      "official_metadata_sha256": "781817667c0c90e87c39b5ac19eec5d5a56f0f1acd59dabb6f824ff534498396",
       "requires_dist": [],
       "role": "direct",
       "source_artifact": {
-        "bytes": 10937366,
-        "filename": "rumdl-0.4.4-py3-none-manylinux_2_28_x86_64.whl",
+        "bytes": 11659783,
+        "filename": "rumdl-0.4.5-py3-none-manylinux_2_28_x86_64.whl",
         "kind": "bdist_wheel",
-        "sha256": "b5459b4d1bfafd57178bd1d2d2c9b839b13c0d5d4fb199d83008e137539105fd",
-        "url": "https://files.pythonhosted.org/packages/b5/6f/a69e2dfad92eb285ef4816268a8e196a537a07936ef0764c8d1d34bef2de/rumdl-0.4.4-py3-none-manylinux_2_28_x86_64.whl"
+        "sha256": "fe2945f1a7a6abbb71f638971391c693bdb0469e6e42c2487afb3cf59ccbdd3a",
+        "url": "https://files.pythonhosted.org/packages/86/8d/293a41ab3b6ca0b41971fe0f6438a2b96fba5d0cdc452c32a7350313de78/rumdl-0.4.5-py3-none-manylinux_2_28_x86_64.whl"
       },
-      "version": "0.4.4"
+      "version": "0.4.5"
     },
     {
       "license_classifiers": [
@@ -3646,26 +3646,26 @@
       "license_files": [
         {
           "bytes": 12657,
-          "path": "types_jsonschema-4.26.0.20261224.dist-info/licenses/LICENSE",
+          "path": "types_jsonschema-4.26.0.20261230.dist-info/licenses/LICENSE",
           "sha256": "295f8538c94ae5c3043301cf7cff1c852dab6a786a8ddee471e061b40d5ecabe"
         }
       ],
       "license_label": null,
-      "metadata_sha256": "ec788682aee4f6590cebcea037af6d7bb7fa0d10e2d1f56ebe5178a32d349389",
+      "metadata_sha256": "3e9e65b29270188e9879ff4261cc19bb6e1e875f2887895a42a4337b1415516d",
       "name": "types-jsonschema",
-      "official_metadata_sha256": "6a2a1521583f3c0a58a79a9400d13be6a5a28a29c833ff3083d2da7005fdd4e5",
+      "official_metadata_sha256": "7f797b472ab0b2005dc28350a8fc535a841cdefcecd6fe83b54748fa5b8a4ccc",
       "requires_dist": [
         "referencing"
       ],
       "role": "direct",
       "source_artifact": {
-        "bytes": 16197,
-        "filename": "types_jsonschema-4.26.0.20261224-py3-none-any.whl",
+        "bytes": 16204,
+        "filename": "types_jsonschema-4.26.0.20261230-py3-none-any.whl",
         "kind": "bdist_wheel",
-        "sha256": "faaa88682c9d07540199c5b20f1ebeab11e826e3aa4448c8963c3b386929947a",
-        "url": "https://files.pythonhosted.org/packages/1e/c5/01fcbd00777c3c1dd215c246c029346d1e6857ac9832aee43349520a5002/types_jsonschema-4.26.0.20261224-py3-none-any.whl"
+        "sha256": "d0ad70345499692a1a427645e64616dd83af1c44ea4a7b51ba92f71b35ca1ae8",
+        "url": "https://files.pythonhosted.org/packages/48/c9/c672329ba87b42100e0ae8c5c5a3883f3df462558c9907bc824c079ce20a/types_jsonschema-4.26.0.20261230-py3-none-any.whl"
       },
-      "version": "4.26.0.20261224"
+      "version": "4.26.0.20261230"
     },
     {
       "license_classifiers": [],
@@ -3698,24 +3698,24 @@
       "license_files": [
         {
           "bytes": 12657,
-          "path": "types_pyyaml-6.0.12.20261229.dist-info/licenses/LICENSE",
+          "path": "types_pyyaml-6.0.12.20261230.dist-info/licenses/LICENSE",
           "sha256": "295f8538c94ae5c3043301cf7cff1c852dab6a786a8ddee471e061b40d5ecabe"
         }
       ],
       "license_label": null,
-      "metadata_sha256": "502305c26cd8ed5ed49e999bb21547e17a13bf7b11ed4f3fefdbc8f209a665b9",
+      "metadata_sha256": "2aebac5eea1fdc67bc7c633802dc1a09a68e1245e071605ba4a5bc2ff9613f72",
       "name": "types-pyyaml",
-      "official_metadata_sha256": "88f920abac520dd12a5b50267bb5ee8900627cf7b0fa8f8e18c598404b55ad51",
+      "official_metadata_sha256": "eb05b62df80b28145ddbb7c8a36637a3a24a3ca9f9b52f152d4fb92b833e9929",
       "requires_dist": [],
       "role": "direct",
       "source_artifact": {
-        "bytes": 21604,
-        "filename": "types_pyyaml-6.0.12.20261229-py3-none-any.whl",
+        "bytes": 22057,
+        "filename": "types_pyyaml-6.0.12.20261230-py3-none-any.whl",
         "kind": "bdist_wheel",
-        "sha256": "2e12e227d5c8715aaa9347c150ea0605b04fbb86d136167cdd54341acc690a6f",
-        "url": "https://files.pythonhosted.org/packages/6a/cd/a01a1b9e5fa0224127155b005f926c0742e4eb46b240fa1a38f0f831800c/types_pyyaml-6.0.12.20261229-py3-none-any.whl"
+        "sha256": "a9947e0a80fdae5b4baa06f742d9d1d3d5642f8a731a5c70906e093fa5351206",
+        "url": "https://files.pythonhosted.org/packages/f3/9c/5a8404733994eae264c8dc64e00bc57c4b58ba4e643d9a02a7c176d7e8a5/types_pyyaml-6.0.12.20261230-py3-none-any.whl"
       },
-      "version": "6.0.12.20261229"
+      "version": "6.0.12.20261230"
     },
     {
       "license_classifiers": [],
@@ -4073,24 +4073,24 @@
       "license_files": [
         {
           "bytes": 1109,
-          "path": "zizmor-1.33.1.dist-info/licenses/LICENSE",
+          "path": "zizmor-1.34.0.dist-info/licenses/LICENSE",
           "sha256": "a6fd1bd18da7cec8284639d5b0d351b90934317be1b9f9ea94a077621c6f35af"
         }
       ],
       "license_label": "MIT",
-      "metadata_sha256": "9349bbb12cafbe40cf642e56d21eb1dee420f817be9e165d952653c0aefea31a",
+      "metadata_sha256": "353759c76749f264690f2c2906fe1e807b9c45d004f78c0f76abda7915e49117",
       "name": "zizmor",
-      "official_metadata_sha256": "0078528d79c947b078edde90dab2c237b4463b2e9514d158500ced985e33172d",
+      "official_metadata_sha256": "475a89192067ce2f273c3e7b55ef5e6b5344ecfb83a43a7d9d07bfc362890722",
       "requires_dist": [],
       "role": "direct",
       "source_artifact": {
-        "bytes": 10623554,
-        "filename": "zizmor-1.33.1-py3-none-manylinux_2_28_x86_64.whl",
+        "bytes": 10547670,
+        "filename": "zizmor-1.34.0-py3-none-manylinux_2_28_x86_64.whl",
         "kind": "bdist_wheel",
-        "sha256": "49eb92a95347e7da58c3123e4d5b297dbb6fe8ecc328e9db68df14c08e25e151",
-        "url": "https://files.pythonhosted.org/packages/49/bf/89961bcb9034e7c25af39f6e9d65d37eff9314b49034c2e2bb70ae42d818/zizmor-1.33.1-py3-none-manylinux_2_28_x86_64.whl"
+        "sha256": "e571bfa5d8d97da8c5979bd03a8748a3abb9a3aab029bb9e7411572e49537e10",
+        "url": "https://files.pythonhosted.org/packages/01/b6/cdf187f43f86d11135f0b6e18a3033cb8212d957ff0ba70293f7cc92412c/zizmor-1.34.0-py3-none-manylinux_2_28_x86_64.whl"
       },
-      "version": "1.33.1"
+      "version": "1.34.0"
     }
   ],
   "python": "3.13.18",
