@@ -10,8 +10,10 @@
 
 from __future__ import annotations
 
+import os
 import re
 import shlex
+import socket
 import subprocess
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -25,7 +27,7 @@ CONTENT = b"the complete file"
 
 
 @contextmanager
-def _server(*statuses: int) -> Iterator[tuple[str, list[str]]]:
+def _server(*statuses: int, port: int = 0) -> Iterator[tuple[str, list[str]]]:
     """Serve these answers in turn, the last one for good, and list the requested paths."""
     requests: list[str] = []
 
@@ -45,7 +47,7 @@ def _server(*statuses: int) -> Iterator[tuple[str, list[str]]]:
         def log_message(self, format: str, *args: object) -> None:
             """Keep the test output free of the server's own lines."""
 
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     thread = Thread(target=server.serve_forever)
     thread.start()
     try:
@@ -56,8 +58,8 @@ def _server(*statuses: int) -> Iterator[tuple[str, list[str]]]:
         server.server_close()
 
 
-def _download(address: str, target: Path) -> int:
-    """Run the own command of the make files; only the protocol differs, for the local server."""
+def _command(address: str, target: Path) -> list[str]:
+    """Return the own command of the make files; only the protocol differs, for the local server."""
     shown = subprocess.run(
         [
             "make",
@@ -72,11 +74,13 @@ def _download(address: str, target: Path) -> int:
         text=True,
         timeout=CHILD_SECONDS,
     ).stdout
-    return subprocess.run(
-        [*shlex.split(shown), "--proto", "=http", "--output", str(target), address],
-        capture_output=True,
-        timeout=CHILD_SECONDS,
-    ).returncode
+    return [*shlex.split(shown), "--proto", "=http", "--output", str(target), address]
+
+
+def _download(address: str, target: Path) -> int:
+    """Run the command and return its exit status."""
+    command = _command(address, target)
+    return subprocess.run(command, capture_output=True, timeout=CHILD_SECONDS).returncode
 
 
 def test_a_download_outlasts_a_server_that_is_unavailable_twice(tmp_path: Path) -> None:
@@ -86,6 +90,25 @@ def test_a_download_outlasts_a_server_that_is_unavailable_twice(tmp_path: Path) 
         assert _download(address, target) == 0
     assert target.read_bytes() == CONTENT
     assert len(requests) == 3
+
+
+def test_a_download_outlasts_a_refused_connection(tmp_path: Path) -> None:
+    """Start the server only after the command itself has reported the refusal."""
+    target = tmp_path / "file"
+    with socket.socket() as held:
+        held.bind(("127.0.0.1", 0))
+        port = held.getsockname()[1]
+        command = [*_command(f"http://127.0.0.1:{port}/file", target), "--verbose"]
+        plain = {**os.environ, "LC_ALL": "C"}
+        with subprocess.Popen(command, stderr=subprocess.PIPE, text=True, env=plain) as child:
+            assert child.stderr is not None
+            assert any("Connection refused" in line for line in child.stderr)
+            held.close()
+            with _server(200, port=port) as (_, requests):
+                child.communicate(timeout=CHILD_SECONDS)
+    assert child.returncode == 0
+    assert target.read_bytes() == CONTENT
+    assert len(requests) == 1
 
 
 def test_a_download_of_a_missing_file_fails_at_once(tmp_path: Path) -> None:
