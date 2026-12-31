@@ -84,7 +84,7 @@ SPIKE-LOG — source and configuration provenance
 - The internal module `spike_log.container.record_artifacts` is now
   `spike_log.container.record_artefacts`. It has no public name.
 - The development lock adds conventional-pre-commit 4.5.0, deptry 0.25.1, hypothesis 6.179.0,
-  import-linter 2.18, pydoclint 0.12.1, pytest-randomly 5.1.0, rumdl 0.4.5, taplo 0.9.3, typos
+  import-linter 2.18, pydoclint 0.12.1, pytest-randomly 5.1.0, rumdl 0.5.0, taplo 0.9.3, typos
   1.53.0, vulture 2.17 and yamllint 1.38.0, and moves python-debian to 1.2.0, types-jsonschema to
   4.26.0.20261230, types-Markdown to 3.11.5.20261229, types-PyYAML to 6.0.12.20261230 and zizmor to
   1.34.0. None is a runtime dependency.

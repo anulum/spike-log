@@ -202,8 +202,8 @@ rpds-py==2026.12.2 \
     --hash=sha256:ab65e50ee17fdc6bffc64aaf4b5c904b1f0b022f9f823fdfe01929f8e6c2752c
 ruff==0.17.8 \
     --hash=sha256:c7bd5ecaa7d7546b337e0219be60a935b1bb9ef390fa337c7879b691bc022824
-rumdl==0.4.5 \
-    --hash=sha256:fe2945f1a7a6abbb71f638971391c693bdb0469e6e42c2487afb3cf59ccbdd3a
+rumdl==0.5.0 \
+    --hash=sha256:6b33bd581b5cd63be52c78fa35daafc0e17fdddecd1b7723b0a060b2c81eaa3c
 six==1.17.0 \
     --hash=sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
 sortedcontainers==2.4.0 \

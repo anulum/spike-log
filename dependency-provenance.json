@@ -1,5 +1,5 @@
 {
-  "lock_sha256": "e06505a713ab73c62f13c7e1c672c0f4865292a6f334e1ea9f2ae4de36b90030",
+  "lock_sha256": "1b64513e1f4edfff53059d7fa6cb992e4840570cafd371fc0774cd3cc771e88a",
   "native_tools": [
     {
       "artifact_sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
@@ -3444,24 +3444,24 @@
       "license_files": [
         {
           "bytes": 2253,
-          "path": "rumdl-0.4.5.dist-info/licenses/LICENSE",
+          "path": "rumdl-0.5.0.dist-info/licenses/LICENSE",
           "sha256": "8b282c0b4d86c2e0d12f38998b0054b6f793afaffa2eba42628aa94a322779b8"
         }
       ],
       "license_label": null,
-      "metadata_sha256": "a65b5e04487e4591b891a72756da09db16f971d3d4f7c91586adc68d3f78db6a",
+      "metadata_sha256": "726a76ecaada22fff5cc3c756c171359e4aec3f23d1cc7900ec492f6f6286031",
       "name": "rumdl",
-      "official_metadata_sha256": "781817667c0c90e87c39b5ac19eec5d5a56f0f1acd59dabb6f824ff534498396",
+      "official_metadata_sha256": "d4cc247359624f12bd3c5681b7686b7d5c99fac993c720c669b3d85a70e21837",
       "requires_dist": [],
       "role": "direct",
       "source_artifact": {
-        "bytes": 11659783,
-        "filename": "rumdl-0.4.5-py3-none-manylinux_2_28_x86_64.whl",
+        "bytes": 11708984,
+        "filename": "rumdl-0.5.0-py3-none-manylinux_2_28_x86_64.whl",
         "kind": "bdist_wheel",
-        "sha256": "fe2945f1a7a6abbb71f638971391c693bdb0469e6e42c2487afb3cf59ccbdd3a",
-        "url": "https://files.pythonhosted.org/packages/86/8d/293a41ab3b6ca0b41971fe0f6438a2b96fba5d0cdc452c32a7350313de78/rumdl-0.4.5-py3-none-manylinux_2_28_x86_64.whl"
+        "sha256": "6b33bd581b5cd63be52c78fa35daafc0e17fdddecd1b7723b0a060b2c81eaa3c",
+        "url": "https://files.pythonhosted.org/packages/c1/23/24382d7529aca1a355ff39cf5aab9c4818f2268c1e9473ba472b29552ecc/rumdl-0.5.0-py3-none-manylinux_2_28_x86_64.whl"
       },
-      "version": "0.4.5"
+      "version": "0.5.0"
     },
     {
       "license_classifiers": [
