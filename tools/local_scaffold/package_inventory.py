@@ -21,7 +21,7 @@ TOOLKIT_SOURCE: Final = "git+https://github.com/anulum/evidence-manifest-toolkit
 """Commit of the toolkit's 0.2.0 release; PyPI does not know the name, so a bare one is refused."""
 PROJECT: Final = {
     "name": "spike-log",
-    "version": "0.1.1",
+    "version": "0.2.0",
     "description": "Explicit native event payload and container tooling",
     "readme": "README.md",
     "requires-python": PACKAGE_PYTHON_RANGE,

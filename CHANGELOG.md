@@ -11,6 +11,8 @@ SPIKE-LOG — source and configuration provenance
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-31
+
 ### Security
 
 - Every declaration of `evidence-manifest-toolkit` names its repository and commit. PyPI does not
