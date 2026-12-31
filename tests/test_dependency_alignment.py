@@ -98,7 +98,7 @@ def test_actual_dependency_refusals(root: Path, case: str) -> None:
         if case == "direct-version":
             text = text.replace("ruff==0.17.8", "ruff==0")
         elif case == "direct-source":
-            text = re.sub(r"(?m)^(evidence-manifest-toolkit) @ \S+$", r"\1==0.1.0", text)
+            text = re.sub(r"(?m)^(evidence-manifest-toolkit) @ \S+$", r"\1==0.2.0", text)
         else:
             text += "execnet==2.1.2\n"
         path.write_text(text)

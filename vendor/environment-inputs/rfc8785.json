@@ -3,13 +3,13 @@
     {
       "bytes": 1010,
       "path": "rfc8785-source-provenance.json",
-      "sha256": "8721f9d1f55c2e42a1767743b2ae5066226a8b8ce594a8ae954e1a7f5525f85f"
+      "sha256": "c6e3e2c920d096cc9f74d99059f2c75333fce74d625d6a600b388a1730d40dcb"
     }
   ],
   "owner_manifest": {
-    "bytes": 132597,
+    "bytes": 139379,
     "path": "owner-source-inputs.json",
-    "sha256": "a3bd878e075d303c611efbb37895c6a67ab5554668b955ff269232e88c8422b8"
+    "sha256": "3416ac0501ba35f8dbdb3f7712216209d614b3fa3ca47b0aef67a0670ee29eba"
   },
   "source_kind": "maintained_wheel",
   "wheel": {

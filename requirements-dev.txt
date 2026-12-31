@@ -50,8 +50,8 @@ distlib==0.4.5 \
     --hash=sha256:5ecb9de421959c555a9c322614685c4584c5875030047663ae54042ffca80a61
 docstring-parser-fork==0.0.16 \
     --hash=sha256:c024c97af582d6acf85a14f0b332b3a2ab08626648d251c25e47191f33064386
-evidence-manifest-toolkit==0.1.0 \
-    --hash=sha256:b3af6f043791c6217dd9cb1fd068280daa6f755dd9c3e8d8defdc4027ce8052b
+evidence-manifest-toolkit==0.2.0 \
+    --hash=sha256:4869672faeb7c6c8c13f488a24641704b05abd21446badfb0ffbcf56a7ea7c2e
 execnet==2.1.2 \
     --hash=sha256:67fba928dd5a544b783f6056f449e5e3931a5c378b128bc18501f7ea79e296ec
 filelock==4.7.0 \
@@ -150,8 +150,8 @@ pre-commit==4.7.0 \
     --hash=sha256:2e229038ad3656081b70c27913157e4b636ef306f643f024a8a8e3f0f7b2f877
 py-serializable==2.2.0 \
     --hash=sha256:2cce775abc5aac12115f9ff572a145c7276d04a770090334bd4e51ed9c782415
-pycryptodome==4.8.0 \
-    --hash=sha256:5e9e11bd78cd597c1b1c77097f5538c769de9fe3197619a83d089042359ba7d4
+pycryptodome==4.8.1 \
+    --hash=sha256:f71ef802f0a9bc3eecd5c0518b4794beb2e547aa5e4f674ba3c1bbb82c36d869
 pydoclint==0.12.1 \
     --hash=sha256:b4db1244f981ca5ea4658d7969861dd8090a5ea0fd7a72bcff0bd9c15095fdcf
 pygments==2.21.1 \
@@ -238,8 +238,8 @@ uv==0.14.0 \
     --hash=sha256:db600d1278ae358b79cad74f956e1e147a9d234303dbf67c2749bb9f0446bb66
 virtualenv==21.19.0 \
     --hash=sha256:184ab6a8b4653ad148ab9bedab2c8b5c79c83736b3a7ece1d5c629780cccbb5b
-vulture==2.16 \
-    --hash=sha256:6e0f1c312cef1c87856957e5c2ca9608834a7c794c2180477f30bf0e4cc58eee
+vulture==2.17 \
+    --hash=sha256:46e17380ff394ab343fe052a8740a8996725860aae8a48ec0619c8bcf00e3395
 watchdog==7.1.1 \
     --hash=sha256:32b4c6b7fa0700782756b9faf868071c2a95249bbce48df5c3e0840b98fe8af5
 webcolors==26.12.1 \

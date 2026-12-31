@@ -543,7 +543,7 @@ def audited_clone(root: Path) -> Path:
     wheels = root / ".tool-cache/environment-inputs"
     wheels.mkdir()
     for name in (
-        "evidence_manifest_toolkit-0.1.0-py3-none-any.whl",
+        "evidence_manifest_toolkit-0.2.0-py3-none-any.whl",
         "rfc8785-0.1.4+emt.1-py3-none-any.whl",
     ):
         os.link(SOURCE / ".tool-cache/environment-inputs" / name, wheels / name)

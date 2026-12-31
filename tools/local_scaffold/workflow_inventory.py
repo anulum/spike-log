@@ -61,28 +61,28 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
     "workflow_inputs_sha256": {
         "ci.yml": {"sha256": "bee4a8b9d8ecf1ff5cb8dd4781f8f888c81e0c8ab78c9570e3b3242cce1e34a0"},
         "codeql.yml": {
-            "sha256": "755a1e6670170e9f1e2e6369bf93e978d0e1ab725d37a5b0705552bf9df5623b"
+            "sha256": "08f6bcf3dadde9ed2e00d4827872555617833144b14a9ebd13574a5430ac48c8"
         },
         "dependency-review.yml": {
             "sha256": "e0fa11e69563e308035739025f946cb464aeb2f392a53d6477b12892d64a7956"
         },
-        "docs.yml": {"sha256": "3b6df12afdb42597dab69ee8b0cda04d6b87ae2a9f487e3e71ddc88e2f80a913"},
+        "docs.yml": {"sha256": "3667f75c902c5a13a1f7b1d5378768ad5dd06d581df1eb379f7ec02f7c4591f8"},
         "interpreters.yml": {
             "sha256": "9c4154c8b1ced94f56dc1c482e44572d98bd9281c21ae4756258b4bb2c4a7244"
         },
-        "fuzz.yml": {"sha256": "c560a35c8c69e8cc5e488a8cb46e385d7411ff8328e2c37d09933b6b18dd773f"},
+        "fuzz.yml": {"sha256": "d3aed940415cedb9d7ca0ae7360c5f5b9ec24123608452d5c5b1565af585292b"},
         "link-check.yml": {
             "sha256": "55aee9de98c7d23c02a9e0e199ea8bb93217f3d2135b7d3a18852739ad934425"
         },
         "pre-commit.yml": {
-            "sha256": "467ab8347aa026f6beaa42c53feaf48d7b9b7ef4641406deb52299e1b4627c55"
+            "sha256": "17df4b32b14453a0e836ee36d46766217c6e8e90e971b6063e86dcd78c751148"
         },
-        "sbom.yml": {"sha256": "dece3ecbc45d3ca3e8d98372f736ab4a070fd4b7dea993516c392070c03f3ec2"},
+        "sbom.yml": {"sha256": "f76669e7500e5ebcd3efe31aba0d00335ab27be14d2dc240c5754b83519a92eb"},
         "scorecard.yml": {
-            "sha256": "a8801d7fef5254f10036472121ead85590897368382f35657a90ec3c03307223"
+            "sha256": "6f8aa014ebb6d61be6a49ca385f9d99444648617dff434db09b714c30b4f5306"
         },
         "security-audit.yml": {
-            "sha256": "11768d855b009bbf9c4160f37f226a8263fd00ed981fab82ba8d39d06a2636c9"
+            "sha256": "db2e1b8f1eaf087d135e8002740624cf4a828b17078c611a214781992e0b8617"
         },
     },
     "platform": "github.com",
@@ -91,55 +91,55 @@ WORKFLOW_POLICY: Final[WorkflowPolicy] = {
             "sha256": "8080034c58687daacb2c8e724aa227058546584e06458be792e75e370fba6886"
         },
         "codeql.yml/analysis": {
-            "sha256": "f9ec158fb8e8f73682d9db0f1e9361be5398da2d18fc85954ca1e99d96805c15"
+            "sha256": "d5a719f7e691f1235795a1b9635cd786c0d8573e63f58c7ac071e242aacf6e3a"
         },
         "dependency-review.yml/review": {
             "sha256": "5c73e68c641144d1b68848ea88f4697c8f6bdc77bf9033ead90e80a5929d3c04"
         },
         "docs.yml/render": {
-            "sha256": "11bc97096db600e4015e6dada52a533ab83ba02045e922c540ec263f8e2842a1"
+            "sha256": "62099fed31930bdaa436773ad32a01005842abcc9295c6f5566c3da3d05464e9"
         },
         "interpreters.yml/tests": {
             "sha256": "ff99126780a777d04f71336dc913d112c5cfdbf36b0b936e7c051fb948baa180"
         },
         "fuzz.yml/targets": {
-            "sha256": "761104ce1a284ddad5c39cb758701e3a6a672bd377c9c32a3552d36093296330"
+            "sha256": "b157e3bcd567de45c0d87b1aad52eb75185f60a8604b03e1b037764d195be938"
         },
         "link-check.yml/links": {
             "sha256": "81ff8263a6cee53a4755e2bd283055f091e8968fd23737e6d524f2e230ac36e5"
         },
         "pre-commit.yml/quality": {
-            "sha256": "03e43b6cdbbe9e344bb205a8391a5cbbde0cc14a73a86c915dfb8eeed5bd08ae"
+            "sha256": "18400db8f1c02c401aef608a33652df240290ba521119885d30d751adbaf977a"
         },
         "pre-commit.yml/test-plan": {
-            "sha256": "ae219b2ca715049932fd27249626c7f97582da24ecb1c71a392bd26b006d97e6"
+            "sha256": "16c8dd9e72fa3818bae405b28019c315cdafbb3c07b58892da92c8b8ce53d4e2"
         },
         "pre-commit.yml/test-shard": {
-            "sha256": "b6a43c0af4dd289a4d8812c6fcf12b28b0e0bb4ac750f4d173877dd3faba9da0"
+            "sha256": "5ebe7ac380e94d17d72edec417c21411d1069e824f06e90c3e7f968b914944bd"
         },
         "pre-commit.yml/tests": {
-            "sha256": "53f33b1323d1e75b67b341e105893a623c2a60d7d0be4e42390669851682b198"
+            "sha256": "37cbc78fef71f532dba8e8bbaa320366885ab35e7111290c57ab08c9e3760c1e"
         },
         "sbom.yml/inventory": {
-            "sha256": "3d8fda7d21e85e2cd1b77c680085bfe710338ef2747831158bc23234769e6721"
+            "sha256": "df03347e0268f3c98634168caddbe89b35c727e3f067741b39fdea05d0b73a78"
         },
         "scorecard.yml/configuration": {
-            "sha256": "c79861b1854eb8b63b0968e99fbd97bca8823840156ac7036b53c1119c18c411"
+            "sha256": "23002d69570ef23c8228b79e791de6aeaa44e5aef7008da814c7034d1d60357c"
         },
         "security-audit.yml/dependency": {
-            "sha256": "bb82d6a6e3cee39e89b484e712eb08605be1504b1725542a350fba83481c873a"
+            "sha256": "198d257a1953aeaf6dd6d10d9257a02dca65b4b2f1ad205ec6a311a1c2bb762e"
         },
         "security-audit.yml/rules": {
             "sha256": "3614bdef7d487886d317ef386ea84ee0012120288394c55b4ddf5d32c827ac00"
         },
         "security-audit.yml/secrets": {
-            "sha256": "25df103ec6f74410a0347d9f8faa5a622194edc8deb2154cffbdd61b4fdcf399"
+            "sha256": "1069801edcc664a4cdf236ada6202d8b18d6014077b6af53642e63b6fc6f779a"
         },
         "security-audit.yml/static": {
-            "sha256": "0be634507543ffc5a09edb908c01f3fd7590635b57e1c7825c061ec7a1faeda4"
+            "sha256": "a681951a39ed83ff42b7b9ed250ca461901007460a0f2fa8a22cebdb02ed530c"
         },
         "security-audit.yml/workflow": {
-            "sha256": "38e16fdbc089088c3130cf43ad20c3eb87d0434b40d8f071f9fac94c7dce04f3"
+            "sha256": "1278e3e93630e5b1394d1d3b2d4c0346ccb4dfc94c231d0473ac729ef74b817f"
         },
     },
     "schema_revision": "spike_log.local-workflow-policy.v1",

@@ -10,21 +10,21 @@
 
 from typing import Final
 
-from .bindings import PYTHON_SUPPORTED_RANGE
+from .bindings import PACKAGE_PYTHON_RANGE
 from .reports import Report
 
 BUILD: Final = {
     "requires": ["poetry-core==2.5.0"],
     "build-backend": "poetry.core.masonry.api",
 }
-TOOLKIT_SOURCE: Final = "git+https://github.com/anulum/evidence-manifest-toolkit@c1dfccd230295001b080e770456ef3399d05f258"
-"""Commit of the toolkit's 0.1.0 release; PyPI does not know the name, so a bare one is refused."""
+TOOLKIT_SOURCE: Final = "git+https://github.com/anulum/evidence-manifest-toolkit@8a8d8ace8765b0c092cd11349526819d72dbb837"
+"""Commit of the toolkit's 0.2.0 release; PyPI does not know the name, so a bare one is refused."""
 PROJECT: Final = {
     "name": "spike-log",
     "version": "0.1.1",
     "description": "Explicit native event payload and container tooling",
     "readme": "README.md",
-    "requires-python": PYTHON_SUPPORTED_RANGE,
+    "requires-python": PACKAGE_PYTHON_RANGE,
     "scripts": {"spike-log": "spike_log.cli.main:main"},
     "license": "AGPL-3.0-or-later",
     "license-files": ["LICENSE", "LICENSES/*.txt", "NOTICE.md"],

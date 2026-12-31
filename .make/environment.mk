@@ -25,9 +25,8 @@ environment:
 	$(UV) --no-config pip check --python "$(ENVIRONMENT_DIR)/bin/python"
 	"$(ENVIRONMENT_DIR)/bin/python" -B -I -c 'import pathlib,sys; files=list(pathlib.Path(sys.prefix).glob("lib/python3.13/site-packages/*.dist-info/METADATA")); assert files and all(p.stat().st_nlink>1 for p in files), "Package hardlink verification failed"'
 
-# The released toolkit and this package declare Python 3.13 alone. pip refuses both on a newer
-# interpreter. uv reads only the lower end of a declared range, so it installs them here. The last
-# command prints both ranges, and it fails when one of them admits the interpreter.
+# uv reads only the lower end of a declared range, so it would install a package that excludes the
+# interpreter. The last command fails when an installed package does.
 interpreter-environment:
 	test -n "$(INTERPRETER)"
 	test ! -L .tool-cache
@@ -46,7 +45,7 @@ interpreter-environment:
 	"$(INTERPRETER_ENVIRONMENT)/bin/python" -B -I -c 'import pathlib,sys; from poetry.core.masonry.api import build_wheel; target=pathlib.Path(sys.argv[1]); target.mkdir(); build_wheel(str(target))' "$(INTERPRETER_ENVIRONMENT)/wheel"
 	$(UV) --no-config pip install --python "$(INTERPRETER_ENVIRONMENT)/bin/python" --cache-dir "$(UV_CACHE)" --link-mode hardlink --no-deps --no-build --no-index "$(INTERPRETER_ENVIRONMENT)"/wheel/spike_log-*.whl
 	$(UV) --no-config pip check --python "$(INTERPRETER_ENVIRONMENT)/bin/python"
-	"$(INTERPRETER_ENVIRONMENT)/bin/python" -B tools/check_interpreter_ranges.py evidence-manifest-toolkit spike-log
+	"$(INTERPRETER_ENVIRONMENT)/bin/python" -B tools/check_interpreter_ranges.py
 
 fetch-environment-inputs:
 	test ! -L .tool-cache

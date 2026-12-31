@@ -120,7 +120,7 @@ def test_payload_support_does_not_advertise_future_cli(root: Path, verb: str) ->
     "command",
     [
         "pip install evidence-manifest-toolkit",
-        "pip install --upgrade 'evidence-manifest-toolkit==0.1.0'",
+        "pip install --upgrade 'evidence-manifest-toolkit==0.2.0'",
         "pipx install spike_log",
         "uv add spike-log",
         "pip install numpy spike-log",

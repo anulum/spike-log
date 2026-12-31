@@ -52,12 +52,12 @@ def local_source(request: pytest.FixtureRequest) -> tuple[dict[str, Json], dict[
     distribution = importlib.metadata.distribution(name)
     common = name == "evidence-manifest-toolkit"
     wheel = (
-        INPUTS / "evidence_manifest_toolkit-0.1.0-py3-none-any.whl"
+        INPUTS / "evidence_manifest_toolkit-0.2.0-py3-none-any.whl"
         if common
         else INPUTS / "rfc8785-0.1.4+emt.1-py3-none-any.whl"
     )
     expected_hash = (
-        "b3af6f043791c6217dd9cb1fd068280daa6f755dd9c3e8d8defdc4027ce8052b"
+        "4869672faeb7c6c8c13f488a24641704b05abd21446badfb0ffbcf56a7ea7c2e"
         if common
         else "e04761706fcbbb5f0afd5fa74a7e6ea7484ce97f073adb5372ab8ee93230c48e"
     )

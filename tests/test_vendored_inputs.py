@@ -100,7 +100,7 @@ def test_locks_and_provenance_pin_the_vendored_wheels() -> None:
     )
     packages = cast(list[dict[str, Json]], provenance["packages"])
     for name, filename in (
-        ("evidence-manifest-toolkit", "evidence_manifest_toolkit-0.1.0-py3-none-any.whl"),
+        ("evidence-manifest-toolkit", "evidence_manifest_toolkit-0.2.0-py3-none-any.whl"),
         ("rfc8785", "rfc8785-0.1.4+emt.1-py3-none-any.whl"),
     ):
         digest = hashlib.sha256((VENDORED / filename).read_bytes()).hexdigest()

@@ -680,18 +680,17 @@ Actions cache. The local default of `make test` is serial and runs the whole
 suite.
 
 The `interpreters` workflow runs `tests/domain` on CPython 3.14.11 and 3.15.3,
-the versions that the workflow policy names. The package declares Python 3.13
-alone, and so does the released `evidence-manifest-toolkit` 0.1.0; these runs
-widen neither declaration. `make interpreter-environment INTERPRETER=PATH`
-installs `requirements-interpreters.txt`, which repeats the versions of the
-development lock and adds the files of each package for other interpreters. Then
-it installs the toolkit wheel that `requirements-runtime.txt` selects and the
-wheel that it builds from the checkout. pip refuses these two wheels on a newer
-interpreter. uv [ignores the upper end of a declared
-range](https://github.com/astral-sh/uv/blob/0.14.0/docs/pip/compatibility.md#requires-python-upper-bounds),
-so the lane needs no option to install them. `tools/check_interpreter_ranges.py`
-prints the interpreter and both ranges, and fails when another package excludes
-the interpreter or when one of the two admits it.
+the versions that the workflow policy names. The package declares Python 3.13.18
+up to 3.15, as the released `evidence-manifest-toolkit` 0.2.0 does; the
+development environment stays at 3.13.18. `make interpreter-environment
+INTERPRETER=PATH` installs `requirements-interpreters.txt`, which repeats the
+versions of the development lock and adds the files of each package for other
+interpreters. Then it installs the toolkit wheel that `requirements-runtime.txt`
+selects and the wheel that it builds from the checkout. uv [ignores the upper end
+of a declared range](https://github.com/astral-sh/uv/blob/0.14.0/docs/pip/compatibility.md#requires-python-upper-bounds),
+so it would also install a package that excludes the interpreter.
+`tools/check_interpreter_ranges.py` therefore prints the interpreter and fails
+when an installed package excludes it.
 
 `make interpreter-tests INTERPRETER=PATH` runs the tests on the installed
 package, not on `src`, and a warning is an error there as in the other tests. It
@@ -713,7 +712,7 @@ The input directory preserves these original bytes under portable leaf names:
 
 | Leaf | Required original |
 | --- | --- |
-| `evidence_manifest_toolkit-0.1.0-py3-none-any.whl` | Common wheel, SHA-256 `b3af6f043791c6217dd9cb1fd068280daa6f755dd9c3e8d8defdc4027ce8052b` |
+| `evidence_manifest_toolkit-0.2.0-py3-none-any.whl` | Common wheel, SHA-256 `4869672faeb7c6c8c13f488a24641704b05abd21446badfb0ffbcf56a7ea7c2e` |
 | `rfc8785-0.1.4+emt.1-py3-none-any.whl` | Maintained fork wheel, SHA-256 `e04761706fcbbb5f0afd5fa74a7e6ea7484ce97f073adb5372ab8ee93230c48e` |
 | `owner-source-inputs.json` | Complete original source manifest, with paths relative to the separately selected owner tree |
 | `common-build-producer.json` | Original Common build producer profile |

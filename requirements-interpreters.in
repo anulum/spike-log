@@ -7,10 +7,10 @@
 # SPIKE-LOG — source and configuration provenance
 
 # The versions follow requirements-dev.txt; this lock adds the files for every interpreter.
-# The released toolkit declares Python 3.13 alone, so pip refuses its wheel on these interpreters.
-# Its own dependencies stand here, and the lane takes its wheel from requirements-runtime.txt.
+# No registry serves the toolkit: the lane takes its wheel from requirements-runtime.txt, and its
+# dependencies stand here.
 jsonschema==4.26.0
-pycryptodome==4.8.0
+pycryptodome==4.8.1
 referencing==0.37.0
 rfc8785==0.1.4+emt.1
 

@@ -1,6 +1,6 @@
 {
   "input_schema": "spike_log.dependency-source-inputs.v2",
-  "lock_sha256": "3c413755ac4e645f3a0112407fb4b1a858de3b5d95b5f4db79d744e7d7a24f89",
+  "lock_sha256": "e06505a713ab73c62f13c7e1c672c0f4865292a6f334e1ea9f2ae4de36b90030",
   "packages": [
     {
       "name": "arrow",
@@ -137,8 +137,8 @@
     {
       "name": "evidence-manifest-toolkit",
       "path": "local/evidence-manifest-toolkit.json",
-      "sha256": "9ba38c0f386139d8ea355b2860ede751da88dd0d4128fdf7b8038cf64ded7e6f",
-      "version": "0.1.0"
+      "sha256": "0b449fb0df557594ef8322f013e819f376a18b70ce24a7115cfcdb658d276d07",
+      "version": "0.2.0"
     },
     {
       "name": "execnet",
@@ -437,8 +437,8 @@
     {
       "name": "pycryptodome",
       "path": "registry/pycryptodome.json",
-      "sha256": "dbae53262d0b1c95758f539a897c1ba92ca9f743c708204c44dec8f07c46777e",
-      "version": "4.8.0"
+      "sha256": "1ac751cacdab5458709f324d0dfc64b4200df4eec062b5f041c326a5844f0943",
+      "version": "4.8.1"
     },
     {
       "name": "pydoclint",
@@ -569,7 +569,7 @@
     {
       "name": "rfc8785",
       "path": "local/rfc8785.json",
-      "sha256": "a80b3db1263d378281aacefb856d74b3fc847642d8874db4f6b05da25cb2c79b",
+      "sha256": "b5f8a4e8d4d120fa8d608cf7ac8e3268e047b18fa6f4130c6a31d261e0165dc2",
       "version": "0.1.4+emt.1"
     },
     {
@@ -701,8 +701,8 @@
     {
       "name": "vulture",
       "path": "registry/vulture.json",
-      "sha256": "80abc3f64fb9f99fa7f9992d2c40f71bf3035f22ff6b70d786a87170b8920756",
-      "version": "2.16"
+      "sha256": "cbdf0589341cd9cd61efc16d4d844ace1d28345839d464fa99459bc773de356b",
+      "version": "2.17"
     },
     {
       "name": "watchdog",

@@ -12,6 +12,9 @@
 from typing import Final
 
 PYTHON_SUPPORTED_RANGE: Final = ">=3.13.18,<3.14"
+"""Range of the development environment and its tools."""
+PACKAGE_PYTHON_RANGE: Final = ">=3.13.18,<3.16"
+"""Range that the package declares."""
 
 ASSETS: Final = {
     "docs/assets/anulum_logo.png": "fe4b3b24226e87045d4aac09284f30ee8a83bd95f9af0509272a063e284067d3",
@@ -49,16 +52,16 @@ ACTIONS: Final = {
 }
 
 
-SCHEMA_SHA256: Final = "91f533375d3ed95c6bead73cac2ba59259a2f1f02c66066976f620c68fe00c53"
+SCHEMA_SHA256: Final = "d54e424248a3e5877115c1ef1dd322d601c9db6786c48826d1dc09b11bf9f3fa"
 
 
 LICENCE_SHA256: Final = "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee"
 
 
-PROVENANCE_SHA256: Final = "fa47eac27d0099bf113c971f79fa1abc3d95578e2b083a0261096cf6df2da4f1"
+PROVENANCE_SHA256: Final = "62c804231052a2002edbc12dddecc20cd59e7a8f9fad42d3891c19be70c6e890"
 
 
-LOCK_SHA256: Final = "3c413755ac4e645f3a0112407fb4b1a858de3b5d95b5f4db79d744e7d7a24f89"
+LOCK_SHA256: Final = "e06505a713ab73c62f13c7e1c672c0f4865292a6f334e1ea9f2ae4de36b90030"
 
 
 EXPECTED_GRAPH: Final = {
@@ -84,7 +87,7 @@ EXPECTED_GRAPH: Final = {
     "deptry": "0.25.1",
     "distlib": "0.4.5",
     "docstring-parser-fork": "0.0.16",
-    "evidence-manifest-toolkit": "0.1.0",
+    "evidence-manifest-toolkit": "0.2.0",
     "execnet": "2.1.2",
     "filelock": "4.7.0",
     "fqdn": "1.6.0",
@@ -134,7 +137,7 @@ EXPECTED_GRAPH: Final = {
     "poetry-core": "2.5.0",
     "pre-commit": "4.7.0",
     "py-serializable": "2.2.0",
-    "pycryptodome": "4.8.0",
+    "pycryptodome": "4.8.1",
     "pydoclint": "0.12.1",
     "pygments": "2.21.1",
     "pymdown-extensions": "14.1",
@@ -178,7 +181,7 @@ EXPECTED_GRAPH: Final = {
     "urllib3": "2.8.1",
     "uv": "0.14.0",
     "virtualenv": "21.19.0",
-    "vulture": "2.16",
+    "vulture": "2.17",
     "watchdog": "7.1.1",
     "webcolors": "26.12.1",
     "yamllint": "1.38.0",

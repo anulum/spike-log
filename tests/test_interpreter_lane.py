@@ -20,7 +20,9 @@ from typing import Final
 import pytest
 
 from check_interpreter_ranges import excluding
+from local_scaffold.bindings import PACKAGE_PYTHON_RANGE
 from local_scaffold.bootstrap_bindings import PYTHON_VERSION
+from local_scaffold.workflow_inventory import WORKFLOW_POLICY
 from tests.conftest import CHILD_SECONDS, SOURCE, require_native, source_python
 
 _PIN: Final = re.compile(
@@ -45,7 +47,7 @@ def _pins(name: str) -> dict[str, tuple[str, set[str]]]:
 
 
 def _newer() -> Path:
-    """Return the prepared interpreter that the declared range excludes."""
+    """Return the prepared interpreter of the next minor version."""
     return require_native(_NEWER, "run `make prepare-major-interpreter-fixture` first")
 
 
@@ -158,14 +160,14 @@ def test_an_installer_with_other_bytes_never_runs(tmp_path: Path) -> None:
     assert not (tmp_path / "environment").exists()
 
 
-def test_an_interpreter_that_the_packages_admit_needs_no_lane(tmp_path: Path) -> None:
-    """The whole target installs both packages, then refuses to call their range set aside."""
+def test_the_lane_installs_both_packages_and_sets_no_range_aside(tmp_path: Path) -> None:
+    """The whole target ends with the report that every installed package admits the interpreter."""
     result = _lane(tmp_path)
-    assert result.returncode == 2
-    assert (
-        f"check_interpreter_ranges: Python {PYTHON_VERSION} is outside the declared range of "
-        f"[], but the list names ['{_TOOLKIT}', 'spike-log']\n"
-    ).encode() in result.stderr
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout.splitlines()[-1]) == {
+        "python": PYTHON_VERSION,
+        "set_aside": {},
+    }
     program = "import evidence_manifest_toolkit as t, spike_log as s; print(t.__file__, s.__file__)"
     imported = subprocess.run(
         [str(tmp_path / "environment/bin/python"), "-B", "-I", "-c", program],
@@ -210,10 +212,10 @@ def wheels(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
 
 
 @pytest.mark.parametrize("package", ["spike-log", _TOOLKIT])
-def test_pip_still_refuses_both_packages_on_a_newer_interpreter(
+def test_pip_accepts_both_packages_on_a_newer_interpreter(
     wheels: dict[str, Path], package: str
 ) -> None:
-    """The lane widens nothing: the wheel that it installs keeps its declared range."""
+    """The declared range of either wheel admits the next minor version."""
     result = subprocess.run(
         [
             *(str(_newer()), "-I", "-m", "pip", "--disable-pip-version-check", "install"),
@@ -225,10 +227,9 @@ def test_pip_still_refuses_both_packages_on_a_newer_interpreter(
         check=False,
         timeout=CHILD_SECONDS,
     )
-    assert (result.returncode, result.stdout.count("Would install")) == (1, 0)
-    assert result.stderr == (
-        f"ERROR: Package '{package}' requires a different Python: 3.14.7 not in '<3.14,>=3.13.18'\n"
-    )
+    assert (result.returncode, result.stderr) == (0, "")
+    version = wheels[package].name.split("-")[1]
+    assert result.stdout.splitlines()[-1] == f"Would install {package}-{version}"
 
 
 def _distribution(directory: Path, name: str, declared: str | None) -> None:
@@ -254,10 +255,11 @@ def _ranges(directory: Path, *named: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def test_the_locked_environment_admits_its_interpreter_and_excludes_a_newer_one() -> None:
-    """No package of the environment refuses its interpreter; the toolkit refuses the next minor."""
-    assert excluding(PYTHON_VERSION) == {}
-    assert excluding("3.14.7")[_TOOLKIT] == ">=3.13.18,<3.14"
+def test_the_locked_environment_admits_every_tested_interpreter_and_no_later_one() -> None:
+    """No package refuses an interpreter of the lane; the toolkit refuses the next minor version."""
+    tested = WORKFLOW_POLICY["jobs"]["interpreters.yml/tests"]["interpreters"]
+    assert [excluding(version) for version in (PYTHON_VERSION, *tested)] == [{}, {}, {}]
+    assert excluding("3.16.0")[_TOOLKIT] == PACKAGE_PYTHON_RANGE
 
 
 def test_the_ranges_that_were_set_aside_are_printed(tmp_path: Path) -> None:

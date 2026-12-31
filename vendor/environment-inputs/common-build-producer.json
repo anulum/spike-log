@@ -1,12 +1,12 @@
 {
   "artifact_identities": {
-    "evidence_manifest_toolkit-0.1.0-py3-none-any.whl": {
-      "bytes": 489578,
-      "sha256": "b3af6f043791c6217dd9cb1fd068280daa6f755dd9c3e8d8defdc4027ce8052b"
+    "evidence_manifest_toolkit-0.2.0-py3-none-any.whl": {
+      "bytes": 498156,
+      "sha256": "4869672faeb7c6c8c13f488a24641704b05abd21446badfb0ffbcf56a7ea7c2e"
     },
-    "evidence_manifest_toolkit-0.1.0.tar.gz": {
-      "bytes": 323433,
-      "sha256": "3d7b113f5b1fd586cf3776fed4fc2de140ce8a35184dc2ce87b1a0be099b674b"
+    "evidence_manifest_toolkit-0.2.0.tar.gz": {
+      "bytes": 331405,
+      "sha256": "a3f6007544ea3ce92ecb027093bde2d716656fa49893c801c987a1ffe3f98f25"
     }
   },
   "backend": "poetry-core 2.5.0 (the EMT build-system pin), installed offline from its verified wheel",
@@ -14,12 +14,12 @@
     {
       "name": "record-verified",
       "passed": true,
-      "wheel_member_count": 207
+      "wheel_member_count": 210
     },
     {
       "name": "product-files-in-wheel",
       "passed": true,
-      "product_file_count": 200
+      "product_file_count": 202
     },
     {
       "name": "wheel-rebuilt-from-sdist",
@@ -27,20 +27,20 @@
       "passed": true
     }
   ],
-  "commit": "c1dfccd230295001b080e770456ef3399d05f258",
+  "commit": "8a8d8ace8765b0c092cd11349526819d72dbb837",
   "interpreter": "CPython 3.13.18, pinned Poetry build backend",
   "schema": "spike_log.common-build-producer.v2",
   "source": "git archive of the commit: every tracked file, nothing else",
-  "source_date_epoch": 1797954326,
+  "source_date_epoch": 1798713622,
   "source_manifest": {
-    "bytes": 132597,
+    "bytes": 139379,
     "path": "owner-source-inputs.json",
-    "sha256": "a3bd878e075d303c611efbb37895c6a67ab5554668b955ff269232e88c8422b8"
+    "sha256": "3416ac0501ba35f8dbdb3f7712216209d614b3fa3ca47b0aef67a0670ee29eba"
   },
   "steps": [
     "build_sdist",
     "build_wheel",
     "build_wheel from the extracted sdist"
   ],
-  "tree": "9601b1ae5cb12a5fc073cedb40d3b6908fb626e7"
+  "tree": "947835329c011d03d3037ed0924c3821862c62ae"
 }

@@ -79,7 +79,7 @@
     },
     "domain_runtime_dependencies": {
       "const": [
-        "evidence-manifest-toolkit @ git+https://github.com/anulum/evidence-manifest-toolkit@c1dfccd230295001b080e770456ef3399d05f258",
+        "evidence-manifest-toolkit @ git+https://github.com/anulum/evidence-manifest-toolkit@8a8d8ace8765b0c092cd11349526819d72dbb837",
         "jsonschema==4.26.0",
         "referencing==0.37.0"
       ]

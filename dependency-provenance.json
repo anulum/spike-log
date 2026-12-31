@@ -1,5 +1,5 @@
 {
-  "lock_sha256": "3c413755ac4e645f3a0112407fb4b1a858de3b5d95b5f4db79d744e7d7a24f89",
+  "lock_sha256": "e06505a713ab73c62f13c7e1c672c0f4865292a6f334e1ea9f2ae4de36b90030",
   "native_tools": [
     {
       "artifact_sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
@@ -728,67 +728,72 @@
       "license_files": [
         {
           "bytes": 34020,
-          "path": "evidence_manifest_toolkit-0.1.0.dist-info/licenses/LICENSE",
+          "path": "evidence_manifest_toolkit-0.2.0.dist-info/licenses/LICENSE",
           "sha256": "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee"
         },
         {
           "bytes": 34020,
-          "path": "evidence_manifest_toolkit-0.1.0.dist-info/licenses/LICENSES/AGPL-3.0-or-later.txt",
+          "path": "evidence_manifest_toolkit-0.2.0.dist-info/licenses/LICENSES/AGPL-3.0-or-later.txt",
           "sha256": "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee"
         },
         {
           "bytes": 10174,
-          "path": "evidence_manifest_toolkit-0.1.0.dist-info/licenses/LICENSES/Apache-2.0.txt",
+          "path": "evidence_manifest_toolkit-0.2.0.dist-info/licenses/LICENSES/Apache-2.0.txt",
           "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+        },
+        {
+          "bytes": 925,
+          "path": "evidence_manifest_toolkit-0.2.0.dist-info/licenses/LICENSES/LicenseRef-Owner-Supplied-Emblem.txt",
+          "sha256": "6b99b38d3f74463f9c4cfb0dc3a8c4e46c80ea2827be14712a50dffc67cc8bff"
         }
       ],
       "license_label": null,
-      "metadata_sha256": "4f91156dd005153a651429bdc4ecfbc4e1158facdda339481fe8a8d537579619",
+      "metadata_sha256": "b1eaf082140d3d60595f907e20d01ee5a1832a74a8caa808e096ef29f3a00e89",
       "metadata_version": "2.4",
       "name": "evidence-manifest-toolkit",
       "owner_source": {
         "build_inputs": [
           {
             "bytes": 1399,
-            "sha256": "1db43ae504080008f44f66519e9c6669858cc6efb79317d60fb7c518ca534613"
+            "sha256": "aa09dc885bdd191871c9d91bf43d21379707e1a3604da4af8fb69605da5f6819"
           },
           {
-            "bytes": 49815,
-            "sha256": "41c7903442f51c6215e353dbe8f5ec8dcb9734d7c3fc40121bd69ee4c0da31e4"
+            "bytes": 50301,
+            "sha256": "ec1b3a256304cb1f3a24f596e6c767720f524ee27e07c7a9179e2764003d52c6"
           },
           {
             "bytes": 710,
-            "sha256": "c68c93cdf497fc8dd056f44c906412fa4f51fd2c995f2f1778bfcf2e8692ee66"
+            "sha256": "602be1e812d51ca1e4bb48f31f5bc84ed7f0e44d6523e7efe5f158985d23564d"
           }
         ],
         "manifest": {
-          "bytes": 132597,
-          "sha256": "a3bd878e075d303c611efbb37895c6a67ab5554668b955ff269232e88c8422b8"
+          "bytes": 139379,
+          "sha256": "3416ac0501ba35f8dbdb3f7712216209d614b3fa3ca47b0aef67a0670ee29eba"
         },
-        "product_file_count": 200,
+        "product_file_count": 202,
         "product_namespace": "evidence_manifest_toolkit",
         "product_source_prefix": "src/evidence_manifest_toolkit",
         "repository": "anulum/evidence-manifest-toolkit",
-        "source_file_count": 701,
+        "source_file_count": 741,
         "state": "committed"
       },
       "requires_dist": [
         "jsonschema (==4.26.0)",
-        "pycryptodome (==4.8.0)",
+        "pycryptodome (==4.8.1)",
         "referencing (==0.37.0)",
-        "rfc8785 (==0.1.4+emt.1)"
+        "rfc8785 (==0.1.4)"
       ],
-      "requires_python": ">=3.13.18,<3.14",
+      "requires_python": ">=3.13.18,<3.16",
       "role": "direct",
       "source_artifact": {
-        "bytes": 489578,
-        "filename": "evidence_manifest_toolkit-0.1.0-py3-none-any.whl",
+        "bytes": 498156,
+        "filename": "evidence_manifest_toolkit-0.2.0-py3-none-any.whl",
         "kind": "bdist_wheel",
-        "sha256": "b3af6f043791c6217dd9cb1fd068280daa6f755dd9c3e8d8defdc4027ce8052b"
+        "sha256": "4869672faeb7c6c8c13f488a24641704b05abd21446badfb0ffbcf56a7ea7c2e"
       },
-      "source_input_sha256": "9ba38c0f386139d8ea355b2860ede751da88dd0d4128fdf7b8038cf64ded7e6f",
+      "source_input_sha256": "0b449fb0df557594ef8322f013e819f376a18b70ce24a7115cfcdb658d276d07",
       "source_kind": "first_party_wheel",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "license_classifiers": [
@@ -2575,37 +2580,37 @@
       "license_files": [
         {
           "bytes": 3690,
-          "path": "pycryptodome-4.8.0.dist-info/licenses/LICENSE.rst",
+          "path": "pycryptodome-4.8.1.dist-info/licenses/LICENSE.rst",
           "sha256": "a260ad1a6f7137cfc79d371529818ec279a27a97bd86e02ebbf1900a23087955"
         },
         {
           "bytes": 16152,
-          "path": "pycryptodome-4.8.0.dist-info/licenses/src/mldsa-native/LICENSE",
+          "path": "pycryptodome-4.8.1.dist-info/licenses/src/mldsa-native/LICENSE",
           "sha256": "22f7173776d0a36d3f13ec1f45d51e0502e67d17e384bddf39690d833974ff93"
         },
         {
           "bytes": 16119,
-          "path": "pycryptodome-4.8.0.dist-info/licenses/src/mlkem-native/LICENSE",
+          "path": "pycryptodome-4.8.1.dist-info/licenses/src/mlkem-native/LICENSE",
           "sha256": "1c730e3c2cd4f70e058519ef3e910d8bdd4ed822ae2ce689f3c63d32fc52314b"
         }
       ],
       "license_label": null,
-      "metadata_sha256": "dbe9654ef0e977c6db061d2f991c513ce9460395c729beeafecfcac33810a6e1",
+      "metadata_sha256": "8797655242d46a051bfeae0509daac4a28ee87ca1c91d998561cc5fcf10de473",
       "name": "pycryptodome",
-      "official_metadata_sha256": "dbae53262d0b1c95758f539a897c1ba92ca9f743c708204c44dec8f07c46777e",
+      "official_metadata_sha256": "1ac751cacdab5458709f324d0dfc64b4200df4eec062b5f041c326a5844f0943",
       "requires_dist": [
         "pytest; extra == \"test\"",
         "pycryptodome-test-vectors; extra == \"test\""
       ],
       "role": "transitive",
       "source_artifact": {
-        "bytes": 3634551,
-        "filename": "pycryptodome-4.8.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "bytes": 3640834,
+        "filename": "pycryptodome-4.8.1-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
         "kind": "bdist_wheel",
-        "sha256": "5e9e11bd78cd597c1b1c77097f5538c769de9fe3197619a83d089042359ba7d4",
-        "url": "https://files.pythonhosted.org/packages/d0/03/2573163d7d9f89d573791672c5f2b7bd46cf39300e8f3e88599d4b8e2a7b/pycryptodome-4.8.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        "sha256": "f71ef802f0a9bc3eecd5c0518b4794beb2e547aa5e4f674ba3c1bbb82c36d869",
+        "url": "https://files.pythonhosted.org/packages/31/9e/154ba006d67d1863244dbef26004bf995a0c28e142230fe10dda6167059d/pycryptodome-4.8.1-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
       },
-      "version": "4.8.0"
+      "version": "4.8.1"
     },
     {
       "license_classifiers": [
@@ -3313,18 +3318,18 @@
         "build_inputs": [
           {
             "bytes": 1010,
-            "sha256": "8721f9d1f55c2e42a1767743b2ae5066226a8b8ce594a8ae954e1a7f5525f85f"
+            "sha256": "c6e3e2c920d096cc9f74d99059f2c75333fce74d625d6a600b388a1730d40dcb"
           }
         ],
         "manifest": {
-          "bytes": 132597,
-          "sha256": "a3bd878e075d303c611efbb37895c6a67ab5554668b955ff269232e88c8422b8"
+          "bytes": 139379,
+          "sha256": "3416ac0501ba35f8dbdb3f7712216209d614b3fa3ca47b0aef67a0670ee29eba"
         },
         "product_file_count": 3,
         "product_namespace": "rfc8785",
         "product_source_prefix": null,
         "repository": "anulum/evidence-manifest-toolkit",
-        "source_file_count": 701,
+        "source_file_count": 741,
         "state": "committed"
       },
       "requires_dist": [
@@ -3346,7 +3351,7 @@
         "kind": "bdist_wheel",
         "sha256": "e04761706fcbbb5f0afd5fa74a7e6ea7484ce97f073adb5372ab8ee93230c48e"
       },
-      "source_input_sha256": "a80b3db1263d378281aacefb856d74b3fc847642d8874db4f6b05da25cb2c79b",
+      "source_input_sha256": "b5f8a4e8d4d120fa8d608cf7ac8e3268e047b18fa6f4130c6a31d261e0165dc2",
       "source_kind": "maintained_wheel",
       "version": "0.1.4+emt.1"
     },
@@ -3941,33 +3946,29 @@
       "version": "21.19.0"
     },
     {
-      "license_classifiers": [
-        "License :: OSI Approved :: MIT License"
-      ],
-      "license_expression": null,
+      "license_classifiers": [],
+      "license_expression": "MIT",
       "license_files": [
         {
           "bytes": 1110,
-          "path": "vulture-2.16.dist-info/licenses/LICENSE.txt",
+          "path": "vulture-2.17.dist-info/licenses/LICENSE.txt",
           "sha256": "2dd971a2f0bebbd30dd13be6d75ec37b89cf074410ee24f08aad628c41fe6a8e"
         }
       ],
-      "license_label": "The MIT License (MIT)\n\nCopyright (c) 2012-2020 Jendrik Seipp (jendrikseipp@gmail.com)\n\nPermission is hereby granted, free of charge, to any person obtaining a\ncopy of this software and associated documentation files (the\n\"Software\"), to deal in the Software without restriction, including\nwithout limitation the rights to use, copy, modify, merge, publish,\ndistribute, sublicense, and/or sell copies of the Software, and to\npermit persons to whom the Software is furnished to do so, subject to\nthe following conditions:\n\nThe above copyright notice and this permission notice shall be included\nin all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS\nOR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.\nIN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,\nTORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE\nSOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n",
-      "metadata_sha256": "dc0c645b6db7a384662649ded3137758a1319e07756e24b92b2f70e5d314c755",
+      "license_label": null,
+      "metadata_sha256": "b6b59bd5563b3f73593c3d7fc142af19205fa7a29de67b52d00ce8c3e1e1a618",
       "name": "vulture",
-      "official_metadata_sha256": "80abc3f64fb9f99fa7f9992d2c40f71bf3035f22ff6b70d786a87170b8920756",
-      "requires_dist": [
-        "tomli>=1.1.0; python_version < \"3.11\""
-      ],
+      "official_metadata_sha256": "cbdf0589341cd9cd61efc16d4d844ace1d28345839d464fa99459bc773de356b",
+      "requires_dist": [],
       "role": "direct",
       "source_artifact": {
-        "bytes": 26993,
-        "filename": "vulture-2.16-py3-none-any.whl",
+        "bytes": 26589,
+        "filename": "vulture-2.17-py3-none-any.whl",
         "kind": "bdist_wheel",
-        "sha256": "6e0f1c312cef1c87856957e5c2ca9608834a7c794c2180477f30bf0e4cc58eee",
-        "url": "https://files.pythonhosted.org/packages/f5/be/f935130312330614811dae2ea9df3f395f6d63889eb6c2e68c14507152ee/vulture-2.16-py3-none-any.whl"
+        "sha256": "46e17380ff394ab343fe052a8740a8996725860aae8a48ec0619c8bcf00e3395",
+        "url": "https://files.pythonhosted.org/packages/8f/86/f98f9669a0efccc47befbb7c7f554a849cbe55d2daa1034e232e402bf06c/vulture-2.17-py3-none-any.whl"
       },
-      "version": "2.16"
+      "version": "2.17"
     },
     {
       "license_classifiers": [],

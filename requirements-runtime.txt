@@ -8,14 +8,14 @@
 
 attrs==26.1.0 \
     --hash=sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309
-evidence-manifest-toolkit==0.1.0 \
-    --hash=sha256:b3af6f043791c6217dd9cb1fd068280daa6f755dd9c3e8d8defdc4027ce8052b
+evidence-manifest-toolkit==0.2.0 \
+    --hash=sha256:4869672faeb7c6c8c13f488a24641704b05abd21446badfb0ffbcf56a7ea7c2e
 jsonschema==4.26.0 \
     --hash=sha256:d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce
 jsonschema-specifications==2025.9.1 \
     --hash=sha256:98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe
-pycryptodome==4.8.0 \
-    --hash=sha256:5e9e11bd78cd597c1b1c77097f5538c769de9fe3197619a83d089042359ba7d4
+pycryptodome==4.8.1 \
+    --hash=sha256:f71ef802f0a9bc3eecd5c0518b4794beb2e547aa5e4f674ba3c1bbb82c36d869
 referencing==0.37.0 \
     --hash=sha256:381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231
 rfc8785==0.1.4+emt.1 \
